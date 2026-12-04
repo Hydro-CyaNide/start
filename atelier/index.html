@@ -14,8 +14,7 @@
   html,body{margin:0;height:100%;overflow:hidden;background:var(--cream);}
   body{
     font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
-    color:var(--ink);overscroll-behavior:none;touch-action:manipulation;
-    -webkit-font-smoothing:antialiased;
+    color:var(--ink);overscroll-behavior:none;touch-action:manipulation;-webkit-font-smoothing:antialiased;
   }
   #app{
     position:fixed;inset:0;max-width:520px;margin:0 auto;overflow:hidden;
@@ -25,21 +24,20 @@
       var(--cream);
   }
   .screen{
-    position:absolute;inset:0;display:flex;flex-direction:column;gap:12px;
-    padding:calc(env(safe-area-inset-top,0px) + 16px) 20px calc(env(safe-area-inset-bottom,0px) + 18px);
+    position:absolute;inset:0;display:flex;flex-direction:column;gap:11px;
+    padding:calc(env(safe-area-inset-top,0px) + 14px) 18px calc(env(safe-area-inset-bottom,0px) + 16px);
     opacity:0;pointer-events:none;transform:translateY(10px);
-    transition:opacity .3s ease, transform .3s ease;
-    overflow:hidden;
+    transition:opacity .28s ease, transform .28s ease;overflow:hidden;
   }
   .screen.on{opacity:1;pointer-events:auto;transform:none;}
 
-  .bgimg{position:absolute;inset:0;background:url(assets/bg-atelier.jpg) center bottom/cover no-repeat;opacity:.58;pointer-events:none;z-index:0;}
+  .bgimg{position:absolute;inset:0;z-index:0;background:url(assets/bg-atelier.jpg) center bottom/cover no-repeat;opacity:.58;pointer-events:none;}
   .veil{position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(251,246,234,.62),rgba(251,246,234,.22) 45%,rgba(251,246,234,.80));pointer-events:none;}
 
   .kicker{font-size:12px;letter-spacing:.22em;font-weight:700;opacity:.55;margin:0;}
   h1{margin:0;font-size:52px;line-height:1;letter-spacing:.14em;font-weight:900;}
-  h2{margin:0;font-size:24px;font-weight:900;letter-spacing:.06em;}
-  .sub{margin:0;font-size:14px;line-height:1.75;opacity:.72;}
+  h2{margin:0;font-size:25px;font-weight:900;letter-spacing:.05em;line-height:1.35;}
+  .sub{margin:0;font-size:15px;line-height:1.8;opacity:.72;}
   .spacer{flex:1;}
 
   .btn{
@@ -50,17 +48,33 @@
   }
   .btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink);}
   .btn:disabled{opacity:.35;box-shadow:0 5px 0 rgba(51,48,46,.3);}
-  .btn.ghost{background:transparent;box-shadow:none;border-width:2px;opacity:.6;padding:12px;font-size:14px;}
+  .btn.ghost{background:transparent;box-shadow:none;border-width:2px;opacity:.6;padding:12px;font-size:15px;}
   .btn.ghost:active{transform:none;}
+  .btn.small{padding:9px 14px;font-size:13px;border-radius:12px;box-shadow:0 4px 0 var(--ink);}
 
-  .daybar{display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:800;letter-spacing:.14em;opacity:.7;position:relative;z-index:3;}
-  .daybar button{all:unset;font-size:12px;font-weight:700;opacity:.7;text-decoration:underline;cursor:pointer;}
+  .daybar{display:flex;align-items:center;justify-content:space-between;gap:10px;
+          font-size:12.5px;font-weight:800;letter-spacing:.1em;opacity:.75;position:relative;z-index:3;}
+  .daybar .grow{flex:1;}
+  .daybar button.link{all:unset;font-size:12.5px;font-weight:800;letter-spacing:.1em;cursor:pointer;
+        border:2px solid var(--ink);border-radius:99px;padding:4px 10px;background:var(--paper);}
+  .prog{height:6px;border-radius:99px;background:rgba(51,48,46,.13);overflow:hidden;margin-top:6px;}
+  .prog i{display:block;height:100%;background:var(--mint);border-radius:99px;transition:width .3s;}
 
-  /* 首页 */
+  /* 标题 */
   #sc-title{justify-content:flex-end;gap:8px;}
   #sc-title .top{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:6px;flex:1;justify-content:center;}
-  #cvTitle{width:230px;height:230px;}
-  .foot{font-size:11px;letter-spacing:.1em;opacity:.45;text-align:center;margin:0;line-height:1.7;position:relative;z-index:2;}
+  #cvTitle{width:240px;height:240px;}
+  .foot{font-size:11.5px;letter-spacing:.08em;opacity:.45;text-align:center;margin:0;line-height:1.7;position:relative;z-index:2;}
+
+  /* 开场 */
+  #sc-opening{justify-content:center;align-items:center;text-align:center;gap:18px;z-index:9;background:var(--cream);}
+  #sc-opening .pg{max-width:330px;display:flex;flex-direction:column;gap:14px;}
+  #sc-opening h2{font-size:30px;letter-spacing:.2em;}
+  #sc-opening p{font-size:16px;line-height:2;opacity:.8;margin:0;}
+  .pages{display:flex;gap:7px;}
+  .pages i{width:7px;height:7px;border-radius:50%;background:rgba(51,48,46,.2);display:block;}
+  .pages i.on{background:var(--ink);}
+  .skip{position:absolute;right:18px;top:calc(env(safe-area-inset-top,0px) + 14px);z-index:4;}
 
   /* 客人 */
   .panel{
@@ -69,33 +83,30 @@
   }
   .guest{display:flex;flex-direction:column;gap:10px;}
   .who{display:flex;align-items:center;gap:12px;}
-  .portrait{
-    width:76px;height:76px;border-radius:50%;object-fit:cover;
-    border:var(--line) solid var(--ink);background:#eee;flex:0 0 auto;
-    filter:saturate(.94) contrast(1.02);
-  }
+  .portrait{width:76px;height:76px;border-radius:50%;object-fit:cover;
+    border:var(--line) solid var(--ink);background:#eee;flex:0 0 auto;filter:saturate(.94) contrast(1.02);}
   .who .txt{display:flex;flex-direction:column;gap:2px;}
-  .who b{font-size:19px;letter-spacing:.04em;}
-  .who span{font-size:12px;opacity:.55;letter-spacing:.08em;}
-  .line{margin:0;font-size:14px;line-height:1.7;opacity:.72;}
-  .ask{margin:0;font-size:18px;line-height:1.6;font-weight:800;letter-spacing:.02em;}
-  .need{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;
-        background:rgba(134,211,191,.28);border:2px solid var(--ink);border-radius:10px;padding:8px 10px;}
+  .who b{font-size:20px;letter-spacing:.03em;}
+  .who span{font-size:12.5px;opacity:.55;letter-spacing:.06em;}
+  .line{margin:0;font-size:15px;line-height:1.8;opacity:.72;}
+  .ask{margin:0;font-size:19px;line-height:1.65;font-weight:800;letter-spacing:.01em;}
+  .why{margin:0;font-size:13px;line-height:1.7;opacity:.5;}
+  .need{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:800;
+        background:rgba(134,211,191,.28);border:2px solid var(--ink);border-radius:10px;padding:9px 11px;}
   .need .tag{font-size:11px;letter-spacing:.16em;opacity:.6;}
 
   /* 配种 */
   .slots{display:flex;gap:10px;position:relative;z-index:2;}
-  .slot{flex:1;height:104px;border:3px dashed rgba(51,48,46,.28);border-radius:16px;
-        display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
-        font-size:11px;letter-spacing:.12em;opacity:.6;background:rgba(255,253,247,.5);position:relative;}
+  .slot{flex:1;height:112px;border:3px dashed rgba(51,48,46,.28);border-radius:16px;
+        display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+        font-size:11.5px;letter-spacing:.1em;opacity:.65;background:rgba(255,253,247,.5);position:relative;}
   .slot.filled{border-style:solid;border-color:var(--ink);opacity:1;background:var(--paper);}
-  .slotlab{position:absolute;top:5px;left:9px;font-size:10px;letter-spacing:.1em;font-weight:900;opacity:.45;}
-  .slot canvas{width:66px;height:66px;}
-  .slot .nm{font-size:10px;letter-spacing:0;font-weight:800;max-width:100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-  .slot .badge{position:absolute;}
+  .slotlab{position:absolute;top:5px;left:9px;font-size:10.5px;letter-spacing:.1em;font-weight:900;opacity:.45;}
+  .slot canvas{width:70px;height:70px;}
+  .slot .nm{font-size:10px;font-weight:800;max-width:100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 
-  .cards{display:flex;flex-wrap:wrap;gap:10px;overflow-y:auto;overflow-x:hidden;padding:8px 4px 4px;position:relative;z-index:2;
-         scrollbar-width:none;-webkit-overflow-scrolling:touch;flex:1;align-content:flex-start;}
+  .cards{display:flex;flex-wrap:wrap;gap:10px;overflow-y:auto;overflow-x:hidden;padding:8px 4px 4px;
+         position:relative;z-index:2;scrollbar-width:none;-webkit-overflow-scrolling:touch;flex:1;align-content:flex-start;}
   .cards::-webkit-scrollbar{display:none;}
   .card{
     width:calc((100% - 20px) / 3);background:var(--paper);border:var(--line) solid var(--ink);
@@ -103,34 +114,41 @@
     transition:transform .12s ease, box-shadow .12s ease;
   }
   .card canvas{width:100%;height:auto;aspect-ratio:1;display:block;margin:0 auto;}
-  .preview{margin-top:auto;position:relative;z-index:2;display:flex;gap:6px;align-items:center;justify-content:center;
-           flex-wrap:wrap;font-size:11.5px;font-weight:800;letter-spacing:.02em;
-           background:rgba(255,253,247,.72);border:2px solid rgba(51,48,46,.18);border-radius:12px;padding:9px 10px;min-height:40px;}
-  .preview .pv{padding:2px 6px;border-radius:7px;opacity:.7;}
-  .preview .pv.hot{opacity:1;background:rgba(134,211,191,.45);}
-  .preview .muted{opacity:.5;font-weight:600;}
-  .preview .verdict{font-size:11px;padding:2px 8px;border-radius:99px;border:2px solid var(--ink);}
-  .preview .verdict.ok{background:var(--mint);}
-  .preview .verdict.mid{background:var(--honey);}
-  .preview .verdict.bad{background:rgba(244,166,156,.7);}
-  .card .nm{font-size:10.5px;font-weight:800;line-height:1.3;margin-top:2px;
+  .card .nm{font-size:11.5px;font-weight:800;line-height:1.3;margin-top:2px;
             overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-  .card .st{font-size:9.5px;opacity:.6;letter-spacing:.02em;}
+  .card .st{font-size:10.5px;opacity:.6;}
   .card.sel{transform:translateY(-4px);box-shadow:0 6px 0 var(--ink);}
   .card .ord{position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;
              background:var(--coral);border:2.5px solid var(--ink);font-size:10px;font-weight:900;
              display:flex;align-items:center;justify-content:center;}
 
+  .preview{margin-top:auto;position:relative;z-index:2;display:flex;gap:6px;align-items:center;justify-content:center;
+           flex-wrap:wrap;font-size:12px;font-weight:800;
+           background:rgba(255,253,247,.72);border:2px solid rgba(51,48,46,.18);border-radius:12px;padding:9px 10px;min-height:42px;}
+  .preview .pv{padding:2px 6px;border-radius:7px;opacity:.7;}
+  .preview .pv.hot{opacity:1;background:rgba(134,211,191,.45);}
+  .preview .muted{opacity:.5;font-weight:600;}
+  .preview .verdict{font-size:11.5px;padding:2px 8px;border-radius:99px;border:2px solid var(--ink);}
+  .preview .verdict.ok{background:var(--mint);}
+  .preview .verdict.mid{background:var(--honey);}
+  .preview .verdict.bad{background:rgba(244,166,156,.7);}
+
   /* 出生 */
   #sc-born{align-items:center;text-align:center;}
-  #cvBorn{width:min(64vw,250px);height:min(64vw,250px);margin-top:-6px;}
-  #bName{font-size:26px;letter-spacing:.06em;}
+  #cvBorn{width:min(60vw,236px);height:min(60vw,236px);margin-top:-4px;}
+  #bName{font-size:27px;letter-spacing:.05em;}
+  .stars{font-size:12px;letter-spacing:.14em;color:#C08A2E;font-weight:800;}
   .stats{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;position:relative;z-index:2;}
-  .stat{display:flex;align-items:center;gap:5px;font-size:10.5px;font-weight:800;
+  .stat{display:flex;align-items:center;gap:5px;font-size:11px;font-weight:800;
         background:var(--paper);border:2px solid var(--ink);border-radius:999px;padding:4px 8px 4px 10px;}
-  .stat i{display:block;width:38px;height:6px;border-radius:99px;background:rgba(51,48,46,.12);overflow:hidden;}
+  .stat i{display:block;width:34px;height:6px;border-radius:99px;background:rgba(51,48,46,.12);overflow:hidden;}
   .stat i b{display:block;height:100%;background:var(--mint);border-radius:99px;}
-  .entry{font-size:13px;line-height:1.85;opacity:.8;max-width:330px;margin:0;}
+  .chips{display:flex;gap:5px;flex-wrap:wrap;justify-content:center;max-width:340px;}
+  .chip{font-size:10.5px;font-weight:800;padding:3px 7px;border-radius:7px;background:rgba(51,48,46,.07);}
+  .chip.a{background:rgba(134,211,191,.45);}
+  .chip.b{background:rgba(244,166,156,.45);}
+  .chip.m{background:rgba(237,190,92,.55);}
+  .entry{font-size:15px;line-height:1.95;opacity:.82;max-width:330px;margin:0;text-align:center;}
   .entry .cur{animation:blink 1s step-end infinite;}
   @keyframes blink{50%{opacity:0;}}
 
@@ -139,77 +157,115 @@
   .stage{position:relative;flex:1;border-radius:20px;overflow:hidden;border:var(--line) solid var(--ink);
          background:url(assets/bg-trial.jpg) center/cover no-repeat;min-height:0;}
   #cvTrial{position:absolute;inset:0;width:100%;height:100%;}
-  .narr{min-height:52px;font-size:15px;line-height:1.7;font-weight:700;text-align:center;
-        display:flex;align-items:center;justify-content:center;margin:0;letter-spacing:.02em;}
+  .narr{min-height:30px;font-size:16.5px;line-height:1.6;font-weight:800;text-align:center;
+        display:flex;align-items:center;justify-content:center;margin:0;}
+  .math{min-height:24px;font-size:13px;font-weight:700;text-align:center;opacity:.55;letter-spacing:.06em;margin:0;}
   .pips{display:flex;gap:10px;justify-content:center;}
-  .pip{width:14px;height:14px;border-radius:50%;border:2.5px solid var(--ink);background:transparent;transition:.2s;}
+  .pip{width:15px;height:15px;border-radius:50%;border:2.5px solid var(--ink);background:transparent;transition:.2s;}
   .pip.ok{background:var(--mint);transform:scale(1.15);}
   .pip.no{background:var(--coral);transform:scale(1.15);}
 
   /* 结果 */
-  #sc-result{align-items:center;justify-content:center;text-align:center;gap:12px;}
-  #cvResult{width:150px;height:150px;margin:-4px 0;}
-  .stamp{
-    font-size:40px;font-weight:900;letter-spacing:.16em;padding:18px 30px;
+  #sc-result{align-items:center;justify-content:center;text-align:center;gap:10px;}
+  #cvResult{width:140px;height:140px;margin:-6px 0;}
+  .stamp{font-size:38px;font-weight:900;letter-spacing:.16em;padding:16px 28px;
     border:5px solid var(--ink);border-radius:10px;transform:rotate(-6deg);
-    background:var(--mint);box-shadow:8px 8px 0 rgba(51,48,46,.14);
-  }
+    background:var(--mint);box-shadow:8px 8px 0 rgba(51,48,46,.14);}
   .stamp.bad{background:var(--coral);}
   .stamp.close{background:var(--honey);}
-  .screen > .kicker,.screen > h2,.screen > .sub,.screen > .gallery{position:relative;z-index:2;}
   .stamp.pop{animation:pop .45s cubic-bezier(.2,1.6,.4,1) both;}
   @keyframes pop{from{transform:rotate(-14deg) scale(.6);opacity:0;}to{transform:rotate(-6deg) scale(1);opacity:1;}}
-  #rLine{font-size:15px;line-height:1.8;max-width:320px;margin:0;opacity:.85;}
-
-  .daydots{display:flex;gap:8px;justify-content:center;margin-top:2px;}
-  .daydots i{width:9px;height:9px;border-radius:50%;border:2px solid var(--ink);opacity:.35;display:block;}
+  #rLine{font-size:15.5px;line-height:1.85;max-width:320px;margin:0;opacity:.85;}
+  #rHint{font-size:13px;line-height:1.7;max-width:320px;margin:0;opacity:.6;min-height:20px;}
+  .daydots{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:2px;max-width:320px;}
+  .daydots i{width:7px;height:7px;border-radius:50%;border:2px solid var(--ink);opacity:.3;display:block;}
   .daydots i.done{background:var(--ink);opacity:.85;}
   .daydots i.now{background:var(--honey);opacity:1;}
 
+  /* 图鉴 */
+  #sc-codex{gap:8px;}
+  .filters{display:flex;gap:6px;position:relative;z-index:2;}
+  .filters button{all:unset;font-size:12px;font-weight:800;padding:5px 11px;border-radius:99px;
+    border:2px solid rgba(51,48,46,.25);cursor:pointer;opacity:.6;}
+  .filters button.on{opacity:1;border-color:var(--ink);background:var(--paper);}
+  .cxgrid{flex:1;overflow-y:auto;display:grid;grid-template-columns:1fr 1fr;gap:10px;align-content:start;
+          padding:2px 2px 10px;position:relative;z-index:2;}
+  .cxcard{background:var(--paper);border:2.5px solid var(--ink);border-radius:14px;padding:6px 6px 8px;text-align:center;cursor:pointer;}
+  .cxcard canvas{width:100%;aspect-ratio:1;display:block;}
+  .cxcard .nm{font-size:11.5px;font-weight:800;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .cxcard .sub{font-size:10px;opacity:.55;margin-top:1px;}
+  .cxtip{font-size:11.5px;opacity:.45;text-align:center;margin:0;position:relative;z-index:2;}
+
+  #detail{position:absolute;inset:0;z-index:30;background:rgba(51,48,46,.42);display:none;align-items:flex-end;}
+  #detail.on{display:flex;}
+  .sheet{width:100%;max-height:88%;overflow-y:auto;background:var(--cream);
+         border-radius:22px 22px 0 0;border-top:3px solid var(--ink);padding:18px 18px calc(env(safe-area-inset-bottom,0px) + 18px);
+         display:flex;flex-direction:column;align-items:center;gap:8px;}
+  .sheet canvas{width:190px;height:190px;}
+  .sheet .nm{font-size:22px;font-weight:900;letter-spacing:.04em;}
+  .sheet .entry{max-width:330px;}
+  .sheet .parts{display:flex;gap:5px;flex-wrap:wrap;justify-content:center;max-width:330px;}
+  .sheet .pchip{font-size:10.5px;font-weight:800;padding:3px 7px;border-radius:7px;background:rgba(51,48,46,.07);}
+
   /* 结束 */
   #sc-end{gap:10px;}
+  #sc-end .bgimg{opacity:.28;}
   .gallery{flex:1;overflow-y:auto;display:grid;grid-template-columns:1fr 1fr;gap:10px;
-           padding:6px 2px 10px;align-content:start;}
+           padding:2px 2px 10px;align-content:start;position:relative;z-index:2;}
   .gitem{background:var(--paper);border:2.5px solid var(--ink);border-radius:14px;padding:6px;text-align:center;}
   .gitem canvas{width:100%;height:auto;aspect-ratio:1;display:block;}
-  .gitem .nm{font-size:10px;font-weight:800;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .gitem .nm{font-size:10.5px;font-weight:800;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 
-  .fadein{animation:fade .4s ease both;}
+  .fadein{animation:fade .35s ease both;}
   @keyframes fade{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:none;}}
+  .screen > .kicker,.screen > h2,.screen > .sub,.screen > .entry{position:relative;z-index:3;}
+  .screen > .gallery{position:relative;z-index:2;}
+  .pg,.pages{position:relative;z-index:2;}
 
   /* 截图 / 桌面预览用的手机外框 */
   body.frame{background:#E4DECD;display:grid;place-items:center;}
-  body.frame #app{
-    position:relative;inset:auto;width:390px;height:844px;max-width:none;
-    border:10px solid #2E2B29;border-radius:34px;overflow:hidden;
-    box-shadow:0 18px 50px rgba(0,0,0,.28);
-  }
-  body.frame .screen{padding:calc(env(safe-area-inset-top,0px) + 14px) 18px calc(env(safe-area-inset-bottom,0px) + 16px);}
-  /* 截图时关掉过渡，否则无头浏览器会在动画中途截到叠影 */
-  body.frame .screen,body.frame .card,body.frame .pip{transition:none !important;}
+  body.frame #app{position:relative;inset:auto;width:390px;height:844px;max-width:none;
+    border:10px solid #2E2B29;border-radius:34px;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.28);}
+  body.frame .screen{padding:14px 18px 16px;}
+  body.frame .screen,body.frame .card,body.frame .pip,body.frame .prog i{transition:none !important;}
   body.frame .fadein,body.frame .stamp.pop{animation:none !important;}
 </style>
 </head>
 <body>
 <div id="app">
 
-  <!-- 首页 -->
   <section class="screen on" id="sc-title">
     <div class="bgimg"></div><div class="veil"></div>
     <div class="top">
-      <canvas id="cvTitle" width="230" height="230"></canvas>
+      <canvas id="cvTitle" width="240" height="240"></canvas>
       <p class="kicker">一间给怪人造宠物的小店</p>
       <h1>造物馆</h1>
       <p class="sub">用零件配种，替客人造一只刚刚好的生物。</p>
     </div>
     <button class="btn" id="btn-start">开门营业</button>
-    <p class="foot">四个零件 × 一套配色 · 现存量 1,536 种</p>
+    <p class="foot">八个零件 × 六套配色 × 体型颈长 · 基础形态 196,608 种</p>
   </section>
 
-  <!-- 客人 -->
+  <section class="screen" id="sc-opening">
+    <div class="bgimg"></div>
+    <div class="veil"></div>
+    <button class="btn ghost small skip" id="btn-skip-open">跳过</button>
+    <div class="pg">
+      <h2 id="opT">造物馆</h2>
+      <p id="opS"></p>
+    </div>
+    <div class="pages" id="opDots"></div>
+    <p class="foot" style="position:absolute;bottom:40px">轻点继续</p>
+  </section>
+
   <section class="screen" id="sc-guest">
     <div class="bgimg"></div><div class="veil"></div>
-    <div class="daybar"><span id="dayLabel">第 1 天</span><span id="collLabel">图鉴 3</span></div>
+    <div class="daybar">
+      <span id="dayLabel">第 1 位</span>
+      <div class="grow"></div>
+      <button class="link" id="btn-codex-guest">图鉴</button>
+      <span id="collLabel">12</span>
+    </div>
     <div class="spacer"></div>
     <div class="panel guest fadein">
       <div class="who">
@@ -218,82 +274,109 @@
       </div>
       <p class="line" id="gGreet"></p>
       <p class="ask" id="gAsk"></p>
+      <p class="why" id="gWhy"></p>
       <div class="need"><span class="tag">需求</span><span id="gNeed"></span></div>
     </div>
     <div class="spacer"></div>
-    <button class="btn" id="btn-breed">去柜台配种</button>
+    <button class="btn" id="btn-breed-open">去柜台配种</button>
   </section>
 
-  <!-- 配种 -->
   <section class="screen" id="sc-breed">
-    <div class="daybar"><span id="dayLabel2">第 1 天</span><span id="collLabel2">图鉴 3</span></div>
-    <p class="sub" style="margin:0">选两只当父本。孩子会各取一部分，偶尔突变。</p>
+    <div class="daybar">
+      <span id="dayLabel2">第 1 位</span>
+      <div class="grow"></div>
+      <button class="link" id="btn-codex-breed">图鉴</button>
+      <span id="collLabel2">12</span>
+    </div>
+    <p class="sub" style="margin:0;font-size:13.5px">选两只当父本。孩子按零件各取一半，偶尔突变。</p>
     <div class="slots">
-      <div class="slot" id="slotA"><span>父本 甲</span></div>
-      <div class="slot" id="slotB"><span>父本 乙</span></div>
+      <div class="slot" id="slotA"><span>父本</span></div>
+      <div class="slot" id="slotB"><span>父本</span></div>
     </div>
     <div class="cards" id="cards"></div>
     <div class="preview" id="preview"><span class="muted">选两只父本，看看能配出什么。</span></div>
     <button class="btn" id="btn-mix" disabled>配　　种</button>
   </section>
 
-  <!-- 出生 -->
   <section class="screen" id="sc-born">
     <p class="kicker" id="bKicker">新藏品</p>
-    <canvas id="cvBorn" width="250" height="250"></canvas>
-    <h2 id="bName"></h2>
+    <canvas id="cvBorn" width="236" height="236"></canvas>
+    <h2 id="bName">名字</h2>
+    <div class="stars" id="bStars">★</div>
+    <div class="chips" id="bChips"></div>
     <div class="stats" id="bStats"></div>
     <p class="entry" id="bEntry"></p>
     <div class="spacer"></div>
     <button class="btn" id="btn-trial" style="width:100%">送去试炼</button>
   </section>
 
-  <!-- 试炼 -->
   <section class="screen" id="sc-trial">
     <div class="daybar"><span id="tGuest">试炼</span><span id="tNeed"></span></div>
     <div class="stage"><canvas id="cvTrial"></canvas></div>
     <p class="narr" id="tnarr"></p>
+    <p class="math" id="tmath"></p>
     <div class="pips" id="pips"><i class="pip"></i><i class="pip"></i><i class="pip"></i></div>
     <button class="btn ghost" id="btn-skip">跳过演出</button>
   </section>
 
-  <!-- 结果 -->
   <section class="screen" id="sc-result">
     <div class="stamp" id="rStamp">通过</div>
-    <canvas id="cvResult" width="150" height="150"></canvas>
+    <canvas id="cvResult" width="140" height="140"></canvas>
     <p id="rLine"></p>
     <div class="stats" id="rStats"></div>
+    <p id="rHint"></p>
     <div class="daydots" id="rDots"></div>
-    <div class="spacer"></div>
     <button class="btn" id="btn-next" style="width:100%">下一位</button>
   </section>
 
-  <!-- 结束 -->
-  <section class="screen" id="sc-end">
-    <div class="bgimg"></div><div class="veil"></div>
-    <p class="kicker">打烊</p>
-    <h2>今天的客人，都走了。</h2>
-    <p class="sub" id="endSub"></p>
-    <div class="gallery" id="gallery"></div>
-    <button class="btn" id="btn-again" style="width:100%">再开一天</button>
+  <section class="screen" id="sc-codex">
+    <div class="daybar">
+      <button class="link" id="btn-codex-back">返回</button>
+      <div class="grow"></div>
+      <span id="cxCount">馆藏 0</span>
+    </div>
+    <h2 style="font-size:22px">馆藏图鉴</h2>
+    <div class="filters" id="cxFilters">
+      <button data-f="all" class="on">全部</button>
+      <button data-f="pow">力气</button>
+      <button data-f="agi">灵巧</button>
+      <button data-f="brave">胆量</button>
+    </div>
+    <div class="cxgrid" id="cxGrid"></div>
+    <p class="cxtip">零件不知来处，客人不问归途。</p>
   </section>
 
+  <section class="screen" id="sc-end">
+    <div class="bgimg"></div><div class="veil"></div>
+    <p class="kicker" id="endKicker">打烊</p>
+    <h2 id="endTitle">今天的客人，都走了。</h2>
+    <p class="sub" id="endSub"></p>
+    <div class="gallery" id="gallery"></div>
+    <button class="btn" id="btn-codex-end" style="width:100%">翻图鉴</button>
+    <button class="btn ghost" id="btn-again" style="width:100%">再开一天</button>
+  </section>
+
+  <div id="detail">
+    <div class="sheet" id="sheet"></div>
+  </div>
 </div>
 
 <script src="game-core.js"></script>
 <script>
-(function(){
+(function () {
   'use strict';
   const A = window.ATELIER;
   const $ = s => document.querySelector(s);
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   const params = new URLSearchParams(location.search);
-  const SAVE_KEY = 'atelier.save.v1';
+  const SAVE_KEY = 'atelier.save.v2';
 
+  const state = { day: 0, collection: [], nextId: 1, sel: [], creature: null, res: null, filter: 'all', page: 0 };
   let rng = A.mulberry32((+params.get('seed')) || (Date.now() % 100000));
-  const state = { day: 0, collection: [], nextId: 1, sel: [], creature: null, res: null };
   let trialToken = 0;
-  let trialView = { mood: 'idle', t: 0 };
+  let trialView = { mood: 'idle' };
+  let current = 'title';
+  let typeTimer = null;
 
   // ---------- 音效 ----------
   let ac = null;
@@ -313,16 +396,16 @@
     o.connect(g).connect(ctx.destination); o.start(t0); o.stop(t0 + dur + 0.05);
   }
   const sfx = {
-    tap:  () => tone(720, 0.05, 'square', 0.025),
-    ok:   () => { tone(880, 0.09, 'square', 0.035); tone(1320, 0.13, 'sine', 0.03, 0.07); },
-    no:   () => tone(150, 0.18, 'sawtooth', 0.04),
+    tap: () => tone(720, 0.05, 'square', 0.025),
+    ok: () => { tone(880, 0.09, 'square', 0.035); tone(1320, 0.13, 'sine', 0.03, 0.07); },
+    no: () => tone(150, 0.18, 'sawtooth', 0.04),
     born: () => [523, 659, 784, 1046].forEach((f, i) => tone(f, 0.18, 'triangle', 0.045, i * 0.085)),
-    win:  () => [659, 784, 988, 1319].forEach((f, i) => tone(f, 0.22, 'triangle', 0.05, i * 0.1)),
+    win: () => [659, 784, 988, 1319].forEach((f, i) => tone(f, 0.22, 'triangle', 0.05, i * 0.1)),
     lose: () => { tone(392, 0.16, 'triangle', 0.04); tone(311, 0.22, 'triangle', 0.04, 0.14); }
   };
   function buzz(ms) { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} }
 
-  // ---------- 画布工具 ----------
+  // ---------- 画布 ----------
   function fit(cv) {
     const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
     const r = cv.getBoundingClientRect();
@@ -333,12 +416,8 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     return { ctx, w: w / dpr, h: h / dpr };
   }
-  const P = id => A.PALETTES.find(p => p.id === id) || A.PALETTES[0];
-  const B = id => A.BODIES.find(p => p.id === id) || A.BODIES[0];
-  const H = id => A.HEADS.find(p => p.id === id) || A.HEADS[0];
-  const CR = id => A.CROWNS.find(p => p.id === id) || A.CROWNS[0];
-  const TL = id => A.TAILS.find(p => p.id === id) || A.TAILS[0];
-
+  const part = (g, id) => A.byId(A.PARTS[g], id);
+  const palOf = c => A.PALETTES.find(p => p.id === c.palette) || A.PALETTES[0];
   const INK = '#33302E';
 
   function rr(ctx, x, y, w, h, r) {
@@ -357,14 +436,19 @@
   }
 
   // ---------- 生物绘制 ----------
-  function drawCreature(ctx, c, cx, footY, s, t, mood) {
-    const pal = P(c.palette), bd = B(c.body), hd = H(c.head), cr = CR(c.crown), tl = TL(c.tail);
+  function drawCreature(ctx, c, cx, footY, scale, t, mood) {
+    const pal = palOf(c);
+    const bd = part('body', c.body), hd = part('head', c.head), cr = part('crown', c.crown);
+    const bk = part('back', c.back), tl = part('tail', c.tail), ey = part('eyes', c.eyes);
+    const pt = part('pattern', c.pattern), lg = part('legs', c.legs);
+    const S = c.size || 1, N = c.neck || 1;
     const R = bd.rx, Ry = bd.ry, legH = bd.legH;
     const bodyCY = -(legH + Ry);
     const hw = hd.hw / 2, hh = hd.hh / 2;
-    const headCY = bodyCY - Ry - hh * 0.55;
+    const neckGap = (N - 1) * 26;
+    const headCY = bodyCY - Ry - hh * 0.42 - neckGap;
     const crownY = headCY - hh + 3;
-    const seed = (A.hash(String(c.id) + c.crown) % 1000) / 1000;
+    const seed = (A.hash(String(c.id) + c.crown + c.eyes) % 1000) / 1000;
     const bob = Math.sin(t * 2.1 + seed * 6.28) * 1.6;
     const scared = mood === 'scared';
     const happy = mood === 'happy' || mood === 'proud';
@@ -372,16 +456,15 @@
 
     ctx.save();
     ctx.translate(cx + (scared ? Math.sin(t * 30) * 1.8 : 0), footY + bob);
-    ctx.scale(s, s);
+    ctx.scale(scale * S, scale * S);
     ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.lineWidth = 4;
 
     // 影子
     ctx.fillStyle = 'rgba(51,48,46,.10)';
-    ctx.beginPath(); ctx.ellipse(0, 3, R * 0.95, 7, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(0, 3 / S, R * 0.95, 7, 0, 0, Math.PI * 2); ctx.fill();
 
     // 尾巴
-    const tx = R * 0.80, ty = bodyCY + Ry * 0.18;
-    ctx.save();
+    const tx = R * 0.82, ty = bodyCY + Ry * 0.18;
     if (tl.id === 'curl') {
       ctx.strokeStyle = INK; ctx.lineWidth = 16;
       ctx.beginPath(); ctx.arc(tx + 10, ty - 6, 13, -0.5, 3.7); ctx.stroke();
@@ -407,35 +490,106 @@
       ctx.beginPath(); ctx.moveTo(tx - 2, ty); ctx.quadraticCurveTo(tx + 20, ty + 10, tx + 26, ty - 18); ctx.stroke();
       blob(ctx, tx + 26, ty - 20, 6, 7, pal.light, INK, 3);
     }
-    ctx.restore();
+
+    // 背（鳍 / 刺 / 甲壳），画在身体后面
+    if (bk.id === 'fin') {
+      ctx.beginPath();
+      ctx.moveTo(-R * 0.1, bodyCY - Ry * 0.75);
+      ctx.quadraticCurveTo(R * 0.05, bodyCY - Ry * 1.95, R * 0.62, bodyCY - Ry * 1.05);
+      ctx.quadraticCurveTo(R * 0.45, bodyCY - Ry * 0.72, R * 0.28, bodyCY - Ry * 0.62);
+      ctx.closePath();
+      ctx.fillStyle = pal.deep; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = INK; ctx.stroke();
+    } else if (bk.id === 'spikes') {
+      ctx.fillStyle = pal.deep; ctx.strokeStyle = INK; ctx.lineWidth = 3.5;
+      [[-0.72, 0.34], [-0.15, 0.55], [0.42, 0.38]].forEach(function (p) {
+        const bx = R * p[0], by = bodyCY - Ry * p[1];
+        const hgt = 18 + p[1] * 16;
+        ctx.beginPath();
+        ctx.moveTo(bx - 9, by + 4);
+        ctx.lineTo(bx, by - hgt);
+        ctx.lineTo(bx + 9, by + 4);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+      });
+    } else if (bk.id === 'shell') {
+      ctx.beginPath();
+      ctx.ellipse(0, bodyCY + Ry * 0.06, R * 1.12, Ry * 1.16, 0, 0, Math.PI * 2);
+      ctx.fillStyle = pal.deep; ctx.fill();
+      ctx.strokeStyle = INK; ctx.lineWidth = 4; ctx.stroke();
+      ctx.strokeStyle = 'rgba(255,253,247,.45)'; ctx.lineWidth = 3;
+      for (let i = -1; i <= 1; i++) {
+        ctx.beginPath();
+        ctx.arc(0, bodyCY + Ry * 0.06, R * 0.78, Math.PI * (0.15 + i * 0.28) + 0.2, Math.PI * (0.85 + i * 0.28) + 0.2);
+        ctx.stroke();
+      }
+    }
+
+    // 脖子
+    if (neckGap > 3) {
+      const topY = headCY + hh * 0.5, botY = bodyCY - Ry * 0.5, nw = R * 0.4;
+      ctx.beginPath();
+      ctx.moveTo(-nw, botY); ctx.lineTo(nw, botY);
+      ctx.lineTo(nw * 0.82, topY); ctx.lineTo(-nw * 0.82, topY);
+      ctx.closePath();
+      ctx.fillStyle = pal.main; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = INK; ctx.stroke();
+    }
 
     // 腿
-    [-1, 1].forEach(d => {
-      const lx = d * R * 0.42;
-      rr(ctx, lx - 8, bodyCY + Ry - 8, 16, legH + 10, 8);
+    const legW = 16;
+    if (lg.id === 'four') {
+      [-1, 1].forEach(function (d) {
+        const lx = d * R * 0.68;
+        rr(ctx, lx - 7, bodyCY + Ry - 10, 14, legH + 12, 7);
+        ctx.fillStyle = pal.deep; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = INK; ctx.stroke();
+      });
+    }
+    [-1, 1].forEach(function (d) {
+      const lx = d * R * (lg.id === 'four' ? 0.34 : 0.44);
+      rr(ctx, lx - legW / 2, bodyCY + Ry - 8, legW, legH + 10, 8);
       ctx.fillStyle = pal.main; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = INK; ctx.stroke();
       blob(ctx, lx, 0, 10, 5, pal.light, INK, 3);
     });
 
     // 身体
     blob(ctx, 0, bodyCY, R, Ry, pal.main, INK, 4);
-    blob(ctx, 0, bodyCY + Ry * 0.36, R * 0.52, Ry * 0.42, pal.light, null);
-    ctx.globalAlpha = .35;
-    [[-R * .42, bodyCY - Ry * .3, 4], [R * .5, bodyCY - Ry * .05, 3.2], [-R * .1, bodyCY + Ry * .1, 3]].forEach(p => {
-      blob(ctx, p[0], p[1], p[2], p[2], pal.deep, null);
-    });
-    ctx.globalAlpha = 1;
+    blob(ctx, 0, bodyCY + Ry * 0.36, R * 0.4, Ry * 0.32, pal.light, null);
 
-    // 头饰（在头后面）
+    // 花纹
+    if (pt.id !== 'none') {
+      ctx.save();
+      ctx.beginPath(); ctx.ellipse(0, bodyCY, R * 0.99, Ry * 0.99, 0, 0, Math.PI * 2); ctx.clip();
+      ctx.fillStyle = pal.deep; ctx.globalAlpha = 0.38;
+      if (pt.id === 'spots') {
+        [[-R * .45, bodyCY - Ry * .35, 7], [R * .5, bodyCY - Ry * .1, 6], [-R * .2, bodyCY + Ry * .3, 5], [R * .2, bodyCY - Ry * .55, 4.5], [-R * .6, bodyCY + Ry * .1, 4]].forEach(function (p) {
+          ctx.beginPath(); ctx.arc(p[0], p[1], p[2], 0, 6.3); ctx.fill();
+        });
+      } else if (pt.id === 'stripes') {
+        for (let i = -1; i <= 1; i++) {
+          ctx.beginPath();
+          ctx.ellipse(R * i * 0.46, bodyCY + Ry * 0.05, R * 0.1, Ry * 1.2, 0.12 * i, 0, 6.3);
+          ctx.fill();
+        }
+      } else {
+        for (let i = 0; i < 16; i++) {
+          const a = (i * 2.4) % 6.28, rad = 0.25 + ((i * 0.37) % 0.7);
+          ctx.beginPath();
+          ctx.arc(Math.cos(a) * R * rad, bodyCY + Math.sin(a) * Ry * rad, 2.2, 0, 6.3);
+          ctx.fill();
+        }
+      }
+      ctx.restore();
+      ctx.globalAlpha = 1;
+    }
+
+    // 头饰
     ctx.save();
     ctx.lineWidth = 4; ctx.strokeStyle = INK;
     if (cr.id === 'ears') {
-      [-1, 1].forEach(d => {
+      [-1, 1].forEach(function (d) {
         ctx.save();
-        ctx.translate(d * hw * 0.66, crownY + hh * 0.30);
-        ctx.rotate(d * 0.26);
-        blob(ctx, 0, 0, hw * 0.20, hh * 0.52, pal.main, INK, 4);
-        blob(ctx, 0, 0, hw * 0.09, hh * 0.32, pal.light, null);
+        ctx.translate(d * hw * 0.74, crownY + hh * 0.16);
+        ctx.rotate(d * 0.44);
+        blob(ctx, 0, 0, hw * 0.19, hh * 0.60, pal.main, INK, 4);
+        blob(ctx, 0, 0, hw * 0.085, hh * 0.38, pal.light, null);
         ctx.restore();
       });
     } else if (cr.id === 'horn') {
@@ -447,7 +601,7 @@
       ctx.closePath();
       ctx.fillStyle = '#F7E9C8'; ctx.fill(); ctx.stroke();
     } else if (cr.id === 'antler') {
-      [-1, 1].forEach(d => {
+      [-1, 1].forEach(function (d) {
         ctx.save();
         ctx.translate(d * hw * 0.42, crownY + 4);
         ctx.rotate(d * 0.22);
@@ -462,7 +616,7 @@
     } else {
       ctx.strokeStyle = '#83A45D'; ctx.lineWidth = 5;
       ctx.beginPath(); ctx.moveTo(0, crownY + 6); ctx.lineTo(0, crownY - hh * 0.34); ctx.stroke();
-      [-1, 1].forEach(d => {
+      [-1, 1].forEach(function (d) {
         ctx.save();
         ctx.translate(d * hw * 0.16, crownY - hh * 0.34);
         ctx.rotate(d * 0.7);
@@ -474,13 +628,10 @@
 
     // 头
     ctx.beginPath();
-    if (hd.id === 'circle') {
-      ctx.arc(0, headCY, hw, 0, Math.PI * 2);
-    } else if (hd.id === 'square') {
-      rr(ctx, -hw, headCY - hh, hw * 2, hh * 2, 16);
-    } else if (hd.id === 'wide') {
-      ctx.ellipse(0, headCY, hw, hh, 0, 0, Math.PI * 2);
-    } else {
+    if (hd.id === 'circle') ctx.arc(0, headCY, hw, 0, Math.PI * 2);
+    else if (hd.id === 'square') rr(ctx, -hw, headCY - hh, hw * 2, hh * 2, 16);
+    else if (hd.id === 'wide') ctx.ellipse(0, headCY, hw, hh, 0, 0, Math.PI * 2);
+    else {
       ctx.moveTo(0, headCY - hh * 1.02);
       ctx.quadraticCurveTo(hw * 1.02, headCY - hh * 0.18, hw * 0.76, headCY + hh * 0.60);
       ctx.quadraticCurveTo(hw * 0.34, headCY + hh * 1.02, 0, headCY + hh * 0.98);
@@ -494,28 +645,56 @@
     // 脸
     const eyeX = hw * 0.42, eyeY = headCY - hh * 0.04;
     const eyeR = Math.max(4.6, hh * 0.115);
-    blob(ctx, -eyeX, eyeY, eyeR * 0.92, eyeR * 1.12 * blink, '#fff', INK, 3);
-    blob(ctx,  eyeX, eyeY, eyeR * 0.92, eyeR * 1.12 * blink, '#fff', INK, 3);
-    if (blink > 0.5) {
-      const pr = scared ? eyeR * 0.32 : eyeR * 0.46;
-      blob(ctx, -eyeX + eyeR * 0.1, eyeY + eyeR * 0.08, pr, pr, INK, null);
-      blob(ctx,  eyeX + eyeR * 0.1, eyeY + eyeR * 0.08, pr, pr, INK, null);
+    if (ey.id === 'cyclops') {
+      const r1 = Math.min(hw * 0.50, hh * 0.50);
+      const cy = headCY - hh * 0.06;
+      blob(ctx, 0, cy, r1, r1, '#fff', INK, 3);
+      const pr = r1 * 0.54;
+      blob(ctx, 0, cy, pr, pr, INK, null);
       ctx.fillStyle = '#fff';
-      ctx.beginPath(); ctx.arc(-eyeX + eyeR * 0.1 - pr * 0.3, eyeY - pr * 0.4, pr * 0.35, 0, 6.3); ctx.fill();
-      ctx.beginPath(); ctx.arc( eyeX + eyeR * 0.1 - pr * 0.3, eyeY - pr * 0.4, pr * 0.35, 0, 6.3); ctx.fill();
+      ctx.beginPath(); ctx.arc(-pr * 0.32, cy - pr * 0.34, pr * 0.3, 0, 6.3); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,.55)';
+      ctx.beginPath(); ctx.arc(pr * 0.3, cy + pr * 0.34, pr * 0.16, 0, 6.3); ctx.fill();
+    } else if (ey.id === 'sleepy') {
+      ctx.strokeStyle = INK; ctx.lineWidth = 3.6;
+      [-1, 1].forEach(function (d) {
+        ctx.beginPath();
+        ctx.arc(d * eyeX, eyeY + eyeR * 0.3, eyeR * 0.95, 1.15 * Math.PI, 1.85 * Math.PI);
+        ctx.stroke();
+      });
+    } else if (ey.id === 'big') {
+      const r2 = eyeR * 1.35;
+      [-1, 1].forEach(function (d) {
+        blob(ctx, d * eyeX, eyeY, r2 * 0.95, r2 * 1.08 * blink, '#fff', INK, 3);
+        if (blink > 0.5) {
+          blob(ctx, d * eyeX + r2 * 0.08, eyeY + r2 * 0.06, r2 * 0.52, r2 * 0.52, INK, null);
+          ctx.fillStyle = '#fff';
+          ctx.beginPath(); ctx.arc(d * eyeX - r2 * 0.15, eyeY - r2 * 0.22, r2 * 0.17, 0, 6.3); ctx.fill();
+          ctx.beginPath(); ctx.arc(d * eyeX + r2 * 0.26, eyeY + r2 * 0.24, r2 * 0.09, 0, 6.3); ctx.fill();
+        }
+      });
+    } else {
+      [-1, 1].forEach(function (d) {
+        blob(ctx, d * eyeX, eyeY, eyeR * 0.9, eyeR * 1.12 * blink, '#fff', INK, 3);
+        if (blink > 0.5) {
+          blob(ctx, d * eyeX + eyeR * 0.1, eyeY + eyeR * 0.08, eyeR * 0.46, eyeR * 0.46, INK, null);
+          ctx.fillStyle = '#fff';
+          ctx.beginPath(); ctx.arc(d * eyeX - eyeR * 0.08, eyeY - eyeR * 0.12, eyeR * 0.16, 0, 6.3); ctx.fill();
+        }
+      });
     }
+
     // 腮红
-    ctx.globalAlpha = .45;
-    blob(ctx, -hw * 0.72, headCY + hh * 0.24, hw * 0.16, hh * 0.09, pal.accent, null);
-    blob(ctx,  hw * 0.72, headCY + hh * 0.24, hw * 0.16, hh * 0.09, pal.accent, null);
+    ctx.globalAlpha = .42;
+    blob(ctx, -hw * 0.74, headCY + hh * 0.26, hw * 0.15, hh * 0.085, pal.accent, null);
+    blob(ctx, hw * 0.74, headCY + hh * 0.26, hw * 0.15, hh * 0.085, pal.accent, null);
     ctx.globalAlpha = 1;
 
     // 嘴
-    const my = headCY + hh * 0.42;
+    const my = headCY + hh * 0.46;
     ctx.strokeStyle = INK; ctx.lineWidth = 3.4;
-    if (scared) {
-      blob(ctx, 0, my, 4.5, 6, INK, null);
-    } else if (happy) {
+    if (scared) blob(ctx, 0, my, 4.5, 6, INK, null);
+    else if (happy) {
       ctx.beginPath(); ctx.arc(0, my - 3, 8, 0.12 * Math.PI, 0.88 * Math.PI); ctx.stroke();
       blob(ctx, 0, my + 3.5, 4, 2.6, '#E4736E', null);
     } else {
@@ -524,9 +703,9 @@
     if (scared) {
       ctx.fillStyle = '#7FC4E0';
       ctx.beginPath();
-      ctx.moveTo(hw * 0.72, headCY - hh * 0.30);
-      ctx.quadraticCurveTo(hw * 0.86, headCY - hh * 0.10, hw * 0.72, headCY - hh * 0.02);
-      ctx.quadraticCurveTo(hw * 0.58, headCY - hh * 0.10, hw * 0.72, headCY - hh * 0.30);
+      ctx.moveTo(hw * 0.72, headCY - hh * 0.34);
+      ctx.quadraticCurveTo(hw * 0.88, headCY - hh * 0.12, hw * 0.72, headCY - hh * 0.04);
+      ctx.quadraticCurveTo(hw * 0.56, headCY - hh * 0.12, hw * 0.72, headCY - hh * 0.34);
       ctx.fill();
     }
     ctx.restore();
@@ -535,7 +714,7 @@
   function paintStatic(cv, c, mood) {
     const { ctx, w, h } = fit(cv);
     ctx.clearRect(0, 0, w, h);
-    drawCreature(ctx, c, w / 2, h * 0.93, Math.min(w, h) / 250, 0.4, mood || 'idle');
+    drawCreature(ctx, c, w / 2, h * 0.93, Math.min(w, h) / 300, 0.4, mood || 'idle');
   }
 
   // ---------- 试炼舞台 ----------
@@ -546,31 +725,25 @@
     ctx.clearRect(0, 0, w, h);
     const g = A.GUESTS[state.day];
     if (!g) return;
-    const fy = h * 0.84;
+    const fy = h * 0.85;
 
     if (g.scene === 'corridor') {
       ctx.fillStyle = 'rgba(30,32,44,.64)'; ctx.fillRect(0, 0, w, h);
-      // 门缝漏出的一线光
       ctx.fillStyle = 'rgba(246,231,198,.22)';
       ctx.fillRect(w * 0.75, h * 0.32, w * 0.012, h * 0.48);
-      // 黑影
       const sx = w * 0.78, sy = h * 0.66;
       const pulse = 1 + Math.sin(t * 1.7) * 0.03;
       ctx.fillStyle = 'rgba(8,8,12,.92)';
-      ctx.beginPath();
-      ctx.ellipse(sx, sy + 40 * pulse, 24 * pulse, 44 * pulse, 0, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.beginPath(); ctx.ellipse(sx, sy + 40 * pulse, 24 * pulse, 44 * pulse, 0, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = '#F6E7C6';
       ctx.beginPath(); ctx.arc(sx - 9, sy + 2, 3.2, 0, 6.3); ctx.fill();
       ctx.beginPath(); ctx.arc(sx + 9, sy + 2, 3.2, 0, 6.3); ctx.fill();
     } else if (g.scene === 'street') {
-      // 楼道里的楼层牌
       ctx.fillStyle = '#FFFDF7'; ctx.strokeStyle = INK; ctx.lineWidth = 3;
       rr(ctx, w * 0.63, h * 0.20, w * 0.15, h * 0.10, 7); ctx.fill(); ctx.stroke();
       ctx.fillStyle = INK; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.font = '800 ' + Math.round(h * 0.045) + 'px system-ui,sans-serif';
       ctx.fillText('27', w * 0.705, h * 0.252);
-      // 外卖箱放在地上
       const bw = w * 0.20, bh = h * 0.145, bx = w * 0.66, by = fy - bh;
       ctx.fillStyle = 'rgba(51,48,46,.10)';
       ctx.beginPath(); ctx.ellipse(bx + bw / 2, fy + 2, bw * 0.55, 5, 0, 0, 6.3); ctx.fill();
@@ -583,14 +756,11 @@
       const tx = w * 0.76, ty = fy - h * 0.145;
       ctx.fillStyle = 'rgba(51,48,46,.12)';
       ctx.beginPath(); ctx.ellipse(tx, fy + 3, w * 0.19, 6, 0, 0, 6.3); ctx.fill();
-      // 桌腿
       ctx.strokeStyle = '#B08D5F'; ctx.lineWidth = 7; ctx.lineCap = 'round';
       ctx.beginPath(); ctx.moveTo(tx - w * 0.13, ty + 4); ctx.lineTo(tx - w * 0.14, fy - 2); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(tx + w * 0.13, ty + 4); ctx.lineTo(tx + w * 0.14, fy - 2); ctx.stroke();
-      // 桌面
       ctx.fillStyle = '#D9B98A'; ctx.strokeStyle = INK; ctx.lineWidth = 3;
       ctx.beginPath(); ctx.ellipse(tx, ty, w * 0.175, h * 0.036, 0, 0, 6.3); ctx.fill(); ctx.stroke();
-      // 三张牌
       for (let i = 0; i < 3; i++) {
         ctx.save();
         ctx.translate(tx + (i - 1) * w * 0.055, ty - h * 0.012);
@@ -603,7 +773,6 @@
       }
     } else {
       ctx.fillStyle = 'rgba(150,138,200,.22)'; ctx.fillRect(0, 0, w, h);
-      // 窗外斜雨
       ctx.strokeStyle = 'rgba(200,215,240,.55)'; ctx.lineWidth = 2; ctx.lineCap = 'round';
       for (let i = 0; i < 16; i++) {
         const x = w * (0.58 + ((i * 37) % 42) / 100);
@@ -611,19 +780,16 @@
         ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - 7, y + 22); ctx.stroke();
       }
       const flash = Math.pow(Math.max(0, Math.sin(t * 0.9)), 14);
-      if (flash > 0.02) {
-        ctx.fillStyle = 'rgba(255,252,240,' + (0.62 * flash) + ')'; ctx.fillRect(0, 0, w, h);
-      }
+      if (flash > 0.02) { ctx.fillStyle = 'rgba(255,252,240,' + (0.62 * flash) + ')'; ctx.fillRect(0, 0, w, h); }
     }
 
     if (state.creature) {
-      const s = Math.min(w / 330, h / 520);
-      drawCreature(ctx, state.creature, w * 0.36, fy, s, t, trialView.mood);
+      const s = Math.min(w / 360, h / 540);
+      drawCreature(ctx, state.creature, w * 0.34, fy, s, t, trialView.mood);
     }
   }
 
   // ---------- 界面 ----------
-  let current = 'title';
   function show(name) {
     current = name;
     document.querySelectorAll('.screen').forEach(el => el.classList.remove('on'));
@@ -639,13 +805,32 @@
     ).join('');
   }
 
-  function refreshChrome() {
-    const dayTxt = '第 ' + (state.day + 1) + ' 天';
-    const collTxt = '图鉴 ' + state.collection.length;
-    ['#dayLabel', '#dayLabel2'].forEach(s => { const el = $(s); if (el) el.textContent = dayTxt; });
-    ['#collLabel', '#collLabel2'].forEach(s => { const el = $(s); if (el) el.textContent = collTxt; });
+  function progressHTML() {
+    let out = '';
+    for (let i = 0; i < A.GUESTS.length; i++) {
+      out += '<i class="' + (i < state.day ? 'done' : (i === state.day ? 'now' : '')) + '"></i>';
+    }
+    return out;
   }
 
+  function refreshChrome() {
+    const txt = '第 ' + (state.day + 1) + ' / ' + A.GUESTS.length + ' 位';
+    ['#dayLabel', '#dayLabel2'].forEach(s => { const el = $(s); if (el) el.textContent = txt; });
+    ['#collLabel', '#collLabel2'].forEach(s => { const el = $(s); if (el) el.textContent = '馆藏 ' + state.collection.length; });
+  }
+
+  // ---------- 开场 ----------
+  function showOpeningPage(i) {
+    state.page = i;
+    const p = A.OPENING[i];
+    if (!p) return showGuest();
+    $('#opT').textContent = p.t;
+    $('#opS').textContent = p.s;
+    $('#opDots').innerHTML = A.OPENING.map((_, k) => '<i class="' + (k === i ? 'on' : '') + '"></i>').join('');
+    show('opening');
+  }
+
+  // ---------- 客人 ----------
   function showGuest() {
     const g = A.GUESTS[state.day];
     if (!g) return showEnd();
@@ -655,11 +840,13 @@
     $('#gJob').textContent = g.job;
     $('#gGreet').textContent = '“' + g.greet + '”';
     $('#gAsk').textContent = '“' + g.ask + '”';
-    $('#gNeed').textContent = '要一只' + A.STAT_LABELS[g.need.stat] + ' ≥ ' + g.need.min + ' 的';
+    $('#gWhy').textContent = g.why;
+    $('#gNeed').textContent = A.STAT_LABELS[g.need.stat] + ' 超过 ' + g.need.min;
     show('guest');
   }
 
-  function cardEl(c, idx) {
+  // ---------- 配种 ----------
+  function cardEl(c) {
     const el = document.createElement('div');
     el.className = 'card';
     el.dataset.id = c.id;
@@ -678,38 +865,29 @@
   function renderBreed() {
     refreshChrome();
     const wrap = $('#cards'); wrap.innerHTML = '';
-    state.collection.forEach((c, i) => wrap.appendChild(cardEl(c, i)));
+    state.collection.forEach(c => wrap.appendChild(cardEl(c)));
     syncSelUI();
     updatePreview();
     updateSlots();
   }
 
-  function syncSelUI() {
-    document.querySelectorAll('.card').forEach(function (el) {
-      const ord = state.sel.indexOf(+el.dataset.id);
-      el.classList.toggle('sel', ord >= 0);
-      const old = el.querySelector('.ord'); if (old) old.remove();
-      if (ord >= 0) {
-        const b = document.createElement('div'); b.className = 'ord';
-        b.textContent = ord === 0 ? '甲' : '乙';
-        el.appendChild(b);
-      }
-    });
-  }
-
   function rangeOf(a, b) {
-    const slots = [['body', A.BODIES], ['head', A.HEADS], ['crown', A.CROWNS], ['tail', A.TAILS]];
     const out = {};
     A.STAT_KEYS.forEach(k => { out[k] = [A.BASE, A.BASE]; });
-    slots.forEach(function (pair) {
-      const pa = pair[1].find(x => x.id === a[pair[0]]);
-      const pb = pair[1].find(x => x.id === b[pair[0]]);
+    A.GENES.forEach(function (g) {
+      const pa = A.byId(A.PARTS[g], a[g]), pb = A.byId(A.PARTS[g], b[g]);
       A.STAT_KEYS.forEach(function (k) {
-        const va = (pa.stats && pa.stats[k]) || 0;
-        const vb = (pb.stats && pb.stats[k]) || 0;
+        const va = (pa.stats && pa.stats[k]) || 0, vb = (pb.stats && pb.stats[k]) || 0;
         out[k][0] += Math.min(va, vb);
         out[k][1] += Math.max(va, vb);
       });
+    });
+    const sz = (a.size + b.size) / 2, nk = (a.neck + b.neck) / 2;
+    out.pow[0] += Math.round((sz - 1) * 6); out.pow[1] += Math.round((sz - 1) * 6);
+    out.agi[0] += Math.round((nk - 1) * 3); out.agi[1] += Math.round((nk - 1) * 3);
+    A.STAT_KEYS.forEach(k => {
+      out[k][0] = Math.max(1, Math.min(10, out[k][0]));
+      out[k][1] = Math.max(1, Math.min(10, out[k][1]));
     });
     return out;
   }
@@ -725,31 +903,38 @@
     const b = state.collection.find(x => x.id === state.sel[1]);
     const r = rangeOf(a, b);
     const need = g.need.stat, min = g.need.min;
-    const hi = r[need][1], lo = r[need][0];
-    const verdict = lo >= min ? '稳了' : (hi >= min ? '有机会' : '偏低');
-    el.innerHTML = A.STAT_KEYS.map(function (k) {
-      return '<span class="pv' + (k === need ? ' hot' : '') + '">' + A.STAT_LABELS[k] + ' ' + r[k][0] + '–' + r[k][1] + '</span>';
-    }).join('') + '<span class="verdict ' + (verdict === '稳了' ? 'ok' : verdict === '有机会' ? 'mid' : 'bad') + '">' + verdict + '</span>';
+    const lo = r[need][0], hi = r[need][1];
+    const verdict = lo > min ? '稳了' : (hi > min ? '有机会' : '偏低');
+    el.innerHTML = A.STAT_KEYS.map(k =>
+      '<span class="pv' + (k === need ? ' hot' : '') + '">' + A.STAT_LABELS[k] + ' ' + r[k][0] + '–' + r[k][1] + '</span>'
+    ).join('') + '<span class="verdict ' + (verdict === '稳了' ? 'ok' : verdict === '有机会' ? 'mid' : 'bad') + '">' + verdict + '</span>';
+  }
+
+  function syncSelUI() {
+    document.querySelectorAll('.card').forEach(function (el) {
+      const ord = state.sel.indexOf(+el.dataset.id);
+      el.classList.toggle('sel', ord >= 0);
+      const old = el.querySelector('.ord'); if (old) old.remove();
+      if (ord >= 0) {
+        const b = document.createElement('div'); b.className = 'ord';
+        b.textContent = ord === 0 ? '甲' : '乙';
+        el.appendChild(b);
+      }
+    });
   }
 
   function toggleSel(id) {
     const i = state.sel.indexOf(id);
     if (i >= 0) state.sel.splice(i, 1);
-    else {
-      if (state.sel.length >= 2) state.sel.shift();
-      state.sel.push(id);
-    }
+    else { if (state.sel.length >= 2) state.sel.shift(); state.sel.push(id); }
     sfx.tap();
-    syncSelUI();
-    updateSlots();
-    updatePreview();
+    syncSelUI(); updateSlots(); updatePreview();
   }
 
   function updateSlots() {
-    const map = [['#slotA', 0, '甲'], ['#slotB', 1, '乙']];
-    map.forEach(([sel, i, label]) => {
-      const el = $(sel); el.innerHTML = '<b class="slotlab">' + label + '</b>'; el.classList.remove('filled');
-      const c = state.collection.find(x => x.id === state.sel[i]);
+    [['#slotA', 0, '甲'], ['#slotB', 1, '乙']].forEach(function (pair) {
+      const el = $(pair[0]); el.innerHTML = '<b class="slotlab">' + pair[2] + '</b>'; el.classList.remove('filled');
+      const c = state.collection.find(x => x.id === state.sel[pair[1]]);
       if (!c) { el.insertAdjacentHTML('beforeend', '<span>父本</span>'); return; }
       el.classList.add('filled');
       const cv = document.createElement('canvas');
@@ -767,17 +952,27 @@
     const kid = A.breed(a, b, rng, state.nextId++);
     state.collection.push(kid);
     state.creature = kid;
+    state.lastPair = [a.id, b.id];
     state.sel = [];
     save();
     showBorn(kid);
   }
 
   // ---------- 出生 ----------
-  let typeTimer = null;
   function showBorn(c) {
     show('born');
-    $('#bKicker').textContent = '新藏品 · 第 ' + String(c.id).padStart(3, '0') + ' 号';
+    const r = A.rarityOf(c);
+    $('#bKicker').textContent = '新藏品 · 第 ' + String(c.id).padStart(3, '0') + ' 号 · 第 ' + c.gen + ' 代';
     $('#bName').textContent = A.nameOf(c);
+    $('#bStars').textContent = '★'.repeat(r.stars) + '☆'.repeat(3 - r.stars) + '  ' + r.label;
+    const chips = [];
+    A.GENES.forEach(function (g) {
+      const src = c.inh ? c.inh[g] : null;
+      const cls = src === 'mut' ? 'm' : src === 0 ? 'a' : 'b';
+      const tag = src === 'mut' ? '突' : src === 0 ? '甲' : '乙';
+      chips.push('<span class="chip ' + cls + '">' + A.GENE_LABELS[g] + ' ' + A.byId(A.PARTS[g], c[g]).name + '·' + tag + '</span>');
+    });
+    $('#bChips').innerHTML = chips.join('');
     $('#bStats').innerHTML = statsHTML(c);
     const txt = A.entryOf(c) + ' ' + A.personalityOf(c);
     const el = $('#bEntry'); el.innerHTML = '';
@@ -787,9 +982,9 @@
       i++;
       el.innerHTML = txt.slice(0, i) + (i < txt.length ? '<span class="cur">▍</span>' : '');
       if (i >= txt.length) clearInterval(typeTimer);
-    }, 18);
+    }, 16);
     sfx.born();
-    setTimeout(() => paintStatic($('#cvBorn'), c, 'happy'), 30);
+    setTimeout(() => paintStatic($('#cvBorn'), c, 'happy'), 20);
   }
 
   // ---------- 试炼 ----------
@@ -800,8 +995,9 @@
     state.res = res;
     trialView.mood = 'idle';
     $('#tGuest').textContent = g.name + ' · 试炼';
-    $('#tNeed').textContent = A.STAT_LABELS[g.need.stat] + ' ' + A.statsOf(state.creature)[g.need.stat] + ' / 需 ' + g.need.min;
+    $('#tNeed').textContent = A.STAT_LABELS[g.need.stat] + ' ' + res.stat + ' · 需超过 ' + g.need.min;
     $('#tnarr').textContent = '';
+    $('#tmath').textContent = '';
     document.querySelectorAll('.pip').forEach(p => p.className = 'pip');
     show('trial');
 
@@ -809,19 +1005,21 @@
       if (token !== trialToken) return;
       trialView.mood = 'idle';
       $('#tnarr').textContent = g.beats[i];
-      await sleep(760);
+      $('#tmath').textContent = '';
+      await sleep(720);
       if (token !== trialToken) return;
-      const ok = res.beats[i].ok;
-      trialView.mood = ok ? 'proud' : 'scared';
+      const b = res.beats[i];
+      trialView.mood = b.ok ? 'proud' : 'scared';
       const pip = document.querySelectorAll('.pip')[i];
-      pip.className = 'pip ' + (ok ? 'ok' : 'no');
-      ok ? sfx.ok() : sfx.no();
-      buzz(ok ? 10 : 22);
-      await sleep(880);
+      pip.className = 'pip ' + (b.ok ? 'ok' : 'no');
+      $('#tmath').textContent = res.stat + ' + ' + b.die + ' = ' + b.roll + (b.ok ? ' > ' : ' ≤ ') + b.need;
+      b.ok ? sfx.ok() : sfx.no();
+      buzz(b.ok ? 10 : 22);
+      await sleep(860);
     }
     if (token !== trialToken) return;
     trialView.mood = res.passed ? 'happy' : 'idle';
-    await sleep(420);
+    await sleep(400);
     if (token !== trialToken) return;
     showResult();
   }
@@ -835,23 +1033,72 @@
     $('#rStamp').className = 'stamp pop' + (pass ? (state.res.qualified ? '' : ' close') : ' bad');
     $('#rLine').textContent = '“' + (pass ? g.success : g.fail) + '”';
     $('#rStats').innerHTML = statsHTML(state.creature);
-    $('#rDots').innerHTML = A.GUESTS.map(function (_, i) {
-      return '<i class="' + (i < state.day ? 'done' : (i === state.day ? 'now' : '')) + '"></i>';
-    }).join('');
+    $('#rDots').innerHTML = progressHTML();
+    if (!pass) {
+      const sug = A.suggestSwap(state.creature, g.need.stat);
+      $('#rHint').textContent = sug
+        ? '差一点。把「' + sug.label + '」换成「' + sug.to + '」，' + A.STAT_LABELS[g.need.stat] + '能 +' + sug.gain + '。'
+        : '这只的' + A.STAT_LABELS[g.need.stat] + '已经到顶了，换一只父本试试。';
+    } else {
+      $('#rHint').textContent = A.statsOf(state.creature)[g.need.stat] >= g.need.min
+        ? '数值压线，站得很稳。' : '差一点，但它没跑。';
+    }
     setTimeout(() => paintStatic($('#cvResult'), state.creature, pass ? 'happy' : 'idle'), 20);
     $('#btn-next').textContent = pass ? (state.day === A.GUESTS.length - 1 ? '打烊' : '下一位') : '再配一只';
     show('result');
     pass ? sfx.win() : sfx.lose();
-    if (pass) {
-      state.day++;
-      save();
-    }
+    if (pass) { state.day++; save(); }
   }
 
+  // ---------- 图鉴 ----------
+  function renderCodex() {
+    refreshChrome();
+    $('#cxCount').textContent = '馆藏 ' + state.collection.length;
+    const grid = $('#cxGrid');
+    grid.innerHTML = '';
+    const list = state.filter === 'all' ? state.collection.slice()
+      : state.collection.filter(c => A.topStat(c) === state.filter);
+    list.sort((a, b) => a.id - b.id).forEach(function (c) {
+      const item = document.createElement('div'); item.className = 'cxcard';
+      const cv = document.createElement('canvas');
+      const nm = document.createElement('div'); nm.className = 'nm'; nm.textContent = A.nameOf(c);
+      const r = A.rarityOf(c);
+      const sub = document.createElement('div'); sub.className = 'sub';
+      sub.textContent = 'No.' + String(c.id).padStart(3, '0') + ' · ' + '★'.repeat(r.stars) + ' · ' + c.gen + '代';
+      item.appendChild(cv); item.appendChild(nm); item.appendChild(sub);
+      item.addEventListener('click', () => openDetail(c));
+      grid.appendChild(item);
+      setTimeout(() => paintStatic(cv, c), 0);
+    });
+    show('codex');
+  }
+
+  function openDetail(c) {
+    const r = A.rarityOf(c);
+    const s = A.statsOf(c);
+    const parts = A.partsOf(c).map(p => '<span class="pchip">' + p.label + ' ' + p.name + '</span>').join('');
+    $('#sheet').innerHTML =
+      '<canvas></canvas>' +
+      '<div class="nm">' + A.nameOf(c) + '</div>' +
+      '<div class="stars">' + '★'.repeat(r.stars) + '☆'.repeat(3 - r.stars) + '  ' + r.label + ' · 第 ' + c.gen + ' 代</div>' +
+      '<div class="stats">' + statsHTML(c) + '</div>' +
+      '<p class="entry">' + A.entryOf(c) + '</p>' +
+      '<div class="parts">' + parts + '</div>' +
+      '<button class="btn small" style="margin-top:6px">合上</button>';
+    paintStatic($('#sheet canvas'), c, 'idle');
+    $('#sheet .btn').addEventListener('click', closeDetail);
+    $('#detail').classList.add('on');
+  }
+  function closeDetail() { $('#detail').classList.remove('on'); }
+
+  // ---------- 结束 ----------
   function showEnd() {
-    $('#endSub').textContent = '四天，四位客人。你一共造了 ' + state.collection.length + ' 只生物。它们现在都堆在柜台下面。';
+    $('#endKicker').textContent = A.ENDING.t;
+    $('#endTitle').textContent = A.ENDING.s;
+    const rar = state.collection.filter(c => A.rarityOf(c).stars === 3).length;
+    $('#endSub').textContent = '十二位客人，你造了 ' + state.collection.length + ' 只生物，其中 ' + rar + ' 只稀有。';
     const gal = $('#gallery'); gal.innerHTML = '';
-    state.collection.forEach(c => {
+    state.collection.slice().reverse().forEach(function (c) {
       const item = document.createElement('div'); item.className = 'gitem';
       const cv = document.createElement('canvas');
       const nm = document.createElement('div'); nm.className = 'nm'; nm.textContent = A.nameOf(c);
@@ -864,11 +1111,7 @@
 
   // ---------- 存档 ----------
   function save() {
-    try {
-      localStorage.setItem(SAVE_KEY, JSON.stringify({
-        day: state.day, collection: state.collection, nextId: state.nextId
-      }));
-    } catch (e) {}
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify({ day: state.day, collection: state.collection, nextId: state.nextId })); } catch (e) {}
   }
   function load() {
     try {
@@ -878,7 +1121,7 @@
       if (!d || !Array.isArray(d.collection) || !d.collection.length) return false;
       state.day = d.day || 0;
       state.collection = d.collection;
-      state.nextId = d.nextId || (state.collection.length + 1);
+      state.nextId = d.nextId || (d.collection.length + 1);
       return true;
     } catch (e) { return false; }
   }
@@ -886,39 +1129,50 @@
   // ---------- 启动 ----------
   function newGame() {
     rng = A.mulberry32((+params.get('seed')) || (Date.now() % 100000));
-    state.day = 0; state.sel = []; state.creature = null; state.res = null;
-    state.nextId = 1;
-    state.collection = [
-      A.randomCreature(rng, state.nextId++),
-      A.randomCreature(rng, state.nextId++),
-      A.randomCreature(rng, state.nextId++)
-    ];
+    state.day = 0; state.sel = []; state.creature = null; state.res = null; state.nextId = 1;
+    state.collection = [A.randomCreature(rng, state.nextId++), A.randomCreature(rng, state.nextId++), A.randomCreature(rng, state.nextId++)];
     save();
   }
 
   function bind() {
-    $('#btn-start').addEventListener('click', () => { audio(); sfx.tap(); showGuest(); });
-    $('#btn-breed').addEventListener('click', () => { sfx.tap(); state.sel = []; renderBreed(); show('breed'); });
-    $('#btn-mix').addEventListener('click', () => { doBreed(); });
+    $('#btn-start').addEventListener('click', () => { audio(); sfx.tap(); showOpeningPage(0); });
+    $('#sc-opening').addEventListener('click', e => {
+      if (e.target.closest('#btn-skip-open')) return;
+      audio(); sfx.tap();
+      if (state.page >= A.OPENING.length - 1) showGuest();
+      else showOpeningPage(state.page + 1);
+    });
+    $('#btn-skip-open').addEventListener('click', e => { e.stopPropagation(); showGuest(); });
+    $('#btn-breed-open').addEventListener('click', () => { sfx.tap(); state.sel = []; renderBreed(); show('breed'); });
+    $('#btn-mix').addEventListener('click', doBreed);
     $('#btn-trial').addEventListener('click', () => { sfx.tap(); runTrial(); });
     $('#btn-skip').addEventListener('click', () => {
-      trialToken++;
-      trialView.mood = state.res && state.res.passed ? 'happy' : 'idle';
-      showResult();
+      trialToken++; trialView.mood = state.res && state.res.passed ? 'happy' : 'idle'; showResult();
     });
     $('#btn-next').addEventListener('click', () => {
       sfx.tap();
       if (state.res && state.res.passed) {
-        if (state.day >= A.GUESTS.length) showEnd();
-        else showGuest();
-      } else {
-        state.sel = []; renderBreed(); show('breed');
-      }
+        if (state.day >= A.GUESTS.length) showEnd(); else showGuest();
+      } else { state.sel = (state.lastPair || []).slice(0, 2); renderBreed(); show('breed'); }
     });
-    $('#btn-again').addEventListener('click', () => {
-      localStorage.removeItem(SAVE_KEY);
-      newGame(); showGuest();
+    $('#btn-codex-guest').addEventListener('click', () => { sfx.tap(); state.cxFrom = 'guest'; renderCodex(); });
+    $('#btn-codex-breed').addEventListener('click', () => { sfx.tap(); state.cxFrom = 'breed'; renderCodex(); });
+    $('#btn-codex-end').addEventListener('click', () => { sfx.tap(); state.cxFrom = 'end'; renderCodex(); });
+    $('#btn-codex-back').addEventListener('click', () => {
+      sfx.tap();
+      const to = state.cxFrom || 'guest';
+      if (to === 'end') showEnd();
+      else if (to === 'breed') show('breed');
+      else show('guest');
     });
+    $('#cxFilters').addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b) return;
+      state.filter = b.dataset.f;
+      document.querySelectorAll('#cxFilters button').forEach(x => x.classList.toggle('on', x === b));
+      renderCodex();
+    });
+    $('#detail').addEventListener('click', e => { if (e.target.id === 'detail') closeDetail(); });
+    $('#btn-again').addEventListener('click', () => { localStorage.removeItem(SAVE_KEY); newGame(); showGuest(); });
   }
 
   function titleLoop(t) {
@@ -926,19 +1180,14 @@
     const { ctx, w, h } = fit(cv);
     ctx.clearRect(0, 0, w, h);
     if (!titleLoop.c) titleLoop.c = A.randomCreature(A.mulberry32(9), 999);
-    drawCreature(ctx, titleLoop.c, w / 2, h * 0.9, Math.min(w, h) / 260, t, 'happy');
+    drawCreature(ctx, titleLoop.c, w / 2, h * 0.9, Math.min(w, h) / 300, t, 'happy');
   }
 
   function loop(ts) {
     const t = ts / 1000;
     if (current === 'title') titleLoop(t);
-    if (current === 'trial') {
-      // 已结束的试炼不再重绘（结果页覆盖）
-    }
     requestAnimationFrame(loop);
   }
-
-  // 试炼重绘单独一个循环，方便随时停
   function trialLoop(ts) {
     if (current === 'trial') drawTrialCanvas(ts / 1000);
     requestAnimationFrame(trialLoop);
@@ -950,7 +1199,7 @@
     const had = !debug && load();
     if (had && state.day >= A.GUESTS.length) showEnd();
     else if (had) showGuest();
-    else if (debug) { /* debugJump 会自己布场 */ }
+    else if (debug) { /* debugJump 布场 */ }
     else { newGame(); show('title'); }
     bind();
     requestAnimationFrame(loop);
@@ -959,17 +1208,26 @@
     if (params.get('auto')) autoplay();
   }
 
-  // ---------- 截图/调试入口 ----------
+  // ---------- 调试 / 截图 ----------
   function debugJump(name) {
     if (!name) return;
-    const mk = (seed) => A.mulberry32(seed);
+    const mk = s => A.mulberry32(s);
     const g = mk(21);
     const day = Math.min(+params.get('day') || 0, A.GUESTS.length - 1);
     state.collection = [A.randomCreature(g, 1), A.randomCreature(g, 2), A.randomCreature(g, 3)];
     state.nextId = 4;
     if (name === 'title') { show('title'); return; }
+    if (name === 'opening') { state.page = 0; showOpeningPage(0); return; }
     state.day = day;
     if (name === 'guest') { showGuest(); return; }
+    if (name === 'codex') {
+      for (let i = 0; i < 9; i++) state.collection.push(A.randomCreature(mk(50 + i), 10 + i));
+      renderCodex(); return;
+    }
+    if (name === 'detail') {
+      for (let i = 0; i < 9; i++) state.collection.push(A.randomCreature(mk(50 + i), 10 + i));
+      renderCodex(); openDetail(state.collection[4]); return;
+    }
     const kid = A.breed(state.collection[0], state.collection[1], mk(77), 4);
     state.collection.push(kid);
     state.creature = kid;
@@ -979,23 +1237,22 @@
       state.res = A.trial(kid, A.GUESTS[day], mk(5));
       trialView.mood = 'proud';
       $('#tGuest').textContent = A.GUESTS[day].name + ' · 试炼';
-      $('#tNeed').textContent = A.STAT_LABELS[A.GUESTS[day].need.stat] + ' ' + A.statsOf(kid)[A.GUESTS[day].need.stat] + ' / 需 ' + A.GUESTS[day].need.min;
+      $('#tNeed').textContent = A.STAT_LABELS[A.GUESTS[day].need.stat] + ' ' + state.res.stat + ' · 需超过 ' + A.GUESTS[day].need.min;
       $('#tnarr').textContent = A.GUESTS[day].beats[1];
+      const bb = state.res.beats[1] || { die: 4, roll: state.res.stat + 4, ok: state.res.stat + 4 > A.GUESTS[day].need.min };
+      $('#tmath').textContent = state.res.stat + ' + ' + bb.die + ' = ' + bb.roll + (bb.ok ? ' > ' : ' ≤ ') + A.GUESTS[day].need.min;
       document.querySelectorAll('.pip').forEach((p, i) => p.className = 'pip ' + (i === 0 ? 'ok' : ''));
-      show('trial');
-      return;
+      show('trial'); return;
     }
     if (name === 'result') {
       state.res = A.trial(kid, A.GUESTS[day], mk(5));
       if (params.get('fail')) state.res = { beats: [], wins: 1, passed: false, stat: 4, qualified: false };
-      showResult();
-      return;
+      showResult(); return;
     }
     if (name === 'end') {
-      state.day = 4;
-      for (let i = 0; i < 4; i++) state.collection.push(A.randomCreature(mk(100 + i), 10 + i));
-      showEnd();
-      return;
+      state.day = A.GUESTS.length;
+      for (let i = 0; i < 8; i++) state.collection.push(A.randomCreature(mk(100 + i), 10 + i));
+      showEnd(); return;
     }
   }
 
@@ -1005,24 +1262,21 @@
     let guard = 0;
     try {
       $('#btn-start').click();
-      while (current !== 'end' && guard++ < 600) {
-        if (current === 'guest') {
-          $('#btn-breed').click();
-        } else if (current === 'breed') {
+      while (current !== 'end' && guard++ < 1200) {
+        if (current === 'opening') showGuest();
+        else if (current === 'guest') $('#btn-breed-open').click();
+        else if (current === 'breed') {
           const g = A.GUESTS[state.day];
           const ranked = state.collection.slice().sort(function (a, b) {
             return A.statsOf(b)[g.need.stat] - A.statsOf(a)[g.need.stat];
           });
           state.sel = [];
           toggleSel(ranked[0].id);
-          toggleSel(ranked[guard % 4 === 0 ? ranked.length - 1 : 1].id);
+          toggleSel(ranked[guard % 5 === 0 ? ranked.length - 1 : 1].id);
           $('#btn-mix').click();
-        } else if (current === 'born') {
-          $('#btn-trial').click();
-        } else if (current === 'result') {
-          $('#btn-next').click();
-        }
-        await wait(current === 'trial' ? 200 : 60);
+        } else if (current === 'born') $('#btn-trial').click();
+        else if (current === 'result') $('#btn-next').click();
+        await wait(current === 'trial' ? 160 : 50);
       }
       document.title = 'AUTO ' + current + ' day=' + state.day + ' n=' + state.collection.length;
     } catch (e) {
