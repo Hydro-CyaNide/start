@@ -1,0 +1,1319 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>星轨回响 · Astral Echo</title>
+<style>
+  :root {
+    --gold: #f3d79b;
+    --gold-deep: #c9a558;
+    --ink: #0a0d1a;
+    --panel: rgba(12, 17, 34, .72);
+    --panel-strong: rgba(9, 13, 26, .88);
+    --line: rgba(243, 215, 155, .22);
+    --text: #eef2ff;
+    --dim: #9aa6c6;
+    --pyro: #ff7250;
+    --cryo: #69d4ff;
+    --electro: #b98cff;
+    --hp: linear-gradient(90deg, #ff6b6b, #ff9d5c);
+    --energy: linear-gradient(90deg, #ffd479, #fff3c9);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    height: 100%;
+    background: #05070f;
+    color: var(--text);
+    font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", system-ui, sans-serif;
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  #stage {
+    position: absolute;
+    left: 0; top: 0;
+    width: 1280px; height: 720px;
+    transform-origin: top left;
+    overflow: hidden;
+    background: #060a16;
+    user-select: none;
+    cursor: default;
+  }
+
+  #bg {
+    position: absolute; inset: 0;
+    background: url("assets/battle-bg.jpg") center/cover no-repeat;
+    filter: saturate(1.05) brightness(.86);
+  }
+  #bg-veil {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(120% 80% at 50% 12%, rgba(8, 12, 26, 0) 30%, rgba(5, 8, 18, .78) 78%),
+      linear-gradient(180deg, rgba(5, 8, 18, .55) 0%, rgba(5, 8, 18, .12) 30%, rgba(5, 8, 18, .72) 100%);
+  }
+
+  /* ---------------------------------------------------------------- 顶栏 */
+
+  #hud {
+    position: absolute; left: 0; right: 0; top: 0; height: 64px;
+    display: flex; align-items: center; justify-content: center;
+    z-index: 6;
+  }
+  #wave-label {
+    font-size: 15px; letter-spacing: 6px; color: var(--gold);
+    text-shadow: 0 0 18px rgba(243, 215, 155, .35);
+    padding: 6px 26px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+    background: linear-gradient(90deg, transparent, rgba(243, 215, 155, .07), transparent);
+  }
+  #round-label {
+    position: absolute; right: 96px; top: 22px;
+    font-size: 12px; letter-spacing: 2px; color: var(--dim);
+  }
+  #mute-btn {
+    position: absolute; right: 48px; top: 18px;
+    width: 30px; height: 30px; border-radius: 50%;
+    border: 1px solid var(--line); background: rgba(10, 14, 28, .6);
+    color: var(--gold); font-size: 13px; cursor: pointer;
+    transition: .2s;
+  }
+  #mute-btn:hover { background: rgba(243, 215, 155, .16); }
+  #mute-btn.off { color: #6b7694; }
+
+  /* ---------------------------------------------------------------- 三栏 */
+
+  .col { position: absolute; z-index: 5; }
+
+  #left-col { left: 18px; top: 76px; width: 236px; bottom: 18px; }
+  #center-col { left: 268px; right: 268px; top: 76px; bottom: 18px; display: flex; flex-direction: column; }
+  #right-col { right: 18px; top: 76px; width: 236px; bottom: 18px; }
+
+  /* ---------------------------------------------------------------- 队伍 */
+
+  #party { display: flex; flex-direction: column; gap: 10px; }
+
+  .member {
+    position: relative;
+    display: flex; gap: 10px;
+    padding: 8px;
+    border-radius: 12px;
+    background: linear-gradient(120deg, rgba(16, 22, 42, .86), rgba(10, 14, 28, .72));
+    border: 1px solid rgba(255, 255, 255, .08);
+    transition: transform .18s, border-color .18s, box-shadow .18s;
+  }
+  .member .portrait {
+    width: 66px; height: 92px; border-radius: 9px;
+    background-size: cover; background-position: center 18%;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14);
+    flex: 0 0 auto;
+  }
+  .member .info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+  .member .row1 { display: flex; align-items: baseline; gap: 6px; }
+  .member .name { font-size: 16px; font-weight: 700; letter-spacing: 1px; }
+  .member .elem {
+    font-size: 11px; line-height: 1; padding: 3px 6px; border-radius: 4px;
+    color: #06080f; font-weight: 800;
+  }
+  .member .title { font-size: 10px; color: var(--dim); letter-spacing: .5px; }
+  .member .bar {
+    position: relative; height: 7px; border-radius: 4px; overflow: hidden;
+    background: rgba(255, 255, 255, .1);
+  }
+  .member .bar > i {
+    position: absolute; inset: 0 auto 0 0; border-radius: 4px;
+    transition: width .3s ease;
+  }
+  .member .bar.hp > i { background: var(--hp); }
+  .member .bar.en > i { background: var(--energy); }
+  .member .num { font-size: 10px; color: var(--dim); font-variant-numeric: tabular-nums; }
+  .member .num b { color: var(--text); font-weight: 700; }
+  .member.active {
+    border-color: rgba(243, 215, 155, .55);
+    box-shadow: 0 0 0 1px rgba(243, 215, 155, .18), 0 8px 26px rgba(243, 215, 155, .12);
+    transform: translateX(6px);
+  }
+  .member.active::after {
+    content: '行动中';
+    position: absolute; right: 8px; top: -8px;
+    font-size: 9px; letter-spacing: 1px; color: #1b1405;
+    background: linear-gradient(90deg, var(--gold), #ffecc0);
+    padding: 2px 6px; border-radius: 4px;
+  }
+  .member.dead { opacity: .42; filter: grayscale(.85); }
+  .member.dead .portrait { box-shadow: inset 0 0 0 1px rgba(255, 80, 80, .35); }
+
+  /* ---------------------------------------------------------------- 敌人 */
+
+  #foes {
+    flex: 1;
+    display: flex; align-items: flex-end; justify-content: center;
+    gap: 26px;
+    padding-bottom: 10px;
+    min-height: 0;
+  }
+
+  .foe {
+    position: relative;
+    width: 166px;
+    border-radius: 12px;
+    background: linear-gradient(180deg, rgba(14, 19, 36, .9), rgba(8, 11, 22, .82));
+    border: 1px solid rgba(255, 255, 255, .12);
+    transition: transform .18s, border-color .18s, opacity .4s, filter .4s;
+    overflow: visible;
+  }
+  .foe .art {
+    height: 132px; border-radius: 11px 11px 0 0;
+    background-size: cover; background-position: center 32%;
+    box-shadow: inset 0 -30px 30px -18px rgba(6, 9, 18, .95);
+  }
+  .foe .body { padding: 7px 9px 9px; display: flex; flex-direction: column; gap: 5px; }
+  .foe .name { font-size: 13px; font-weight: 700; letter-spacing: .5px; }
+  .foe .bar { position: relative; height: 8px; border-radius: 4px; background: rgba(255, 255, 255, .12); overflow: hidden; }
+  .foe .bar > i { position: absolute; inset: 0 auto 0 0; border-radius: 4px; background: linear-gradient(90deg, #ff5b6e, #ff8f6b); transition: width .3s ease; }
+  .foe .hpnum { font-size: 10px; color: var(--dim); font-variant-numeric: tabular-nums; }
+  .foe .chips { position: absolute; left: 0; right: 0; top: -34px; display: flex; gap: 5px; justify-content: center; flex-wrap: wrap; }
+
+  .chip {
+    font-size: 10px; line-height: 1; padding: 4px 7px; border-radius: 999px;
+    background: rgba(8, 11, 22, .85); border: 1px solid rgba(255, 255, 255, .16);
+    color: var(--text); white-space: nowrap;
+  }
+  .chip.intent { border-color: rgba(255, 120, 120, .5); color: #ffc4c4; }
+  .chip.intent.heavy { border-color: rgba(255, 70, 70, .8); color: #ff9a9a; box-shadow: 0 0 14px rgba(255, 60, 60, .3); }
+  .chip.intent.all { border-color: rgba(255, 170, 60, .8); color: #ffd9a0; box-shadow: 0 0 14px rgba(255, 160, 60, .3); }
+  .chip.aura { color: #06080f; font-weight: 800; }
+
+  .foe.boss { width: 232px; }
+  .foe.boss .art { height: 196px; background-position: center 30%; }
+  .foe.boss .name { font-size: 15px; color: var(--gold); }
+  .foe.boss { border-color: rgba(243, 215, 155, .38); box-shadow: 0 0 30px rgba(185, 140, 255, .16); }
+
+  .foe.targetable { cursor: crosshair; }
+  .foe.targetable:hover {
+    border-color: rgba(243, 215, 155, .9);
+    transform: translateY(-6px) scale(1.03);
+    box-shadow: 0 0 26px rgba(243, 215, 155, .35);
+  }
+  .foe.dead { opacity: 0; transform: translateY(14px) scale(.9); pointer-events: none; }
+  .foe.hit { animation: shake .28s; }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-7px) rotate(-.6deg); }
+    60% { transform: translateX(6px) rotate(.5deg); }
+  }
+
+  /* ---------------------------------------------------------------- 行动 */
+
+  #action-bar { padding-top: 4px; padding-bottom: 6px; }
+
+  #sp-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; justify-content: center; }
+  #sp-label { font-size: 11px; letter-spacing: 2px; color: var(--dim); }
+  #sp-pips { display: flex; gap: 6px; }
+  .pip {
+    width: 20px; height: 8px; border-radius: 3px;
+    background: rgba(255, 255, 255, .12);
+    border: 1px solid rgba(255, 255, 255, .12);
+    transition: .2s;
+  }
+  .pip.on { background: linear-gradient(90deg, var(--gold-deep), var(--gold)); border-color: rgba(243, 215, 155, .5); box-shadow: 0 0 10px rgba(243, 215, 155, .35); }
+
+  #actions { display: flex; gap: 12px; justify-content: center; }
+
+  .action {
+    position: relative;
+    width: 186px; min-height: 74px;
+    padding: 9px 12px 10px;
+    border-radius: 12px;
+    border: 1px solid rgba(243, 215, 155, .25);
+    background: linear-gradient(160deg, rgba(22, 28, 52, .92), rgba(10, 14, 28, .88));
+    color: var(--text);
+    text-align: left;
+    cursor: pointer;
+    transition: transform .15s, border-color .15s, box-shadow .15s, opacity .2s;
+    font-family: inherit;
+    overflow: hidden;
+  }
+  .action::before {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(120deg, rgba(243, 215, 155, .18), transparent 55%);
+    opacity: 0; transition: opacity .2s;
+  }
+  .action:hover:not(:disabled)::before { opacity: 1; }
+  .action:hover:not(:disabled) { transform: translateY(-3px); border-color: rgba(243, 215, 155, .7); box-shadow: 0 10px 26px rgba(0, 0, 0, .45), 0 0 22px rgba(243, 215, 155, .18); }
+  .action:disabled { opacity: .38; cursor: not-allowed; }
+  .action .kbd {
+    position: absolute; right: 8px; top: 7px;
+    font-size: 10px; color: var(--dim); border: 1px solid rgba(255, 255, 255, .18);
+    border-radius: 4px; padding: 0 4px;
+  }
+  .action .a-name { font-size: 16px; font-weight: 700; letter-spacing: 1px; }
+  .action .a-type { font-size: 10px; color: var(--gold); letter-spacing: 2px; margin-left: 6px; }
+  .action .a-desc {
+    font-size: 10.5px; color: var(--dim); margin-top: 5px; line-height: 1.4;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .action.ult { border-color: rgba(185, 140, 255, .4); }
+  .action.ult:hover:not(:disabled) { border-color: rgba(185, 140, 255, .9); box-shadow: 0 10px 26px rgba(0, 0, 0, .45), 0 0 26px rgba(185, 140, 255, .3); }
+  .action.ult .a-type { color: #d9c2ff; }
+  .action.ready::after {
+    content: ''; position: absolute; inset: -1px; border-radius: 12px;
+    box-shadow: 0 0 0 1px rgba(243, 215, 155, .5), 0 0 22px rgba(243, 215, 155, .22);
+    animation: breathe 2s infinite;
+  }
+  @keyframes breathe { 50% { opacity: .35; } }
+
+  #hint {
+    text-align: center; font-size: 11px; color: var(--dim);
+    letter-spacing: 1.5px; margin-top: 7px; height: 14px;
+  }
+
+  /* ---------------------------------------------------------------- 战报 */
+
+  .panel-title {
+    font-size: 11px; letter-spacing: 4px; color: var(--gold);
+    padding-bottom: 6px; border-bottom: 1px solid var(--line); margin-bottom: 8px;
+  }
+  #log {
+    height: calc(100% - 30px);
+    overflow: hidden;
+    display: flex; flex-direction: column; justify-content: flex-end; gap: 5px;
+    font-size: 11px; line-height: 1.5; color: var(--dim);
+  }
+  #log .line { opacity: 0; animation: fadein .3s forwards; }
+  #log .line b { color: var(--text); font-weight: 600; }
+  #log .line.reaction b { color: #ffd479; }
+  #log .line.ult b { color: #d9c2ff; }
+  #log .line.good b { color: #8ef0bd; }
+  #log .line.bad b { color: #ff9a9a; }
+  @keyframes fadein { to { opacity: 1; } }
+
+  /* ---------------------------------------------------------------- 特效层 */
+
+  #fx { position: absolute; inset: 0; pointer-events: none; z-index: 8; overflow: hidden; }
+
+  .float {
+    position: absolute;
+    transform: translate(-50%, 0);
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    pointer-events: none;
+    animation: rise 1s ease-out forwards;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, .8);
+    white-space: nowrap;
+  }
+  .float.dmg { font-size: 26px; color: #fff0f0; }
+  .float.dmg.crit { font-size: 34px; color: #ffd479; }
+  .float.dmg.crit::before { content: 'CRIT '; font-size: 13px; letter-spacing: 1px; color: #ffb347; }
+  .float.heal { font-size: 20px; color: #8ef0bd; }
+  .float.hurt { font-size: 24px; color: #ff8b8b; }
+  .float.reaction {
+    font-size: 30px; color: #fff;
+    background: linear-gradient(90deg, #ffd479, #ff8fb0 60%, #b98cff);
+    -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 0 12px rgba(255, 180, 120, .55));
+  }
+  .float.energy { font-size: 14px; color: #ffe9b0; }
+  @keyframes rise {
+    0% { opacity: 0; transform: translate(-50%, 8px) scale(.85); }
+    18% { opacity: 1; transform: translate(-50%, -6px) scale(1.06); }
+    100% { opacity: 0; transform: translate(-50%, -62px) scale(1); }
+  }
+
+  /* ---------------------------------------------------------------- 终结技切入 */
+
+  #cutin {
+    position: absolute; inset: 0; z-index: 12; pointer-events: none;
+    display: flex; align-items: center; justify-content: flex-end;
+    transition: opacity .25s;
+  }
+  #cutin.hidden { opacity: 0; visibility: hidden; }
+  #cutin .veil {
+    position: absolute; inset: 0;
+    background: radial-gradient(80% 100% at 80% 50%, rgba(120, 60, 200, .3), rgba(4, 6, 14, .9) 70%);
+  }
+  #cutin .art {
+    position: absolute; right: 0; bottom: 0; top: 0; width: 620px;
+    background-size: cover; background-position: center 20%;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 34%);
+    mask-image: linear-gradient(90deg, transparent 0%, #000 34%);
+    filter: contrast(1.05) saturate(1.1);
+    animation: slidein .5s ease-out;
+  }
+  #cutin .text {
+    position: relative; margin-right: 430px;
+    text-align: right;
+    animation: textin .5s ease-out;
+  }
+  #cutin .who { font-size: 13px; letter-spacing: 8px; color: var(--gold); }
+  #cutin .skill { font-size: 52px; font-weight: 800; letter-spacing: 6px; line-height: 1.2; text-shadow: 0 0 30px rgba(255, 220, 160, .5); }
+  #cutin .line { height: 2px; width: 320px; margin: 14px 0 0 auto; background: linear-gradient(90deg, transparent, var(--gold)); }
+  @keyframes slidein { from { transform: translateX(60px); opacity: 0; } }
+  @keyframes textin { from { transform: translateX(-40px); opacity: 0; } }
+
+  /* ---------------------------------------------------------------- 屏幕/弹窗 */
+
+  .screen { position: absolute; inset: 0; z-index: 10; }
+  #title { background: url("assets/title.jpg") center/cover no-repeat; }
+  #title::after {
+    content: ''; position: absolute; inset: 0;
+    background: radial-gradient(72% 62% at 50% 40%, rgba(4, 8, 18, .04), rgba(4, 8, 18, .72) 86%),
+                linear-gradient(180deg, rgba(4, 8, 18, .22), rgba(4, 8, 18, .82));
+  }
+  .title-wrap {
+    position: absolute; inset: 0; z-index: 2;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 6px; text-align: center;
+  }
+  .title-wrap h1 {
+    font-size: 76px; letter-spacing: 18px; font-weight: 800;
+    background: linear-gradient(180deg, #fffdf6, #f3d79b 55%, #b98cff);
+    -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 6px 30px rgba(243, 215, 155, .35));
+    padding-left: 18px;
+  }
+  .title-wrap .sub { font-size: 13px; letter-spacing: 12px; color: var(--gold); opacity: .85; padding-left: 12px; }
+  .title-wrap .lead { margin-top: 18px; font-size: 13.5px; line-height: 2; color: #cfd8f0; letter-spacing: 1px; }
+  .title-actions { margin-top: 34px; display: flex; gap: 14px; align-items: center; }
+
+  button.primary, button.ghost {
+    font-family: inherit; cursor: pointer; transition: .2s;
+    border-radius: 999px; letter-spacing: 3px;
+  }
+  button.primary {
+    padding: 14px 46px; font-size: 15px; font-weight: 700; color: #1a1305;
+    background: linear-gradient(120deg, #ffe9b8, #f3d79b 40%, #d8b26a);
+    border: 1px solid rgba(255, 255, 255, .5);
+    box-shadow: 0 12px 34px rgba(243, 215, 155, .28);
+  }
+  button.primary:hover { transform: translateY(-2px); box-shadow: 0 16px 40px rgba(243, 215, 155, .4); }
+  button.ghost {
+    padding: 12px 26px; font-size: 12.5px; color: var(--gold);
+    background: rgba(10, 14, 28, .5); border: 1px solid var(--line);
+  }
+  button.ghost:hover { background: rgba(243, 215, 155, .12); }
+
+  #modal-layer {
+    position: absolute; inset: 0; z-index: 20;
+    background: rgba(4, 6, 14, .78);
+    backdrop-filter: blur(6px);
+    display: flex; align-items: center; justify-content: center;
+  }
+  #modal-layer.hidden { display: none; }
+
+  .modal {
+    width: 860px; max-width: 92%;
+    padding: 30px 34px 26px;
+    border-radius: 18px;
+    background: linear-gradient(160deg, rgba(18, 24, 44, .96), rgba(8, 11, 22, .98));
+    border: 1px solid var(--line);
+    box-shadow: 0 30px 80px rgba(0, 0, 0, .6), inset 0 1px 0 rgba(255, 255, 255, .06);
+    text-align: center;
+  }
+  .modal h2 { font-size: 24px; letter-spacing: 8px; color: var(--gold); font-weight: 700; }
+  .modal p.sub { font-size: 12px; color: var(--dim); letter-spacing: 2px; margin-top: 8px; }
+
+  .offers { display: flex; gap: 14px; margin-top: 24px; }
+  .offer {
+    flex: 1; padding: 20px 16px; border-radius: 14px; cursor: pointer;
+    border: 1px solid rgba(255, 255, 255, .12);
+    background: linear-gradient(170deg, rgba(30, 36, 64, .8), rgba(10, 14, 28, .9));
+    transition: .18s; font-family: inherit; color: var(--text); text-align: center;
+  }
+  .offer:hover { transform: translateY(-5px); border-color: rgba(243, 215, 155, .8); box-shadow: 0 16px 38px rgba(0, 0, 0, .5), 0 0 26px rgba(243, 215, 155, .16); }
+  .offer .o-name { font-size: 16px; font-weight: 700; letter-spacing: 2px; color: var(--gold); }
+  .offer .o-detail { font-size: 11.5px; color: var(--dim); margin-top: 10px; line-height: 1.7; }
+
+  .grade {
+    font-size: 92px; font-weight: 800; line-height: 1;
+    background: linear-gradient(180deg, #fffdf6, #f3d79b 60%, #b98cff);
+    -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 8px 26px rgba(243, 215, 155, .4));
+  }
+  .result-stats { display: flex; justify-content: center; gap: 40px; margin: 22px 0 6px; }
+  .result-stats .stat { text-align: center; }
+  .result-stats .v { font-size: 22px; font-weight: 700; color: var(--text); }
+  .result-stats .k { font-size: 10.5px; letter-spacing: 2px; color: var(--dim); margin-top: 4px; }
+
+  .help-list { text-align: left; margin-top: 20px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px 26px; }
+  .help-item { font-size: 12px; line-height: 1.75; color: #c8d2ea; }
+  .help-item b { color: var(--gold); }
+  .help-item .tag { display: inline-block; color: #06080f; font-weight: 800; padding: 1px 5px; border-radius: 4px; font-size: 10px; margin-right: 4px; }
+
+  .modal .close-row { margin-top: 24px; display: flex; justify-content: center; gap: 12px; }
+
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="bg"></div>
+  <div id="bg-veil"></div>
+
+  <div id="hud" class="hidden">
+    <div id="wave-label">第一波</div>
+    <div id="round-label">回合 1</div>
+    <button id="mute-btn" title="静音">♪</button>
+  </div>
+
+  <div id="left-col" class="col hidden"><div id="party"></div></div>
+  <div id="center-col" class="col hidden">
+    <div id="foes"></div>
+    <div id="action-bar">
+      <div id="sp-row"><span id="sp-label">战技点</span><div id="sp-pips"></div></div>
+      <div id="actions"></div>
+      <div id="hint"></div>
+    </div>
+  </div>
+  <div id="right-col" class="col hidden">
+    <div class="panel-title">战 报</div>
+    <div id="log"></div>
+  </div>
+
+  <div id="fx"></div>
+
+  <div id="cutin" class="hidden">
+    <div class="veil"></div>
+    <div class="art"></div>
+    <div class="text">
+      <div class="who"></div>
+      <div class="skill"></div>
+      <div class="line"></div>
+    </div>
+  </div>
+
+  <div id="title" class="screen">
+    <div class="title-wrap">
+      <h1>星轨回响</h1>
+      <div class="sub">ASTRAL ECHO</div>
+      <div class="lead">云海之上的神殿正在崩塌，星核在废墟深处睁开眼。<br>三人小队，三种元素 —— 用元素反应把它打回去。</div>
+      <div class="title-actions">
+        <button id="start-btn" class="primary">开始回响</button>
+        <button id="help-btn" class="ghost">玩法说明</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-layer" class="hidden"></div>
+</div>
+
+<script src="game-core.js"></script>
+<script>
+(function () {
+  'use strict'
+
+  var Core = window.AstralCore
+  var stage = document.getElementById('stage')
+  var els = {
+    hud: document.getElementById('hud'),
+    wave: document.getElementById('wave-label'),
+    round: document.getElementById('round-label'),
+    mute: document.getElementById('mute-btn'),
+    left: document.getElementById('left-col'),
+    center: document.getElementById('center-col'),
+    right: document.getElementById('right-col'),
+    party: document.getElementById('party'),
+    foes: document.getElementById('foes'),
+    actions: document.getElementById('actions'),
+    sp: document.getElementById('sp-pips'),
+    hint: document.getElementById('hint'),
+    log: document.getElementById('log'),
+    fx: document.getElementById('fx'),
+    cutin: document.getElementById('cutin'),
+    title: document.getElementById('title'),
+    modal: document.getElementById('modal-layer'),
+    start: document.getElementById('start-btn'),
+    help: document.getElementById('help-btn')
+  }
+
+  var state = null
+  var busy = false
+  var targeting = null
+  var scale = 1
+  var sound = null
+  var shots = new URLSearchParams(location.search)
+
+  // -------------------------------------------------------------- 自适应缩放
+
+  function fit() {
+    scale = Math.min(window.innerWidth / 1280, window.innerHeight / 720)
+    stage.style.transform = 'scale(' + scale + ')'
+    stage.style.left = Math.max(0, (window.innerWidth - 1280 * scale) / 2) + 'px'
+    stage.style.top = Math.max(0, (window.innerHeight - 720 * scale) / 2) + 'px'
+  }
+  window.addEventListener('resize', fit)
+  fit()
+
+  // -------------------------------------------------------------- 音频引擎
+
+  function Sound() {
+    var Ctx = window.AudioContext || window.webkitAudioContext
+    this.ctx = new Ctx()
+    this.master = this.ctx.createGain()
+    this.master.gain.value = 0.85
+    var comp = this.ctx.createDynamicsCompressor()
+    comp.threshold.value = -18
+    comp.ratio.value = 4
+    this.master.connect(comp)
+    comp.connect(this.ctx.destination)
+
+    this.musicBus = this.ctx.createGain()
+    this.musicBus.gain.value = 0.34
+    this.musicBus.connect(this.master)
+
+    this.sfxBus = this.ctx.createGain()
+    this.sfxBus.gain.value = 0.7
+    this.sfxBus.connect(this.master)
+
+    this.noise = this.makeNoise()
+    this.step = 0
+    this.nextTime = 0
+    this.timer = null
+    this.intensity = 0
+    this.muted = false
+  }
+
+  Sound.prototype.makeNoise = function () {
+    var buffer = this.ctx.createBuffer(1, this.ctx.sampleRate * 1, this.ctx.sampleRate)
+    var data = buffer.getChannelData(0)
+    for (var i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1
+    return buffer
+  }
+
+  Sound.prototype.freq = function (midi) {
+    return 440 * Math.pow(2, (midi - 69) / 12)
+  }
+
+  Sound.prototype.tone = function (opts) {
+    var ctx = this.ctx
+    var t = opts.time != null ? opts.time : ctx.currentTime
+    var osc = ctx.createOscillator()
+    var gain = ctx.createGain()
+    osc.type = opts.type || 'sine'
+    osc.frequency.setValueAtTime(opts.freq, t)
+    if (opts.to) osc.frequency.exponentialRampToValueAtTime(Math.max(20, opts.to), t + (opts.dur || 0.2))
+    var peak = opts.gain != null ? opts.gain : 0.2
+    var attack = opts.attack != null ? opts.attack : 0.005
+    var dur = opts.dur || 0.2
+    gain.gain.setValueAtTime(0.0001, t)
+    gain.gain.exponentialRampToValueAtTime(peak, t + attack)
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + dur)
+    var dest = opts.bus || this.sfxBus
+    if (opts.filter) {
+      var filter = ctx.createBiquadFilter()
+      filter.type = 'lowpass'
+      filter.frequency.value = opts.filter
+      gain.connect(filter)
+      filter.connect(dest)
+    } else {
+      gain.connect(dest)
+    }
+    osc.connect(gain)
+    osc.start(t)
+    osc.stop(t + dur + 0.05)
+  }
+
+  Sound.prototype.noiseHit = function (opts) {
+    var ctx = this.ctx
+    var t = opts.time != null ? opts.time : ctx.currentTime
+    var src = ctx.createBufferSource()
+    src.buffer = this.noise
+    var filter = ctx.createBiquadFilter()
+    filter.type = opts.type || 'bandpass'
+    filter.frequency.setValueAtTime(opts.freq || 2200, t)
+    if (opts.to) filter.frequency.exponentialRampToValueAtTime(opts.to, t + (opts.dur || 0.18))
+    filter.Q.value = opts.q || 1
+    var gain = ctx.createGain()
+    gain.gain.setValueAtTime(opts.gain != null ? opts.gain : 0.25, t)
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + (opts.dur || 0.18))
+    src.connect(filter)
+    filter.connect(gain)
+    gain.connect(opts.bus || this.sfxBus)
+    src.start(t)
+    src.stop(t + (opts.dur || 0.18) + 0.02)
+  }
+
+  // --- 音乐：A 小调，4 小节循环，16 分音符步进
+  Sound.prototype.start = function () {
+    if (this.timer) return
+    this.nextTime = this.ctx.currentTime + 0.12
+    var self = this
+    this.timer = setInterval(function () { self.tick() }, 40)
+  }
+
+  Sound.prototype.tick = function () {
+    try {
+      var ahead = this.ctx.currentTime + 0.28
+      while (this.nextTime < ahead) {
+        this.scheduleStep(this.step, this.nextTime)
+        this.nextTime += 0.148
+        this.step = (this.step + 1) % 64
+      }
+    } catch (error) {
+      // 音频调度失败时静默降级，不影响游戏进行。
+    }
+  }
+
+  Sound.prototype.scheduleStep = function (step, time) {
+    var bar = Math.floor(step / 16)
+    var inBar = step % 16
+    // Am - F - C - G
+    var chords = [[57, 60, 64], [53, 57, 60], [48, 52, 55], [55, 59, 62]]
+    var chord = chords[bar % 4]
+    var self = this
+
+    if (inBar === 0) {
+      chord.forEach(function (midi, i) {
+        self.tone({ type: 'sawtooth', freq: self.freq(midi), dur: 2.3, gain: 0.045, attack: 0.5, filter: 1400, bus: self.musicBus, time: time })
+        self.tone({ type: 'triangle', freq: self.freq(midi - 12), dur: 2.3, gain: 0.05, attack: 0.4, bus: self.musicBus, time: time })
+      })
+    }
+
+    // 低音
+    if (inBar % 4 === 0) {
+      self.tone({ type: 'triangle', freq: self.freq(chord[0] - 24), dur: 0.34, gain: 0.16, bus: self.musicBus, time: time })
+    }
+    // 鼓
+    if (inBar % 4 === 0) {
+      self.tone({ type: 'sine', freq: 150, to: 44, dur: 0.22, gain: 0.3, bus: self.musicBus, time: time })
+    }
+    if (inBar === 4 || inBar === 12) {
+      self.noiseHit({ freq: 1800, q: 0.8, dur: 0.16, gain: 0.14, bus: this.musicBus, time: time })
+    }
+    if (this.intensity > 0 && inBar % 2 === 1) {
+      self.noiseHit({ type: 'highpass', freq: 7000, to: 9000, dur: 0.05, gain: 0.05, bus: this.musicBus, time: time })
+    }
+    // 琶音
+    if (this.intensity > 0 && inBar % 2 === 0) {
+      var arp = [0, 7, 12, 7, 16, 12, 7, 4]
+      var noteIndex = arp[(step >> 1) % arp.length]
+      self.tone({ type: 'square', freq: self.freq(chord[1] + 12 + noteIndex), dur: 0.16, gain: 0.028, bus: self.musicBus, time: time })
+    }
+    if (this.intensity > 1 && inBar % 2 === 1) {
+      self.tone({ type: 'sine', freq: self.freq(chord[2] + 24 + (inBar % 3) * 2), dur: 0.1, gain: 0.02, bus: this.musicBus, time: time })
+    }
+  }
+
+  Sound.prototype.setIntensity = function (value) { this.intensity = value }
+
+  Sound.prototype.mute = function (on) {
+    this.muted = on
+    this.master.gain.setTargetAtTime(on ? 0.0001 : 0.85, this.ctx.currentTime, 0.05)
+  }
+
+  Sound.prototype.select = function () {
+    this.tone({ type: 'triangle', freq: 880, to: 1320, dur: 0.09, gain: 0.08 })
+  }
+  Sound.prototype.hit = function (crit) {
+    this.noiseHit({ freq: crit ? 3200 : 1900, to: 500, dur: crit ? 0.22 : 0.14, gain: 0.2 })
+    this.tone({ type: 'sine', freq: crit ? 220 : 160, to: 60, dur: 0.2, gain: 0.24 })
+    if (crit) this.tone({ type: 'triangle', freq: 1760, to: 2640, dur: 0.16, gain: 0.07 })
+  }
+  Sound.prototype.hurt = function () {
+    this.noiseHit({ freq: 700, to: 220, dur: 0.18, gain: 0.18 })
+    this.tone({ type: 'sawtooth', freq: 130, to: 60, dur: 0.2, gain: 0.16, filter: 700 })
+  }
+  Sound.prototype.reaction = function () {
+    var t = this.ctx.currentTime
+    var self = this
+    this.tone({ type: 'triangle', freq: 660, to: 990, dur: 0.3, gain: 0.14 })
+    this.tone({ type: 'sine', freq: 1320, to: 1980, dur: 0.4, gain: 0.08, time: t + 0.04 })
+    this.noiseHit({ freq: 4200, to: 900, dur: 0.28, gain: 0.1 })
+  }
+  Sound.prototype.ult = function () {
+    var t = this.ctx.currentTime
+    var self = this
+    this.tone({ type: 'sawtooth', freq: 55, to: 110, dur: 0.9, gain: 0.3, filter: 900 })
+    this.noiseHit({ freq: 300, to: 4200, dur: 0.6, gain: 0.18 })
+    ;[57, 64, 69, 76].forEach(function (midi, i) {
+      self.tone({ type: 'triangle', freq: self.freq(midi + 12), dur: 0.7, gain: 0.07, time: t + 0.08 + i * 0.05 })
+    })
+  }
+  Sound.prototype.heal = function () {
+    this.tone({ type: 'sine', freq: 520, to: 880, dur: 0.32, gain: 0.1 })
+  }
+  Sound.prototype.win = function () {
+    var t = this.ctx.currentTime
+    var self = this
+    ;[57, 61, 64, 69, 76].forEach(function (midi, i) {
+      self.tone({ type: 'triangle', freq: self.freq(midi), dur: 0.5, gain: 0.14, time: t + i * 0.11 })
+    })
+  }
+  Sound.prototype.lose = function () {
+    var t = this.ctx.currentTime
+    var self = this
+    ;[57, 53, 48, 43].forEach(function (midi, i) {
+      self.tone({ type: 'sawtooth', freq: self.freq(midi), dur: 0.6, gain: 0.12, filter: 800, time: t + i * 0.16 })
+    })
+  }
+
+  function sfx(method, arg) {
+    if (!sound) return
+    try { sound[method](arg) } catch (error) { /* 音频失败不影响游戏 */ }
+  }
+
+  // -------------------------------------------------------------- 渲染
+
+  function elementOf(id) { return Core.ELEMENTS[id] }
+
+  function renderAll() {
+    if (!state) return
+    var info = Core.WAVES[state.wave]
+    els.wave.textContent = info.name
+    els.round.textContent = '回合 ' + state.round
+    if (sound) sound.setIntensity(state.wave)
+    renderParty()
+    renderFoes()
+    renderActions()
+    renderSp()
+  }
+
+  function renderParty() {
+    var html = state.party.map(function (member, index) {
+      var el = elementOf(member.element)
+      var hpPct = Math.max(0, Math.min(100, (member.hp / member.maxHp) * 100))
+      var enPct = Math.max(0, Math.min(100, member.energy))
+      var active = state.phase === 'player' && index === state.actorIndex
+      return '' +
+        '<div class="member ' + (active ? 'active ' : '') + (member.alive ? '' : 'dead') + '" data-uid="' + member.uid + '">' +
+          '<div class="portrait" style="background-image:url(' + member.portrait + ')"></div>' +
+          '<div class="info">' +
+            '<div class="row1"><span class="name">' + member.name + '</span>' +
+              '<span class="elem" style="background:' + el.color + '">' + el.glyph + '</span></div>' +
+            '<div class="title">' + member.title + '</div>' +
+            '<div class="bar hp" data-bar="hp"><i style="width:' + hpPct + '%"></i></div>' +
+            '<div class="num"><b data-hp>' + member.hp + '</b> / ' + member.maxHp + '</div>' +
+            '<div class="bar en" data-bar="en"><i style="width:' + enPct + '%"></i></div>' +
+          '</div>' +
+        '</div>'
+    }).join('')
+    els.party.innerHTML = html
+  }
+
+  function renderFoes() {
+    var html = state.enemies.map(function (foe) {
+      if (foe.hp <= 0 && !foe.alive) {
+        return '<div class="foe dead" data-uid="' + foe.uid + '"></div>'
+      }
+      var intent = Core.describeIntent(foe)
+      var intentClass = foe.intent && foe.intent.kind === 'charge' ? 'intent' : (intent.danger >= 3 ? (foe.intent.targeting === 'all' ? 'intent all' : 'intent heavy') : 'intent')
+      var aura = foe.aura ? elementOf(foe.aura) : null
+      var hpPct = Math.max(0, Math.min(100, (foe.hp / foe.maxHp) * 100))
+      return '' +
+        '<div class="foe ' + (foe.id === 'boss' ? 'boss' : '') + ' ' + (targeting ? 'targetable' : '') + '" data-uid="' + foe.uid + '">' +
+          '<div class="chips">' +
+            '<span class="chip ' + intentClass + '">' + intent.label + ' · ' + intent.detail + '</span>' +
+            (aura ? '<span class="chip aura" style="background:' + aura.color + '">' + aura.glyph + '</span>' : '') +
+            (foe.dots.length ? '<span class="chip" style="color:#b98cff">感电</span>' : '') +
+            (foe.chill > 0 ? '<span class="chip" style="color:#69d4ff">冰缓</span>' : '') +
+          '</div>' +
+          '<div class="art" style="background-image:url(' + foe.art + ')"></div>' +
+          '<div class="body">' +
+            '<div class="name">' + foe.name + '</div>' +
+            '<div class="bar" data-bar="foe-hp"><i style="width:' + hpPct + '%"></i></div>' +
+            '<div class="hpnum"><span data-hp>' + foe.hp + '</span> / ' + foe.maxHp + '</div>' +
+          '</div>' +
+        '</div>'
+    }).join('')
+    els.foes.innerHTML = html
+  }
+
+  function renderActions() {
+    if (state.phase !== 'player') {
+      els.actions.innerHTML = ''
+      els.hint.textContent = state.phase === 'enemy' ? '敌方行动中…' : ''
+      return
+    }
+    var actor = Core.currentActor(state)
+    if (!actor) { els.actions.innerHTML = ''; return }
+    var actions = Core.actionsFor(state)
+    var labels = { basic: '普攻', skill: '战技', ult: '终结技' }
+    els.actions.innerHTML = actions.map(function (action, index) {
+      var kit = actor.def[action.id]
+      var ready = action.id === 'ult' && action.enabled ? ' ready' : ''
+      return '' +
+        '<button class="action ' + action.id + ready + '" data-action="' + action.id + '" ' + (action.enabled ? '' : 'disabled') + ' title="' + kit.desc + '">' +
+          '<span class="kbd">' + (index + 1) + '</span>' +
+          '<span class="a-name">' + action.name + '</span><span class="a-type">' + labels[action.id] + '</span>' +
+          '<div class="a-desc">' + (kit.brief || kit.desc) + '</div>' +
+        '</button>'
+    }).join('')
+    els.hint.textContent = targeting
+      ? '点击敌人选定目标 · Esc 取消'
+      : (actor.name + ' 的回合 —— 选择行动（按 1 / 2 / 3）')
+  }
+
+  function renderSp() {
+    var html = ''
+    for (var i = 0; i < state.spMax; i++) {
+      html += '<span class="pip ' + (i < state.sp ? 'on' : '') + '"></span>'
+    }
+    els.sp.innerHTML = html
+  }
+
+  function appendLog(entries) {
+    entries.forEach(function (entry) {
+      var div = document.createElement('div')
+      div.className = 'line ' + (entry.tone || 'normal')
+      div.innerHTML = '<b>' + entry.text + '</b>'
+      els.log.appendChild(div)
+    })
+    while (els.log.children.length > 40) els.log.removeChild(els.log.firstChild)
+  }
+
+  function cardEl(uid) {
+    return stage.querySelector('[data-uid="' + uid + '"]')
+  }
+
+  function centerOf(el) {
+    var rect = el.getBoundingClientRect()
+    var base = stage.getBoundingClientRect()
+    return {
+      x: (rect.left - base.left) / scale + rect.width / (2 * scale),
+      y: (rect.top - base.top) / scale
+    }
+  }
+
+  function floatText(el, text, className) {
+    if (!el) return
+    var pos = centerOf(el)
+    var span = document.createElement('div')
+    span.className = 'float ' + className
+    span.textContent = text
+    span.style.left = pos.x + 'px'
+    span.style.top = pos.y + 'px'
+    els.fx.appendChild(span)
+    setTimeout(function () { span.remove() }, 1050)
+  }
+
+  function shake(el) {
+    if (!el) return
+    el.classList.add('hit')
+    setTimeout(function () { el.classList.remove('hit') }, 300)
+  }
+
+  function updateHp(uid, value, max) {
+    var el = cardEl(uid)
+    if (!el) return
+    var bar = el.querySelector('[data-bar="hp"] > i, [data-bar="foe-hp"] > i')
+    if (bar) bar.style.width = Math.max(0, Math.min(100, (value / max) * 100)) + '%'
+    var num = el.querySelector('[data-hp]')
+    if (num) num.textContent = value
+  }
+
+  function updateEnergy(uid, value) {
+    var el = cardEl(uid)
+    if (!el) return
+    var bar = el.querySelector('[data-bar="en"] > i')
+    if (bar) bar.style.width = Math.max(0, Math.min(100, value)) + '%'
+  }
+
+  // -------------------------------------------------------------- 事件播放
+
+  function delay(ms) { return new Promise(function (resolve) { setTimeout(resolve, ms) }) }
+
+  function handleEvent(ev) {
+    switch (ev.type) {
+      case 'log':
+        appendLog([ev])
+        return delay(60)
+      case 'damage': {
+        if (ev.side === 'foe') {
+          var foe = state.enemies.filter(function (f) { return f.uid === ev.uid })[0]
+          if (foe) {
+            updateHp(foe.uid, ev.hpAfter, foe.maxHp)
+            floatText(cardEl(foe.uid), (ev.reaction ? ev.reaction + ' ' : '') + ev.amount, 'dmg' + (ev.crit ? ' crit' : ''))
+            shake(cardEl(foe.uid))
+            sfx('hit', ev.crit)
+          }
+          return delay(ev.crit ? 300 : 220)
+        }
+        var member = state.party.filter(function (m) { return m.uid === ev.uid })[0]
+        if (member) {
+          updateHp(member.uid, ev.hpAfter, member.maxHp)
+          floatText(cardEl(member.uid), '-' + ev.amount, 'hurt')
+          shake(cardEl(member.uid))
+          sfx('hurt')
+        }
+        return delay(240)
+      }
+      case 'reaction': {
+        var target = state.enemies.filter(function (f) { return f.uid === ev.uid })[0]
+        floatText(cardEl(ev.uid), ev.name, 'reaction')
+        sfx('reaction')
+        return delay(320)
+      }
+      case 'ultimate':
+        return playCutin(ev)
+      case 'energy':
+        updateEnergy(ev.uid, ev.value)
+        return delay(40)
+      case 'sp':
+        renderSp()
+        return delay(40)
+      case 'death': {
+        var el = cardEl(ev.uid)
+        if (el && ev.side === 'foe') {
+          el.style.transition = 'opacity .45s, transform .45s'
+          el.style.opacity = '0'
+          el.style.transform = 'translateY(16px) scale(.9)'
+        }
+        return delay(300)
+      }
+      case 'buff':
+        return delay(160)
+      case 'enemyAct': {
+        var actor = cardEl(ev.uid)
+        if (actor) {
+          actor.style.transition = 'transform .12s'
+          actor.style.transform = 'translateY(-6px)'
+          setTimeout(function () { actor.style.transform = '' }, 160)
+        }
+        return delay(220)
+      }
+      case 'actor':
+        renderAll()
+        return delay(30)
+      case 'roundStart':
+        els.round.textContent = '回合 ' + state.round
+        return delay(60)
+      case 'intents':
+        return delay(30)
+      case 'waveStart':
+        startWaveUi()
+        return delay(200)
+      default:
+        return delay(20)
+    }
+  }
+
+  async function playEvents(events) {
+    for (var i = 0; i < events.length; i++) {
+      await handleEvent(events[i])
+    }
+    renderAll()
+  }
+
+  function playCutin(ev) {
+    var member = state.party.filter(function (m) { return m.uid === ev.uid })[0]
+    if (!member) return delay(100)
+    var art = els.cutin.querySelector('.art')
+    els.cutin.querySelector('.who').textContent = member.name + ' · ' + member.title
+    els.cutin.querySelector('.skill').textContent = ev.skill
+    art.style.backgroundImage = 'url(' + member.portrait + ')'
+    els.cutin.classList.remove('hidden')
+    sfx('ult')
+    return delay(980).then(function () {
+      els.cutin.classList.add('hidden')
+      return delay(120)
+    })
+  }
+
+  function startWaveUi() {
+    state.party.forEach(function (member) {
+      if (member.alive) floatText(cardEl(member.uid), '+' + Math.round(member.maxHp * 0.18), 'heal')
+    })
+    renderAll()
+  }
+
+  // -------------------------------------------------------------- 回合推进
+
+  async function resolveAction(actionId, targetUid) {
+    if (busy || !state || state.phase !== 'player') return
+    busy = true
+    targeting = null
+    var events = Core.act(state, actionId, targetUid)
+    await playEvents(events)
+    await afterPlayer()
+    busy = false
+  }
+
+  async function afterPlayer() {
+    if (state.phase === 'enemy') await runEnemyPhase()
+    if (state.phase === 'blessing') showBlessing()
+    if (state.phase === 'victory') showResult('victory')
+    if (state.phase === 'defeat') showResult('defeat')
+  }
+
+  async function runEnemyPhase() {
+    var guard = 0
+    while (state.phase === 'enemy' && guard++ < 40) {
+      var events = Core.enemyStep(state)
+      await playEvents(events)
+    }
+    if (state.phase === 'defeat') showResult('defeat')
+  }
+
+  // -------------------------------------------------------------- 弹窗
+
+  function closeModal() {
+    els.modal.classList.add('hidden')
+    els.modal.innerHTML = ''
+  }
+
+  function showBlessing() {
+    var offers = state.offers
+    els.modal.innerHTML = '' +
+      '<div class="modal">' +
+        '<h2>星轨祝福</h2>' +
+        '<p class="sub">拾取一枚祝福，它会一直生效到这次回响结束</p>' +
+        '<div class="offers">' + offers.map(function (offer) {
+          return '<button class="offer" data-offer="' + offer.id + '">' +
+            '<div class="o-name">' + offer.name + '</div>' +
+            '<div class="o-detail">' + offer.detail + '</div>' +
+          '</button>'
+        }).join('') + '</div>' +
+      '</div>'
+    els.modal.classList.remove('hidden')
+    els.modal.querySelectorAll('[data-offer]').forEach(function (btn) {
+      btn.addEventListener('click', async function () {
+        if (busy) return
+        busy = true
+        sfx('select')
+        closeModal()
+        var events = Core.chooseBlessing(state, btn.dataset.offer)
+        await playEvents(events)
+        busy = false
+      })
+    })
+  }
+
+  function showResult(kind) {
+    var won = kind === 'victory'
+    var score = won ? Core.score(state) : null
+    var stats = state.stats
+    els.modal.innerHTML = '' +
+      '<div class="modal">' +
+        '<h2>' + (won ? '回响终结' : '星轨熄灭') + '</h2>' +
+        '<p class="sub">' + (won ? '星核的残余光尘沉入云海' : '你被留在了神殿的废墟里') + '</p>' +
+        (won ? '<div class="grade">' + score.grade + '</div>' : '<div class="grade" style="filter:grayscale(1)">×</div>') +
+        '<div class="result-stats">' +
+          '<div class="stat"><div class="v">' + stats.rounds + '</div><div class="k">总回合</div></div>' +
+          '<div class="stat"><div class="v">' + stats.damage + '</div><div class="k">总伤害</div></div>' +
+          '<div class="stat"><div class="v">' + stats.reactions + '</div><div class="k">元素反应</div></div>' +
+          '<div class="stat"><div class="v">' + (won ? score.survivors : 0) + '</div><div class="k">存活</div></div>' +
+        '</div>' +
+        '<div class="close-row"><button class="primary" data-restart>再来一次</button>' +
+        '<button class="ghost" data-help>玩法说明</button></div>' +
+      '</div>'
+    els.modal.classList.remove('hidden')
+    sfx(won ? 'win' : 'lose')
+    els.modal.querySelector('[data-restart]').addEventListener('click', function () {
+      closeModal()
+      startGame()
+    })
+    els.modal.querySelector('[data-help]').addEventListener('click', showHelp)
+  }
+
+  function showHelp() {
+    var el = Core.ELEMENTS
+    els.modal.innerHTML = '' +
+      '<div class="modal">' +
+        '<h2>玩法</h2>' +
+        '<p class="sub">回合制 · 三人小队 · 元素反应</p>' +
+        '<div class="help-list">' +
+          '<div class="help-item"><b>行动</b><br>每回合三名角色依次行动：普攻回复 1 点战技点，战技消耗 1 点但伤害更高，能量满 100 可释放终结技。</div>' +
+          '<div class="help-item"><b>元素反应</b><br>先附着一种元素，再用另一种攻击会触发反应：' +
+            '<span class="tag" style="background:' + el.pyro.color + '">火</span>+' +
+            '<span class="tag" style="background:' + el.cryo.color + '">冰</span> 融化（伤害暴涨） · ' +
+            '<span class="tag" style="background:' + el.pyro.color + '">火</span>+' +
+            '<span class="tag" style="background:' + el.electro.color + '">雷</span> 超载（全场爆炸） · ' +
+            '<span class="tag" style="background:' + el.cryo.color + '">冰</span>+' +
+            '<span class="tag" style="background:' + el.electro.color + '">雷</span> 感电（持续伤害）</div>' +
+          '<div class="help-item"><b>敌人意图</b><br>每张敌人卡上方会预告它下一步的动作与大致伤害，据此决定先杀谁、要不要留战技点。</div>' +
+          '<div class="help-item"><b>波次与祝福</b><br>三波敌人，中间可以二选一之外的随机三选一祝福：加攻、加血、战技点上限、反应伤害……</div>' +
+          '<div class="help-item"><b>操作</b><br>点行动按钮 → 点敌人选目标；键盘 1 / 2 / 3 也能选行动，Esc 取消选目标。</div>' +
+          '<div class="help-item"><b>评级</b><br>按回合数、存活人数与剩余血量给 S / A / B / C，S 需要又快又稳。</div>' +
+        '</div>' +
+        '<div class="close-row"><button class="primary" data-close>知道了</button></div>' +
+      '</div>'
+    els.modal.classList.remove('hidden')
+    els.modal.querySelector('[data-close]').addEventListener('click', function () {
+      closeModal()
+      if (state && (state.phase === 'victory' || state.phase === 'defeat')) showResult(state.phase)
+      else if (!state) els.title.classList.remove('hidden')
+    })
+  }
+
+  // -------------------------------------------------------------- 开局
+
+  function startGame(seed) {
+    state = Core.createRun(typeof seed === 'number' ? seed : undefined)
+    busy = false
+    targeting = null
+    els.title.classList.add('hidden')
+    els.hud.classList.remove('hidden')
+    els.left.classList.remove('hidden')
+    els.center.classList.remove('hidden')
+    els.right.classList.remove('hidden')
+    els.log.innerHTML = ''
+    els.fx.innerHTML = ''
+    closeModal()
+    renderAll()
+    appendLog([{ text: '星核的气息在废墟中回响……', tone: 'ult' }])
+    if (sound) {
+      try {
+        sound.setIntensity(0)
+        sound.start()
+      } catch (error) {
+        sound = null
+      }
+    }
+  }
+
+  // -------------------------------------------------------------- 交互
+
+  els.actions.addEventListener('click', function (event) {
+    var btn = event.target.closest('[data-action]')
+    if (!btn || busy || !state || state.phase !== 'player') return
+    chooseAction(btn.dataset.action)
+  })
+
+  function chooseAction(id) {
+    if (busy || !state || state.phase !== 'player') return
+    var actions = Core.actionsFor(state)
+    var action = actions.filter(function (item) { return item.id === id })[0]
+    if (!action || !action.enabled) return
+    sfx('select')
+    if (action.id === 'ult' && sound) sound.setIntensity(2)
+    if (action.targeting === 'all') {
+      resolveAction(id, null)
+      return
+    }
+    targeting = { id: id }
+    renderFoes()
+    renderActions()
+    els.hint.textContent = '点击敌人选定目标 · Esc 取消'
+  }
+
+  els.foes.addEventListener('click', function (event) {
+    var card = event.target.closest('.foe')
+    if (!card || !targeting || busy) return
+    var id = targeting.id
+    resolveAction(id, card.dataset.uid)
+  })
+
+  document.addEventListener('keydown', function (event) {
+    if (!state) return
+    if (event.key === 'Escape' && targeting) {
+      targeting = null
+      renderFoes()
+      renderActions()
+      return
+    }
+    if (event.key === '1') chooseAction('basic')
+    if (event.key === '2') chooseAction('skill')
+    if (event.key === '3') chooseAction('ult')
+  })
+
+  els.mute.addEventListener('click', function () {
+    if (!sound) return
+    sound.mute(!sound.muted)
+    els.mute.classList.toggle('off', sound.muted)
+  })
+
+  els.start.addEventListener('click', function () {
+    if (!sound) {
+      try { sound = new Sound() } catch (error) { sound = null }
+    }
+    if (sound && sound.ctx.state === 'suspended') sound.ctx.resume()
+    startGame()
+  })
+
+  els.help.addEventListener('click', function () {
+    if (!sound) {
+      try { sound = new Sound() } catch (error) { sound = null }
+    }
+    if (sound && sound.ctx.state === 'suspended') sound.ctx.resume()
+    showHelp()
+  })
+
+  // 截图模式：?shot=battle 便于自动检查排版
+  function enterBattleUi() {
+    els.title.classList.add('hidden')
+    els.hud.classList.remove('hidden')
+    els.left.classList.remove('hidden')
+    els.center.classList.remove('hidden')
+    els.right.classList.remove('hidden')
+    els.log.innerHTML = ''
+    els.fx.innerHTML = ''
+    closeModal()
+  }
+
+  if (shots.get('shot') === 'battle') {
+    state = Core.createRun(7)
+    enterBattleUi()
+    renderAll()
+    appendLog([{ text: '星核的气息在废墟中回响……', tone: 'ult' }])
+    Core.act(state, 'skill', state.enemies[0].uid)
+    renderAll()
+    appendLog([{ text: '焰璃 施展 焚风斩', tone: 'normal' }, { text: '残响傀儡 被击溃', tone: 'good' }])
+  }
+
+  if (shots.get('shot') === 'mid') {
+    state = Core.createRun(11)
+    enterBattleUi()
+    state.party[0].energy = 100
+    state.party[1].energy = 62
+    state.party[2].energy = 88
+    state.enemies[0].aura = 'cryo'
+    state.enemies[0].auraTurns = 1
+    state.enemies[0].hp = 214
+    state.enemies[1].chill = 2
+    state.enemies[1].dots.push({ element: 'electro', amount: 32, turns: 2 })
+    state.enemies[1].hp = 356
+    state.sp = 2
+    renderAll()
+    appendLog([
+      { text: '星核的气息在废墟中回响……', tone: 'ult' },
+      { text: '焰璃 点燃了残响傀儡', tone: 'normal' },
+      { text: '霜见 的霜棱箭命中，敌人被冰缓', tone: 'good' },
+      { text: '雷网触发感电，目标持续受伤', tone: 'reaction' }
+    ])
+  }
+
+  // 自测模式：?auto=1 用机器人把整局打完，用于端到端验证 UI 流程
+  async function autoplay() {
+    var guard = 0
+    while (guard++ < 8000) {
+      if (!state) break
+      if (state.phase === 'victory' || state.phase === 'defeat') break
+      if (state.phase === 'blessing') {
+        var offer = els.modal.querySelector('[data-offer]')
+        if (offer) offer.click()
+        await delay(220)
+        continue
+      }
+      if (state.phase === 'player' && !busy) {
+        var actor = Core.currentActor(state)
+        var foes = Core.aliveFoes(state)
+        if (!actor || foes.length === 0) { await delay(80); continue }
+        var id = 'basic'
+        if (actor.energy >= 100) id = 'ult'
+        else if (state.sp > 0) id = 'skill'
+        chooseAction(id)
+        await delay(50)
+        if (targeting) {
+          var weakest = foes.slice().sort(function (a, b) { return a.hp - b.hp })[0]
+          var card = els.foes.querySelector('[data-uid="' + weakest.uid + '"]')
+          if (card) card.click()
+        }
+        continue
+      }
+      await delay(40)
+    }
+    document.title = 'AUTO ' + (state ? state.phase + ' wave' + (state.wave + 1) + ' r' + state.stats.rounds
+      + ' dmg' + state.stats.damage + ' kills' + state.stats.killed
+      + ' hp' + state.party.reduce(function (s, m) { return s + m.hp }, 0) : 'none')
+  }
+
+  if (shots.get('auto') === '1') {
+    var autoSeed = Number(shots.get('seed'))
+    startGame(Number.isFinite(autoSeed) && autoSeed > 0 ? autoSeed : undefined)
+    autoplay()
+  }
+})()
+</script>
+</body>
+</html>
