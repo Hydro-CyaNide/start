@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>start</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 48px 24px 64px;
+    background: radial-gradient(1200px 600px at 50% -10%, #16233a 0%, #0b0f17 55%);
+    color: #e5e7eb;
+    font: 15px/1.6 "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
+    min-height: 100vh;
+  }
+  header { max-width: 960px; margin: 0 auto 40px; }
+  h1 { margin: 0; font-size: 44px; letter-spacing: -1px; font-weight: 700; }
+  h1 span { color: #60a5fa; }
+  header p { margin: 8px 0 0; color: #94a3b8; }
+  .grid { max-width: 960px; margin: 0 auto; display: grid; gap: 20px;
+          grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+  .card { display: flex; flex-direction: column; text-decoration: none; color: inherit;
+          background: #111826; border: 1px solid #23304a; border-radius: 14px;
+          overflow: hidden; transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease; }
+  .card:hover { transform: translateY(-3px); border-color: #3b82f6;
+                box-shadow: 0 12px 32px -12px rgba(59,130,246,.55); }
+  .thumb { aspect-ratio: 16 / 9; background-size: cover; background-position: center;
+           border-bottom: 1px solid #23304a; }
+  .body { padding: 14px 16px 18px; }
+  .body h2 { margin: 0 0 6px; font-size: 17px; }
+  .body p { margin: 0; color: #9aa7bd; font-size: 13.5px; }
+  .empty { max-width: 960px; margin: 0 auto; color: #94a3b8; }
+  footer { max-width: 960px; margin: 56px auto 0; padding-top: 18px;
+           border-top: 1px solid #1c2740; color: #64748b; font-size: 13px; }
+  footer a { color: #7da2d8; }
+</style>
+</head>
+<body>
+<header>
+  <h1>start<span>.</span></h1>
+  <p>一些小东西的集合 · 最后更新 2026-12-05</p>
+</header>
+<main class="grid">
+    <a class="card" href="astral-echo/index.html">
+      <div class="thumb" style="background-image:url('astral-echo/screenshots/title.png')"></div>
+      <div class="body">
+        <h2>星轨回响 · Astral Echo</h2>
+        <p>一个回合制元素战斗小游戏。三人小队、三种元素、三波敌人，靠元素反应和战技点分配把星核打回去。</p>
+      </div>
+    </a>
+</main>
+<footer>
+  <a href="https://github.com/Hydro-CyaNide/start">Hydro-CyaNide/start</a> · 由 DSH 会话自动维护
+</footer>
+</body>
+</html>
