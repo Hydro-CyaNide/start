@@ -82,18 +82,20 @@ ok('每个属性都能练到 7 以上（客人可达成）', () => {
   for (const k of A.STAT_KEYS) assert.ok(best[k] >= 8, `${k} max ${best[k]}`);
 });
 
-ok('试炼：三拍、点数 1..6、判定与胜负一致', () => {
+ok('试炼：三拍、点数 1..6、按需求轮流考', () => {
   const rng = A.mulberry32(31);
   for (let i = 0; i < 500; i++) {
     const c = A.randomCreature(rng, i);
-    const r = A.trial(c, A.GUESTS[i % A.GUESTS.length], rng);
+    const g = A.GUESTS[i % A.GUESTS.length];
+    const r = A.trial(c, g, rng);
     assert.strictEqual(r.beats.length, 3);
     assert.strictEqual(r.passed, r.wins >= 2);
-    for (const b of r.beats) {
+    r.beats.forEach((b, k) => {
       assert.ok(b.die >= 1 && b.die <= 6);
-      assert.strictEqual(b.roll, r.stat + b.die);
-      assert.strictEqual(b.ok, b.roll > b.need);
-    }
+      assert.strictEqual(b.roll, b.statVal + b.die);
+      assert.strictEqual(b.ok, b.roll > b.min);
+      assert.strictEqual(b.stat, g.needs[k % g.needs.length].stat);
+    });
   }
 });
 
@@ -124,15 +126,20 @@ ok('稀有度只落在 1..3 星', () => {
   }
 });
 
-ok('12 位客人需求合法，且三条属性都有人要', () => {
+ok('12 位客人需求合法：前 6 位单条、后 6 位双条', () => {
   assert.strictEqual(A.GUESTS.length, 12);
   const used = new Set();
-  for (const g of A.GUESTS) {
-    assert.ok(A.STAT_KEYS.includes(g.need.stat));
+  A.GUESTS.forEach((g, i) => {
+    assert.ok(Array.isArray(g.needs) && g.needs.length >= 1 && g.needs.length <= 2);
+    assert.strictEqual(g.needs.length, i < 6 ? 1 : 2, g.id);
+    for (const n of g.needs) {
+      assert.ok(A.STAT_KEYS.includes(n.stat));
+      assert.ok(n.min >= 5 && n.min <= 9);
+      used.add(n.stat);
+    }
     assert.strictEqual(g.beats.length, 3);
     assert.ok(g.img && g.greet && g.ask && g.success && g.fail);
-    used.add(g.need.stat);
-  }
+  });
   assert.deepStrictEqual([...used].sort(), ['agi', 'brave', 'pow']);
 });
 

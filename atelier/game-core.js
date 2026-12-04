@@ -68,14 +68,20 @@
       { id: 'stripes', name: '条纹', stats: { brave: 1 }, w: 0 },
       { id: 'speckle', name: '碎斑', stats: { pow: 1 }, w: 0 }
     ],
+    mouth: [
+      { id: 'small', name: '小嘴', stats: { agi: 1 }, w: 0 },
+      { id: 'smile', name: '微笑', stats: { brave: 1 }, w: 0 },
+      { id: 'grin',  name: '咧嘴', stats: { pow: 1 }, w: 0 },
+      { id: 'beak',  name: '鸟喙', stats: { pow: 1, brave: 1 }, w: 1 }
+    ],
     legs: [
       { id: 'two',  name: '双足', stats: { agi: 1 }, w: 0 },
       { id: 'four', name: '四足', stats: { pow: 1, brave: 1, agi: -1 }, w: 1 }
     ]
   };
 
-  var GENES = ['body', 'head', 'crown', 'back', 'tail', 'eyes', 'pattern', 'legs'];
-  var GENE_LABELS = { body: '身', head: '脸', crown: '角', back: '背', tail: '尾', eyes: '眼', pattern: '纹', legs: '足' };
+  var GENES = ['body', 'head', 'crown', 'back', 'tail', 'eyes', 'mouth', 'pattern', 'legs'];
+  var GENE_LABELS = { body: '身', head: '脸', crown: '角', back: '背', tail: '尾', eyes: '眼', mouth: '口', pattern: '纹', legs: '足' };
 
   var LEXICON = {
     places: ['南岸温室', '旧钟楼顶', '洗衣房后巷', '三号渡口', '糖厂旧址', '社区活动中心', '图书馆负一层', '天桥下的花坛', '废品站后院', '冷库门口'],
@@ -216,17 +222,31 @@
   }
 
   // ---------- 试炼 ----------
-  // 需求写作"超过 N"：掷 d6 加上属性，超过 N 才算这一拍站住。
+  // 每位客人 1–2 条需求。三拍轮流考，赢两拍过关；属性 + d6 必须超过需求线。
   function trial(creature, guest, rng) {
-    var stat = statsOf(creature)[guest.need.stat];
+    var s = statsOf(creature);
+    var needs = guest.needs;
     var beats = [];
     for (var i = 0; i < 3; i++) {
+      var n = needs[i % needs.length];
+      var stat = s[n.stat];
       var die = 1 + Math.floor(rng() * 6);
       var roll = stat + die;
-      beats.push({ die: die, roll: roll, need: guest.need.min, ok: roll > guest.need.min });
+      beats.push({ stat: n.stat, min: n.min, statVal: stat, die: die, roll: roll, ok: roll > n.min });
     }
     var wins = beats.filter(function (x) { return x.ok; }).length;
-    return { beats: beats, wins: wins, passed: wins >= 2, stat: stat, qualified: stat >= guest.need.min };
+    var qualified = needs.every(function (n) { return s[n.stat] >= n.min; });
+    return { beats: beats, wins: wins, passed: wins >= 2, qualified: qualified, needs: needs, stats: s };
+  }
+
+  // 差得最多的那条需求
+  function weakestNeed(creature, guest) {
+    var s = statsOf(creature);
+    var worst = guest.needs[0];
+    guest.needs.forEach(function (n) {
+      if (n.min - s[n.stat] > worst.min - s[worst.stat]) worst = n;
+    });
+    return worst;
   }
 
   // ---------- 客人 ----------
@@ -293,7 +313,7 @@
     },
     {
       id: 'wei', name: '老魏', job: '修表匠', img: 'assets/guest-7.jpg',
-      need: { stat: 'agi', min: 7 }, scene: 'parlor',
+      needs: [{ stat: 'agi', min: 7 }, { stat: 'brave', min: 5 }], scene: 'parlor',
       greet: '我这手啊，抖了。以前能夹起一根头发。',
       ask: '要手稳的，能帮我递零件。',
       why: '我不想关门。',
@@ -303,7 +323,7 @@
     },
     {
       id: 'du', name: '小杜', job: '便利店夜班', img: 'assets/guest-8.jpg',
-      need: { stat: 'brave', min: 7 }, scene: 'street',
+      needs: [{ stat: 'brave', min: 7 }, { stat: 'agi', min: 5 }], scene: 'street',
       greet: '凌晨两点的店，只有我和关东煮。',
       ask: '要一个……能陪我站到天亮的。',
       why: '不是怕，就是……太安静了。',
@@ -313,7 +333,7 @@
     },
     {
       id: 'ami', name: '阿米', job: '乐队鼓手', img: 'assets/guest-9.jpg',
-      need: { stat: 'agi', min: 8 }, scene: 'parlor',
+      needs: [{ stat: 'agi', min: 8 }, { stat: 'brave', min: 6 }], scene: 'parlor',
       greet: '我们鼓手跑了，明天有演出。',
       ask: '要节奏感好的，能打拍子的。',
       why: '票都卖出去了。',
@@ -323,7 +343,7 @@
     },
     {
       id: 'jin', name: '老金', job: '废品站老板', img: 'assets/guest-10.jpg',
-      need: { stat: 'pow', min: 8 }, scene: 'street',
+      needs: [{ stat: 'pow', min: 8 }, { stat: 'brave', min: 5 }], scene: 'street',
       greet: '我这院子，堆了三十年的东西。',
       ask: '要能扛的，帮我搬铁。',
       why: '腰不行了。',
@@ -333,7 +353,7 @@
     },
     {
       id: 'mili', name: '米粒', job: '幼师', img: 'assets/guest-11.jpg',
-      need: { stat: 'brave', min: 7 }, scene: 'bedroom',
+      needs: [{ stat: 'brave', min: 7 }, { stat: 'agi', min: 6 }], scene: 'bedroom',
       greet: '班里二十个孩子，午睡时间只有我一个大人。',
       ask: '要温柔一点的，别吓着孩子。',
       why: '但它得能镇住场子。',
@@ -343,7 +363,7 @@
     },
     {
       id: 'taotao', name: '陶陶', job: '分拣员', img: 'assets/guest-12.jpg',
-      need: { stat: 'pow', min: 8 }, scene: 'street',
+      needs: [{ stat: 'pow', min: 8 }, { stat: 'agi', min: 6 }], scene: 'street',
       greet: '双十一，我们站点一天三十万件。',
       ask: '要快、要能扛，最好不知疲倦。',
       why: '我这胳膊已经抬不起来了。',
@@ -352,6 +372,9 @@
       beats: ['传送带不停。', '上面堆了半人高的包裹。', '下一车还有十分钟到。']
     }
   ];
+
+  // 只写了一条需求的客人，统一成数组
+  GUESTS.forEach(function (g) { if (!g.needs) g.needs = [g.need]; });
 
   var OPENING = [
     { t: '造物馆', s: '城郊，一家修表铺改的店。' },
@@ -374,6 +397,6 @@
     statsOf: statsOf, topStat: topStat, rarityOf: rarityOf, sizeWord: sizeWord,
     nameOf: nameOf, entryOf: entryOf, personalityOf: personalityOf, partsOf: partsOf,
     randomCreature: randomCreature, breed: breed, trial: trial, suggestSwap: suggestSwap,
-    makeCreature: makeCreature
+    weakestNeed: weakestNeed, makeCreature: makeCreature
   };
 });
