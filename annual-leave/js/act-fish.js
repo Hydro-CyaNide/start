@@ -32,8 +32,9 @@
       charging = false;
       state = 'fly'; flyT = 0;
       flyFrom = { x: 640, y: 430 };
-      bob.tx = 640 + U.rand(-150, 150);
-      bob.ty = 470 - power * 150;
+      bob.tx = 640 + U.rand(-150, 150) * (.4 + power * .6);
+      // 落点限制在海平面以内（水面 y≈330 以下），最远也留在海面上
+      bob.ty = 446 - power * 66;
       A.sfx('whoosh');
     }
 

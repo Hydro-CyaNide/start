@@ -5,7 +5,7 @@
     var t = 0, done = false, result = null;
     var bpm = 104, stepDur = 60 / bpm / 2;
     var hitY = 500, speed = 340;
-    var lanes = [772, 852, 932, 1012], laneW = 70;
+    var lanes = [772, 852, 932, 1012], laneW = 76;
     var notes = [], songT = 0, lastT = 0;
     var perfect = 0, good = 0, miss = 0, combo = 0, bestCombo = 0, score = 0;
     var fireScale = 1, shakeT = 0, startT = 0, ended = false;
@@ -38,17 +38,17 @@
         var d = Math.abs(n.t - songT);
         if (d < bd) { bd = d; best = n; }
       }
-      if (!best || bd > .19) { flashLane[lane] = .3; return; }
+      if (!best || bd > .26) { flashLane[lane] = .3; return; }
       best.judged = true;
       flashLane[lane] = 1;
-      if (bd < .075) {
+      if (bd < .10) {
         best.hit = true; perfect++; combo++; score += 100 + combo * 4;
         judgement = 'PERFECT'; judgeT = .7; A.sfx('spark');
         fireScale = Math.min(2.2, fireScale + .05);
         for (var k = 0; k < 12; k++) {
           FX.add({ x: lanes[lane] + laneW / 2, y: hitY, vx: U.rand(-120, 120), vy: U.rand(-220, -40), life: U.rand(.3, .8), size: U.rand(1.5, 3.4), color: U.pick(['#ffd27a', '#ff9d4d', '#fff0c0']), grav: 180, drag: .95 });
         }
-      } else if (bd < .13) {
+      } else if (bd < .18) {
         best.hit = true; good++; combo++; score += 60 + combo * 2;
         judgement = 'GOOD'; judgeT = .5; A.sfx('drum');
       } else {
@@ -90,7 +90,7 @@
         // miss notes that passed
         for (var n = 0; n < notes.length; n++) {
           var o = notes[n];
-          if (!o.judged && o.t < songT - .2) { o.judged = true; miss++; combo = 0; }
+          if (!o.judged && o.t < songT - .26) { o.judged = true; miss++; combo = 0; }
         }
         if (songT > lastT + 2.2) { ended = true; finish(); }
 
@@ -104,9 +104,12 @@
 
       onDown: function (x, y) {
         if (ended || startT < .4) return;
+        var best = -1, bd = 70;
         for (var i = 0; i < 4; i++) {
-          if (x > lanes[i] - 12 && x < lanes[i] + laneW + 12) { judge(i); return; }
+          var d = Math.abs(x - (lanes[i] + laneW / 2));
+          if (d < bd) { bd = d; best = i; }
         }
+        if (best >= 0) judge(best);
       },
       onKey: function (k) {
         if (ended || startT < .4) return;
@@ -210,11 +213,11 @@
         ['D', 'F', 'J', 'K'].forEach(function (k, i) {
           var lx3 = lanes[i] + laneW / 2;
           c.save();
-          c.beginPath(); c.arc(lx3, hitY + 42, 20, 0, U.TAU);
-          c.fillStyle = flashLane[i] > .2 ? 'rgba(255,220,160,.9)' : 'rgba(253,246,231,.16)'; c.fill();
-          c.strokeStyle = 'rgba(253,246,231,.35)'; c.lineWidth = 1.2; c.stroke();
+          c.beginPath(); c.arc(lx3, hitY + 46, 27, 0, U.TAU);
+          c.fillStyle = flashLane[i] > .2 ? 'rgba(255,220,160,.95)' : 'rgba(253,246,231,.2)'; c.fill();
+          c.strokeStyle = 'rgba(253,246,231,.45)'; c.lineWidth = 1.4; c.stroke();
           c.restore();
-          G.text(k, lx3, hitY + 48, { size: 13, color: flashLane[i] > .2 ? '#14343a' : 'rgba(255,255,255,.7)', align: 'center' });
+          G.text(k, lx3, hitY + 53, { size: 16, color: flashLane[i] > .2 ? '#14343a' : 'rgba(255,255,255,.8)', align: 'center' });
         });
 
         // judgement
