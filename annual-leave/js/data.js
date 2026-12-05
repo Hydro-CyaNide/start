@@ -249,7 +249,7 @@ window.DATA = (function () {
     { img: 'villa', kicker: '第五天 · 上午',
       text: '行李收好了。\n床头那枚贝壳，你放进了外套口袋。' },
     { img: 'seaplane', kicker: '下午三点',
-      text: '下午三点，水上飞机起飞。\n岛很快就变成一个绿点。你居然没有回头看第二次。' },
+      text: '下午三点，水上飞机起飞。\n岛很快就变成一个绿点。' },
     { img: 'office', kicker: '周一 · 09:02',
       text: '桌上多了一枚贝壳。\n屏幕亮起来。第一封邮件。' },
     { img: 'office', kicker: '09:03',

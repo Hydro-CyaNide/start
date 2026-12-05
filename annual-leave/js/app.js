@@ -298,7 +298,7 @@
         second +
         '<button class="btn ghost small" id="saveBtn">存档</button>' +
         '</div></div>' +
-        '<div class="credit">ART · SEEDREAM　　SOUND · WEB AUDIO　　A FAN TRIBUTE　　BUILD 1205P</div>' +
+        '<div class="credit">ART · SEEDREAM　　SOUND · WEB AUDIO　　A FAN TRIBUTE　　BUILD 1205Q</div>' +
         tipHTML +
         '</div>'
       );
@@ -515,7 +515,9 @@
     };
     sc.advance = function () {
       st.slot++;
-      if (st.slot < slots.length) runSlot(); else App.go('dayend');
+      if (st.slot < slots.length) runSlot();
+      else if (st.day >= D.DAYS.length - 1) App.transition(function () { App.go('finale', { i: 0 }); });
+      else App.go('dayend');
     };
     sc.render = function () {
       App.bg('map', App.t, .5, .5, .45);
@@ -535,7 +537,7 @@
         var s = r.stars >= 3 ? '★★★' : r.stars === 2 ? '★★☆' : '★☆☆';
         return '<div class="day-line"><span class="dot"></span><span>' + a.name + '　<span style="letter-spacing:.2em;color:#ffb43c">' + s + '</span></span></div>';
       }).join('');
-      var last = st.day >= D.DAYS.length - 1;
+      var last = st.day === D.DAYS.length - 2;
       App.setUI(
         '<div class="screen"><div class="scrim full"></div>' +
         '<div class="center-card"><div class="paper">' +
@@ -549,7 +551,7 @@
         '<div class="rstat"><div class="v">' + st.album.length + '</div><div class="k">照片</div></div>' +
         '</div>' +
         '<div class="paper-actions">' +
-        '<button class="btn primary" id="sleepBtn">' + (last ? '天亮了' : '睡吧') + '</button></div>' +
+        '<button class="btn primary" id="sleepBtn">睡吧</button></div>' +
         '</div></div></div>'
       );
       document.getElementById('sleepBtn').onclick = function () {
@@ -557,8 +559,8 @@
         st.energy = Math.min(100, st.energy + 85);
         st.mood += 3;
         st.plan = [];
-        if (last) { App.transition(function () { App.go('finale', { i: 0 }); }); }
-        else { st.day++; st.slot = 0; save(); App.transition(function () { App.go('planner'); }); }
+        st.day++; st.slot = 0; save();
+        App.transition(function () { App.go('planner'); });
       };
       A.music('night');
     };
@@ -956,7 +958,7 @@
   };
 
   function boot() {
-    console.log('annual-leave BUILD 1205P');
+    console.log('annual-leave BUILD 1205Q');
     document.addEventListener('contextmenu', function (e) { e.preventDefault(); });
     document.addEventListener('selectstart', function (e) { e.preventDefault(); });
     App.ui = document.getElementById('ui');
