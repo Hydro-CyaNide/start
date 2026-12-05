@@ -176,10 +176,11 @@
         G.text('DO NOTHING', 66 + (G.insetL || 0), 132, { size: 9, color: 'rgba(255,248,232,.6)', ls: 4 });
 
         if (canSkip) {
-          G.rr(skipBtn.x, skipBtn.y, skipBtn.w, skipBtn.h, 20);
-          c.fillStyle = 'rgba(255,248,232,.12)'; c.fill();
-          c.strokeStyle = 'rgba(255,248,232,.3)'; c.lineWidth = 1; c.stroke();
-          G.text('够了', skipBtn.x + skipBtn.w / 2, skipBtn.y + 25, { size: 13, color: 'rgba(255,248,232,.8)', align: 'center', ls: 3 });
+          var skx = skipBtn.x - (G.insetR || 0);
+          G.rr(skx, skipBtn.y, skipBtn.w, skipBtn.h, 20);
+          c.fillStyle = 'rgba(6,38,45,.55)'; c.fill();
+          c.strokeStyle = 'rgba(255,248,232,.5)'; c.lineWidth = 1.2; c.stroke();
+          G.text('够了', skx + skipBtn.w / 2, skipBtn.y + 25, { size: 13, color: 'rgba(255,248,232,.95)', align: 'center', ls: 3 });
         }
         G.vignette(.35);
       },

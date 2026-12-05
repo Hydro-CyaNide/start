@@ -152,7 +152,7 @@
 
       onDown: function (x, y) {
         if (freeze > 0) return;
-        if (G.dist(x, y, shutter.x, shutter.y) < shutter.r + 10) { shoot(); return; }
+        if (U.dist(x, y, shutter.x, shutter.y) < shutter.r + 10) { shoot(); return; }
         drag.on = true; drag.ox = x; drag.oy = y; drag.dx = 0; drag.dy = 0;
       },
       onMove: function (x, y) {

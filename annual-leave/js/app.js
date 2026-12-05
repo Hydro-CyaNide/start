@@ -162,7 +162,7 @@
         '<button class="btn primary" id="startBtn">' + primary + ' <span class="k">' + (hasSave ? '继续' : '5 天') + '</span></button>' +
         second +
         '</div></div>' +
-        '<div class="credit">ART · SEEDREAM　　SOUND · WEB AUDIO　　A FAN TRIBUTE　　BUILD 1205A</div>' +
+        '<div class="credit">ART · SEEDREAM　　SOUND · WEB AUDIO　　A FAN TRIBUTE　　BUILD 1205B</div>' +
         tipHTML +
         '</div>'
       );
@@ -791,7 +791,7 @@
   };
 
   function boot() {
-    console.log('annual-leave BUILD 1205A');
+    console.log('annual-leave BUILD 1205B');
     App.ui = document.getElementById('ui');
     G.init(document.getElementById('cv'));
     Input.init();
@@ -799,13 +799,17 @@
     if (q.get('fresh')) { try { localStorage.removeItem(SAVE_KEY); } catch (e) {} }
     if (q.get('static')) document.body.classList.add('static');
 
-    var bootEl = document.getElementById('boot');
+    var bootEl = document.getElementById('boot'), bootHidden = false;
+    function hideBoot() {
+      if (bootHidden) return; bootHidden = true;
+      if (bootEl) { bootEl.classList.add('off'); setTimeout(function () { bootEl.style.display = 'none'; }, 700); }
+    }
     loadAssets(function (p) {
       var bar = document.querySelector('.boot-bar i');
-      if (bar) bar.style.width = Math.round(p * 100) + '%';
-    }).then(function () {
-      if (bootEl) { bootEl.classList.add('off'); setTimeout(function () { bootEl.style.display = 'none'; }, 700); }
-    });
+      if (bar) bar.style.width = Math.max(6, Math.round(p * 100)) + '%';
+      var sub = document.querySelector('.boot-sub');
+      if (sub) sub.textContent = '正在装行李… ' + Math.round(p * 100) + '%';
+    }).then(hideBoot);
 
     App.state = loadState() || newState();
     if (!App.state.best) App.state.best = {};
@@ -831,9 +835,7 @@
     } else {
       App.go('title');
     }
-    setTimeout(function () {
-      if (bootEl) { bootEl.classList.add('off'); setTimeout(function () { bootEl.style.display = 'none'; }, 700); }
-    }, 900);
+    setTimeout(hideBoot, 12000);
     if (q.get('bot')) { App.botOn = true; setInterval(App.botStep, 380); }
     requestAnimationFrame(loop);
   }
