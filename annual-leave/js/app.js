@@ -298,7 +298,7 @@
         second +
         '<button class="btn ghost small" id="saveBtn">存档</button>' +
         '</div></div>' +
-        '<div class="credit">ART · SEEDREAM　　SOUND · WEB AUDIO　　A FAN TRIBUTE　　BUILD 1205Q</div>' +
+        '<div class="credit">ART · SEEDREAM　　SOUND · WEB AUDIO　　A FAN TRIBUTE　　BUILD 1205R</div>' +
         tipHTML +
         '</div>'
       );
@@ -432,6 +432,7 @@
         '<div class="planner-foot">' +
         '<div class="hint">' + esc(D.TIPS[st.day % D.TIPS.length]) + '</div>' +
         '<div style="display:flex;gap:10px">' +
+        '<button class="btn ghost small" id="backTitleP">回标题</button>' +
         '<button class="btn ghost small" id="albumBtnP">相册</button>' +
         '<button class="btn ghost small" id="autoPlan">帮我排</button>' +
         '<button class="btn primary" id="startDay"' + (ready ? '' : ' disabled') + '>开始这一天</button>' +
@@ -443,6 +444,10 @@
       });
       document.getElementById('albumBtnP').onclick = function () {
         A.sfx('click'); App.go('album', { from: 'planner' });
+      };
+      document.getElementById('backTitleP').onclick = function () {
+        A.sfx('click');
+        App.transition(function () { App.go('title'); });
       };
       var f2 = document.getElementById('fsBtn2');
       if (f2) f2.onclick = function () { A.sfx('click'); App.toggleFS(); };
@@ -958,7 +963,7 @@
   };
 
   function boot() {
-    console.log('annual-leave BUILD 1205Q');
+    console.log('annual-leave BUILD 1205R');
     document.addEventListener('contextmenu', function (e) { e.preventDefault(); });
     document.addEventListener('selectstart', function (e) { e.preventDefault(); });
     App.ui = document.getElementById('ui');
