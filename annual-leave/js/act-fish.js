@@ -337,7 +337,7 @@
             G.text('它要跑！', 640, 580, { size: 26, color: '#f2613f', align: 'center', ls: 4, shadow: 'rgba(0,0,0,.4)' });
           }
           c.fillStyle = 'rgba(6,38,45,.55)'; G.rr(640 - 150, 610, 300, 34, 17); c.fill();
-          G.text(reeling ? '松手，别拉断线' : '按住收线', 640, 633, { size: 12, color: 'rgba(253,246,231,.95)', align: 'center', ls: 3 });
+          G.text(reeling ? '松手，别拉断线' : '按住收线 · 快满就松手', 640, 633, { size: 12, color: 'rgba(253,246,231,.95)', align: 'center', ls: 3 });
         }
 
         // card

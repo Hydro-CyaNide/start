@@ -3,7 +3,7 @@
   'use strict';
   window.App.registerActivity('bar', function (app, opts) {
     var D = window.DATA;
-    var t = 0, done = false, result = null;
+    var t = 0, done = false, result = null, hintT = 0;
 
     var GX = 386, GY = 280, GW = 82, GH = 236;
     var PX = 300, PY = 246, PW = 252, PH = 284;
@@ -71,6 +71,7 @@
     function stopPour() {
       if (!pouring) return;
       pouring = false;
+      if (fill - startFill < .03) { fill = startFill; hintT = 1.6; return; }
       var target = targetFor(ii);
       var d = Math.abs(fill - target);
       var k = q(d);
@@ -292,6 +293,10 @@
         });
       }
 
+      if (hintT > 0) {
+        c.fillStyle = 'rgba(6,38,45,.6)'; G.rr(GX + GW / 2 - 90, GY - 56, 180, 34, 17); c.fill();
+        G.text('按住不放，倒到绿线', GX + GW / 2, GY - 33, { size: 13, color: '#ffd98a', align: 'center', ls: 1 });
+      }
       // hint
       if (state === 'mix' && ii === 0) {
         G.text('按住酒瓶倒酒，松手停下', 640, 518, { size: 12, color: 'rgba(253,246,231,.8)', align: 'center', ls: 3, shadow: 'rgba(0,0,0,.5)' });
@@ -312,6 +317,7 @@
 
       update: function (dt) {
         t += dt; phaseT += dt;
+        if (hintT > 0) hintT -= dt;
         if (comboPop > 0) comboPop = Math.max(0, comboPop - dt * 3);
         if (flash > 0) flash = Math.max(0, flash - dt * 2.4);
         if (state === 'arrive' && phaseT > .6) { state = 'mix'; phaseT = 0; }
