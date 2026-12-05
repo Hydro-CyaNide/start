@@ -118,7 +118,7 @@
         else { breath = Math.max(0, breath - 3.1 * dt); }
 
         camX = px - 640;
-        camY = U.clamp(py - 360, 0, WH - 720);
+        camY = py - 360;
 
         // bubbles
         bubbleT -= dt;
@@ -173,6 +173,14 @@
 
         c.save();
         c.translate(-camX, -camY);
+        // 世界上下延伸：水面以上是天空，礁盘以下是深海
+        var skyG = c.createLinearGradient(0, -460, 0, 0);
+        skyG.addColorStop(0, '#d8f2f2'); skyG.addColorStop(.55, '#a8e2e2'); skyG.addColorStop(1, '#7fd0d4');
+        c.fillStyle = skyG; c.fillRect(-600, -520, 2480, 520);
+        c.fillStyle = 'rgba(255,250,224,.55)'; c.fillRect(-600, -7, 2480, 12);
+        var deepG = c.createLinearGradient(0, 864, 0, 1240);
+        deepG.addColorStop(0, 'rgba(8,60,74,0)'); deepG.addColorStop(1, '#06303d');
+        c.fillStyle = deepG; c.fillRect(-600, 864, 2480, 440);
         var img = IMG.snorkel;
         if (img && img.width) {
           // 背景横向平铺（镜像接缝），镜头移动到哪里都有画面

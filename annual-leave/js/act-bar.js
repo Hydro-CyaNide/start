@@ -5,8 +5,8 @@
     var D = window.DATA;
     var t = 0, done = false, result = null, hintT = 0;
 
-    var GX = 386, GY = 280, GW = 82, GH = 236;
-    var PX = 300, PY = 246, PW = 252, PH = 284;
+    var GX = 386, GY = 244, GW = 82, GH = 210;
+    var PX = 300, PY = 210, PW = 252, PH = 250;
     var shelf = [], recipeChips = [], garnishBtns = [];
     var state = 'arrive', phaseT = 0;
     var guest = null, cocktail = null, ii = 0, fill = 0, startFill = 0;
@@ -24,12 +24,12 @@
 
     function buildShelf() {
       shelf = [];
-      var cols = 10, w = 112, h = 46, gapX = 8, gapY = 6;
+      var cols = 10, w = 112, h = 40, gapX = 8, gapY = 5;
       var totalW = cols * w + (cols - 1) * gapX;
       var x0 = (1280 - totalW) / 2;
       ings.forEach(function (id, i) {
         var r = Math.floor(i / cols), c = i % cols;
-        shelf.push({ id: id, x: x0 + c * (w + gapX), y: 540 + r * (h + gapY), w: w, h: h });
+        shelf.push({ id: id, x: x0 + c * (w + gapX), y: 500 + r * (h + gapY), w: w, h: h });
       });
     }
     buildShelf();
@@ -284,7 +284,7 @@
         c2.restore();
         c2.fillStyle = D.ING[b.id].color;
         G.rr(b.x + 10, b.y + 12, 10, 20, 3); c2.fill();
-        G.text(D.ING[b.id].cn, b.x + 26, b.y + 27, { size: 12, color: '#14343a' });
+        G.text(D.ING[b.id].cn, b.x + 26, b.y + 25, { size: 12, color: '#14343a' });
       });
 
       // combo

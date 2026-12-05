@@ -208,9 +208,9 @@ html,body{margin:0;height:100%;width:100%;background:#062b33;overflow:hidden;
 .paper p{font-size:14.5px;line-height:2;color:var(--ink-2);margin:0 0 12px}
 .paper-actions{margin-top:26px;display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}
 .paper-actions.center{justify-content:center}
-.day-lines{margin:22px 0;display:flex;flex-direction:column;gap:10px}
-.day-line{display:flex;gap:12px;align-items:flex-start;font-size:13.5px;color:var(--ink-2);line-height:1.7}
-.day-line .dot{width:6px;height:6px;border-radius:50%;background:var(--coral);margin-top:8px;flex:none}
+.day-lines{margin:20px 0;display:flex;flex-wrap:wrap;gap:8px}
+.day-line{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--ink-2);background:rgba(20,52,58,.06);border-radius:999px;padding:6px 12px;line-height:1.4}
+.day-line .dot{width:6px;height:6px;border-radius:50%;background:var(--coral);margin-top:0;flex:none}
 .day-sum{display:flex;gap:26px;padding:18px 0 6px;border-top:1px solid var(--line);margin-top:10px}
 
 /* album */
@@ -318,13 +318,16 @@ body.static #boot{display:none!important}
   .result-line{font-size:13px;line-height:1.7}
   .result-stats{margin:10px 0}
   .stars svg{width:24px;height:24px}
-  .center-card{padding:14px;overflow-y:auto;align-items:flex-start}
-  .paper{padding:22px;border-radius:20px}
-  .paper h2{font-size:26px}
-  .paper p{font-size:13px}
-  .day-lines{margin:14px 0}
-  .day-sum{gap:18px}
+  .center-card{padding:10px;overflow-y:auto;align-items:flex-start}
+  .paper{padding:18px 22px;border-radius:20px}
+  .paper .kicker{margin-bottom:8px}
+  .paper h2{font-size:24px;margin-bottom:10px}
+  .paper p{font-size:12.5px;line-height:1.75;margin-bottom:8px}
+  .day-lines{margin:12px 0;gap:6px}
+  .day-line{font-size:12px;padding:5px 10px}
+  .day-sum{gap:16px;padding:12px 0 4px;margin-top:6px}
   .rstat .v{font-size:20px}
+  .paper-actions{margin-top:12px}
 }
 @media (max-height:400px){
   .day-title{font-size:20px}
