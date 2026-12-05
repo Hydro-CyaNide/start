@@ -56,15 +56,36 @@
 
     init: function (cv) {
       this.cv = cv; this.ctx = cv.getContext('2d');
-      window.addEventListener('resize', this.resize.bind(this));
-      window.addEventListener('orientationchange', this.resize.bind(this));
+      var self = this;
+      window.addEventListener('resize', function () { self.resize(); });
+      window.addEventListener('orientationchange', function () { setTimeout(function () { self.resize(); }, 260); });
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', function () { self.resize(); });
+        window.visualViewport.addEventListener('scroll', function () { self.resize(); });
+      }
+      document.addEventListener('fullscreenchange', function () { setTimeout(function () { self.resize(); }, 300); });
+      document.addEventListener('webkitfullscreenchange', function () { setTimeout(function () { self.resize(); }, 300); });
+      window.addEventListener('scroll', function () { if (window.scrollY) window.scrollTo(0, 0); }, { passive: true });
       this.resize();
     },
+    vp: function () {
+      var vv = window.visualViewport;
+      if (vv && vv.width > 0) return { w: vv.width, h: vv.height, x: vv.offsetLeft || 0, y: vv.offsetTop || 0 };
+      return { w: window.innerWidth, h: window.innerHeight, x: 0, y: 0 };
+    },
     resize: function () {
-      var w = window.innerWidth, h = window.innerHeight;
+      // 以“可视视口”为准：手机地址栏/底部工具栏收起或展开时，画面始终贴在用户真正看得到的区域
+      var v = this.vp();
+      var w = Math.max(1, Math.round(v.w)), h = Math.max(1, Math.round(v.h));
       var dpr = Math.min(window.devicePixelRatio || 1, 2);
       this.cv.width = Math.floor(w * dpr); this.cv.height = Math.floor(h * dpr);
+      this.cv.style.left = v.x + 'px'; this.cv.style.top = v.y + 'px';
       this.cv.style.width = w + 'px'; this.cv.style.height = h + 'px';
+      var ui = document.getElementById('ui');
+      if (ui) {
+        ui.style.left = v.x + 'px'; ui.style.top = v.y + 'px';
+        ui.style.width = w + 'px'; ui.style.height = h + 'px';
+      }
       this.dpr = dpr; this.W = w; this.H = h;
       // 等比缩放并完整显示 1280x720 画面：宁可留边，不裁 UI
       var s = Math.min(w / 1280, h / 720);

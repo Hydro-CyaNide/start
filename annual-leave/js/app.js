@@ -63,6 +63,41 @@
     t._timer = setTimeout(function () { t.classList.remove('on'); }, ms || 2200);
   };
 
+  // ---------- fullscreen ----------
+  App._afterFS = function () {
+    G.resize();
+    try {
+      if (screen.orientation && screen.orientation.lock) {
+        var p = screen.orientation.lock('landscape');
+        if (p && p.catch) p.catch(function () {});
+      }
+    } catch (e) {}
+    setTimeout(function () { G.resize(); }, 500);
+  };
+  App.toggleFS = function () {
+    var el = document.documentElement;
+    var fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+    if (!fsEl) {
+      var req = el.requestFullscreen || el.webkitRequestFullscreen;
+      if (!req) {
+        App.toast('这台设备不支持全屏。iPhone 请用 Safari 分享 → 添加到主屏幕', 3600);
+        return;
+      }
+      try {
+        var p = req.call(el);
+        if (p && p.then) { p.then(App._afterFS, function () { App.toast('全屏被浏览器拒绝了，可以试试横屏'); }); }
+        else setTimeout(App._afterFS, 400);
+      } catch (e) { App.toast('全屏失败，可以试试横屏'); }
+    } else {
+      var exit = document.exitFullscreen || document.webkitExitFullscreen;
+      if (exit) exit.call(document);
+      setTimeout(function () { G.resize(); }, 300);
+    }
+  };
+  App.isTouch = function () {
+    return (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) || ('ontouchstart' in window);
+  };
+
   App.transition = function (fn) {
     var f = document.getElementById('fade');
     f.classList.add('on');
@@ -102,10 +137,20 @@
       if (hasSave) { primary = '继续旅程'; second = '<button class="btn ghost small" id="restart">重新开始</button>'; }
       else if (finished) { primary = '再请一次年假'; second = '<button class="btn ghost small" id="freeBtn">自由模式</button>'; }
       else { primary = '开始旅程'; second = '<button class="btn ghost small" id="freeBtn" disabled>自由模式</button>'; }
+      var tipHTML = '', showTip = false;
+      var forceTip = /[?&]tip=1/.test(location.search);
+      try { showTip = (App.isTouch() || forceTip) && !localStorage.getItem('al-mtip'); } catch (e) { showTip = forceTip; }
+      if (showTip) {
+        tipHTML = '<div class="mobile-tip" id="mTip">' +
+          '<div class="mt-t">手机建议：<b>横屏 + 全屏</b>。<br>这样按钮会大一点，底部也不会被浏览器工具栏挡住。</div>' +
+          '<div class="mt-b"><button class="btn small primary" id="mTipFs">全屏</button>' +
+          '<button class="btn small" id="mTipOk">知道了</button></div></div>';
+      }
       App.setUI(
         '<div class="screen title-screen">' +
         '<div class="scrim bottom"></div>' +
         '<div class="title-meta">' +
+        '<button class="icon-btn" id="fsBtn" title="全屏">⛶</button>' +
         '<button class="icon-btn" id="muteBtn" title="声音">' + (A.muted ? '🔇' : '♪') + '</button>' +
         '</div>' +
         '<div class="title-block">' +
@@ -118,8 +163,16 @@
         second +
         '</div></div>' +
         '<div class="credit">ART · SEEDREAM　　SOUND · WEB AUDIO　　A FAN TRIBUTE</div>' +
+        tipHTML +
         '</div>'
       );
+      var fsb = document.getElementById('fsBtn');
+      if (fsb) fsb.onclick = function () { A.sfx('click'); App.toggleFS(); };
+      if (showTip) {
+        var mark = function () { try { localStorage.setItem('al-mtip', '1'); } catch (e) {} var m = document.getElementById('mTip'); if (m) m.remove(); };
+        document.getElementById('mTipFs').onclick = function () { A.sfx('click'); App.toggleFS(); mark(); };
+        document.getElementById('mTipOk').onclick = function () { mark(); };
+      }
       document.getElementById('startBtn').onclick = function () {
         A.init(); A.sfx('click');
         if (hasSave) { App.toast('继续第 ' + (st.day + 1) + ' 天'); App.go('planner'); }
@@ -234,6 +287,7 @@
         '<div class="stat"><div class="lab"><span>心情</span><b>' + Math.round(st.mood) + '</b></div><div class="bar mood"><i style="width:' + Math.min(100, st.mood / 1.6) + '%"></i></div></div>' +
         '<div class="stat"><div class="lab"><span>体力</span><b>' + Math.round(st.energy) + '</b></div><div class="bar energy"><i style="width:' + st.energy + '%"></i></div></div>' +
         '<div class="stat"><div class="lab"><span>笑</span><b>' + st.laughs + '</b></div><div class="bar mood"><i style="width:' + Math.min(100, st.laughs * 4) + '%"></i></div></div>' +
+        '<button class="icon-btn dark" id="fsBtn2" title="全屏">⛶</button>' +
         '</div></div>' +
         '<div class="slots">' + slotHTML + '</div>' +
         '<div class="planner-foot">' +
@@ -251,6 +305,8 @@
       document.getElementById('albumBtnP').onclick = function () {
         A.sfx('click'); App.go('album', { from: 'planner' });
       };
+      var f2 = document.getElementById('fsBtn2');
+      if (f2) f2.onclick = function () { A.sfx('click'); App.toggleFS(); };
       document.getElementById('autoPlan').onclick = function () {        A.sfx('click');
         for (var j = 0; j < slots.length; j++) {
           if (st.plan[j]) continue;
@@ -352,7 +408,7 @@
         '<div class="rstat"><div class="v">' + st.laughs + '</div><div class="k">笑</div></div>' +
         '<div class="rstat"><div class="v">' + st.album.length + '</div><div class="k">照片</div></div>' +
         '</div>' +
-        '<div style="margin-top:26px;display:flex;justify-content:flex-end">' +
+        '<div class="paper-actions">' +
         '<button class="btn primary" id="sleepBtn">' + (last ? '天亮了' : '睡吧') + '</button></div>' +
         '</div></div></div>'
       );
@@ -406,7 +462,7 @@
         '<h2 style="letter-spacing:.18em">五天。</h2>' +
         '<p style="max-width:420px;margin:0 auto 6px">你带回来一枚贝壳、' + st.album.length + ' 张照片，和 ' + st.laughs + ' 次笑。</p>' +
         '<p style="max-width:420px;margin:0 auto;opacity:.7">够撑一阵子了。</p>' +
-        '<div style="margin-top:30px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap">' +
+        '<div class="paper-actions center" style="margin-top:30px">' +
         '<button class="btn primary" id="albumBtn">看看相册</button>' +
         '<button class="btn" id="freeBtn2">自由模式</button>' +
         '</div></div></div></div>'
