@@ -220,7 +220,7 @@
       '<textarea class="save-code" id="saveCode" readonly>' + esc(code) + '</textarea>' +
       '<div class="save-row"><button class="btn small primary" id="copyCode">复制存档码</button>' +
       '<button class="btn small ghost" id="copyLink">复制链接</button></div>' +
-      '<div class="save-note">存档码包含天数、心情、相册和星级；照片本身不含在码里，导入后会按活动重新配图。导入会覆盖本机存档。</div>' +
+      '<div class="save-note">存档码含进度和星级，不含照片文件；导入会覆盖本机存档。</div>' +
       '</div>' +
       '<div class="save-pane" id="paneIn" style="display:none">' +
       '<textarea class="save-code" id="saveInput" placeholder="把另一台设备的存档码粘贴到这里…"></textarea>' +
@@ -298,7 +298,7 @@
         second +
         '<button class="btn ghost small" id="saveBtn">存档</button>' +
         '</div></div>' +
-        '<div class="credit">ART · SEEDREAM　　SOUND · WEB AUDIO　　A FAN TRIBUTE　　BUILD 1205L</div>' +
+        '<div class="credit">ART · SEEDREAM　　SOUND · WEB AUDIO　　A FAN TRIBUTE　　BUILD 1205M</div>' +
         tipHTML +
         '</div>'
       );
@@ -956,7 +956,7 @@
   };
 
   function boot() {
-    console.log('annual-leave BUILD 1205L');
+    console.log('annual-leave BUILD 1205M');
     document.addEventListener('contextmenu', function (e) { e.preventDefault(); });
     document.addEventListener('selectstart', function (e) { e.preventDefault(); });
     App.ui = document.getElementById('ui');
