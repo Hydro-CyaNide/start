@@ -208,22 +208,22 @@
       this.imgCover(img, 0, 0, 1280, 720, focusX, focusY);
     },
     vignette: function (strength) {
-      var c = this.ctx, g = c.createRadialGradient(640, 360, 220, 640, 360, 760);
+      var c = this.ctx, g = c.createRadialGradient(640, 360, 220, 640, 360, 1150);
       g.addColorStop(0, 'rgba(0,0,0,0)');
       g.addColorStop(1, 'rgba(2,20,26,' + (strength || .5) + ')');
-      c.fillStyle = g; c.fillRect(0, 0, 1280, 720);
+      c.fillStyle = g; c.fillRect(-600, -300, 2480, 1320);
     },
     scrimTop: function (a, h) {
       var c = this.ctx, g = c.createLinearGradient(0, 0, 0, h || 160);
       g.addColorStop(0, 'rgba(4,26,32,' + a + ')');
       g.addColorStop(1, 'rgba(4,26,32,0)');
-      c.fillStyle = g; c.fillRect(0, 0, 1280, h || 160);
+      c.fillStyle = g; c.fillRect(-600, -300, 2480, (h || 160) + 300);
     },
     scrimBot: function (a, h) {
       var c = this.ctx, g = c.createLinearGradient(0, 720 - (h || 110), 0, 720);
       g.addColorStop(0, 'rgba(4,26,32,0)');
       g.addColorStop(1, 'rgba(4,26,32,' + a + ')');
-      c.fillStyle = g; c.fillRect(0, 720 - (h || 110), 1280, h || 110);
+      c.fillStyle = g; c.fillRect(-600, 720 - (h || 110), 2480, (h || 110) + 300);
     },
     grain: function (alpha) {
       // cheap moving grain: a few translucent speckles is enough at 60fps

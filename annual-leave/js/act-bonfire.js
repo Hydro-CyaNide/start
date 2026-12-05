@@ -122,7 +122,7 @@
         var fg = c.createRadialGradient(446, 540, 20, 446, 540, 320 * fireScale);
         fg.addColorStop(0, 'rgba(255,170,80,.42)');
         fg.addColorStop(1, 'rgba(255,120,50,0)');
-        c.fillStyle = fg; c.fillRect(0, 0, 1280, 720);
+        c.fillStyle = fg; c.fillRect(-600, -300, 2480, 1320);
 
         // extra flames
         c.save();

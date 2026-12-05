@@ -245,7 +245,7 @@
         if (finale >= 0) {
           G.text('它们一起跳了起来。', 640, 300, { size: 26, color: 'rgba(255,250,235,' + Math.min(1, finale * 1.5) + ')', align: 'center', serif: true, ls: 4, shadow: 'rgba(0,0,0,.45)' });
         }
-        if (flash > 0) { c.fillStyle = 'rgba(255,255,255,' + flash * .8 + ')'; c.fillRect(0, 0, 1280, 720); }
+        if (flash > 0) { c.fillStyle = 'rgba(255,255,255,' + flash * .8 + ')'; c.fillRect(-600, -300, 2480, 1320); }
         G.vignette(.36);
       }
     };

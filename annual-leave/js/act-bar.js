@@ -307,7 +307,7 @@
       // flash
       if (flash > 0) {
         c.fillStyle = 'rgba(242,97,63,' + (flash * .18) + ')';
-        c.fillRect(0, 0, 1280, 720);
+        c.fillRect(-600, -300, 2480, 1320);
       }
     }
 
@@ -371,7 +371,7 @@
       render: function () {
         app.bg('bar', t, .35);
         var c = G.ctx;
-        c.fillStyle = 'rgba(4,26,32,.18)'; c.fillRect(0, 0, 1280, 720);
+        c.fillStyle = 'rgba(4,26,32,.18)'; c.fillRect(-600, -300, 2480, 1320);
         drawGuest();
         if (state === 'serve' || state === 'react') {
           var k = U.clamp(serveT / 1.1, 0, 1);

@@ -344,7 +344,7 @@
         if (state === 'card' && cardData) {
           var a = U.clamp(cardT / .3, 0, 1);
           c.save(); c.globalAlpha = a;
-          c.fillStyle = 'rgba(4,26,32,.45)'; c.fillRect(0, 0, 1280, 720);
+          c.fillStyle = 'rgba(4,26,32,.45)'; c.fillRect(-600, -300, 2480, 1320);
           var w = 480, h = 470, x0 = 640 - w / 2, y0 = 116;
           c.save(); c.shadowColor = 'rgba(0,0,0,.45)'; c.shadowBlur = 40; c.shadowOffsetY = 16;
           G.rr(x0, y0, w, h, 24); c.fillStyle = '#fdf6e7'; c.fill(); c.restore();

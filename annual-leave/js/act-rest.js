@@ -102,7 +102,7 @@
           ng.addColorStop(0, 'rgba(6,12,36,.78)');
           ng.addColorStop(.52, 'rgba(8,22,46,.62)');
           ng.addColorStop(1, 'rgba(4,16,28,.5)');
-          c.fillStyle = ng; c.fillRect(0, 0, 1280, 720);
+          c.fillStyle = ng; c.fillRect(-600, -300, 2480, 1320);
           // 星星
           stars.forEach(function (s, i) {
             c.globalAlpha = .35 + .55 * Math.abs(Math.sin(t * .8 + s.p));
@@ -145,7 +145,7 @@
           g.addColorStop(0, 'rgba(255,220,160,' + (.08 + warmth * .12 + breath * .05) + ')');
           g.addColorStop(1, 'rgba(255,220,160,0)');
         }
-        c.fillStyle = g; c.fillRect(0, 0, 1280, 720);
+        c.fillStyle = g; c.fillRect(-600, -300, 2480, 1320);
 
         // drifting sea shimmer
         c.save();

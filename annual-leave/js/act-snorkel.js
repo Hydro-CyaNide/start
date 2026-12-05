@@ -169,7 +169,7 @@
         // water base
         var wg = c.createLinearGradient(0, 0, 0, 720);
         wg.addColorStop(0, '#2fc0c4'); wg.addColorStop(1, '#0a5f6e');
-        c.fillStyle = wg; c.fillRect(0, 0, 1280, 720);
+        c.fillStyle = wg; c.fillRect(-600, -300, 2480, 1320);
 
         c.save();
         c.translate(-camX, -camY);
@@ -332,12 +332,12 @@
           c.restore();
         }
 
-        if (flash > 0) { c.fillStyle = 'rgba(255,255,255,' + flash * .85 + ')'; c.fillRect(0, 0, 1280, 720); }
+        if (flash > 0) { c.fillStyle = 'rgba(255,255,255,' + flash * .85 + ')'; c.fillRect(-600, -300, 2480, 1320); }
         if (breath < 30) {
           var g2 = c.createRadialGradient(640, 360, 240, 640, 360, 700);
           g2.addColorStop(0, 'rgba(0,20,26,0)');
           g2.addColorStop(1, 'rgba(0,20,26,' + (.35 + (30 - breath) / 30 * .35) + ')');
-          c.fillStyle = g2; c.fillRect(0, 0, 1280, 720);
+          c.fillStyle = g2; c.fillRect(-600, -300, 2480, 1320);
         }
         G.vignette(.42);
       }

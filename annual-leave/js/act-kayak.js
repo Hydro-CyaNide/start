@@ -208,7 +208,7 @@
         // water base
         var wg = c.createLinearGradient(0, 0, 0, 720);
         wg.addColorStop(0, '#45d4c6'); wg.addColorStop(.5, '#22b6ae'); wg.addColorStop(1, '#118a97');
-        c.fillStyle = wg; c.fillRect(0, 0, 1280, 720);
+        c.fillStyle = wg; c.fillRect(-600, -300, 2480, 1320);
 
         // world-anchored shallow patches (parallax 1:1)
         patches.forEach(function (p) {
