@@ -1,4 +1,4 @@
-/* 请年假 — app shell: story flow, planner, results, album */
+/* 度假 — app shell: story flow, planner, results, album */
 (function () {
   'use strict';
   var App = window.App = {
@@ -155,14 +155,14 @@
         '</div>' +
         '<div class="title-block">' +
         '<div class="title-kicker">A SMALL GAME ABOUT TAKING LEAVE</div>' +
-        '<h1 class="title-cn">请年假</h1>' +
+        '<h1 class="title-cn">度假</h1>' +
         '<div class="title-en">FIVE DAYS IN IRU VELI · MALDIVES</div>' +
         '<div class="title-rule"></div>' +
         '<div class="title-menu">' +
         '<button class="btn primary" id="startBtn">' + primary + ' <span class="k">' + (hasSave ? '继续' : '5 天') + '</span></button>' +
         second +
         '</div></div>' +
-        '<div class="credit">ART · SEEDREAM　　SOUND · WEB AUDIO　　A FAN TRIBUTE　　BUILD 1205D</div>' +
+        '<div class="credit">ART · SEEDREAM　　SOUND · WEB AUDIO　　A FAN TRIBUTE　　BUILD 1205E</div>' +
         tipHTML +
         '</div>'
       );
@@ -792,7 +792,7 @@
   };
 
   function boot() {
-    console.log('annual-leave BUILD 1205D');
+    console.log('annual-leave BUILD 1205E');
     document.addEventListener('contextmenu', function (e) { e.preventDefault(); });
     document.addEventListener('selectstart', function (e) { e.preventDefault(); });
     App.ui = document.getElementById('ui');

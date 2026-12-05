@@ -1,4 +1,4 @@
-# 请年假 · Five Days in Iru Veli
+# 度假 · Five Days in Iru Veli
 
 一个关于「请了五天假，飞去马尔代夫，然后回来」的小游戏。
 

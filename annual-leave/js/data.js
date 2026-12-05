@@ -1,4 +1,4 @@
-/* 请年假 — data: ingredients, cocktails, guests, fish, activities, story */
+/* 度假 — data: ingredients, cocktails, guests, fish, activities, story */
 window.DATA = (function () {
   'use strict';
 
@@ -229,7 +229,7 @@ window.DATA = (function () {
     { img: 'seaplane', kicker: '三天后',
       text: '水上飞机从马累起飞。\n海从深蓝，变成浅绿。',
       small: '你数了一下：这是你三年来第一次，连续五天不用回消息。' },
-    { img: 'title', kicker: '伊露薇丽',
+    { img: 'title', kicker: 'IRU VELI',
       text: '栈桥尽头有人递来一杯冰椰子水。\n「Welcome home.」',
       small: '你笑了一下。这句话说得有点太准了。' },
     { img: 'villa', kicker: '第一天 · 黄昏',

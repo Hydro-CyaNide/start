@@ -284,7 +284,7 @@
         c2.restore();
         c2.fillStyle = D.ING[b.id].color;
         G.rr(b.x + 10, b.y + 12, 10, 20, 3); c2.fill();
-        G.text(D.ING[b.id].short, b.x + 28, b.y + 27, { size: 12, color: '#14343a' });
+        G.text(D.ING[b.id].cn, b.x + 26, b.y + 27, { size: 12, color: '#14343a' });
       });
 
       // combo

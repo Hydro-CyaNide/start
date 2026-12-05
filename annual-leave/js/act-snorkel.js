@@ -5,13 +5,14 @@
     var D = window.DATA;
     var t = 0, done = false, result = null;
     var WW = 2800, WH = 864;
-    var px = 320, py = 320, vx = 0, vy = 0;
+    var px = 640, py = 320, vx = 0, vy = 0;
     var camX = 0, camY = 0;
     var breath = 100, timeLeft = 110;
     var fishes = [], targets = [], found = [], flash = 0, freeze = 0;
     var bubbleT = 0, shootT = 0, toast = null, toastT = 0;
     var drag = { on: false, ox: 0, oy: 0, dx: 0, dy: 0 };
     var shutter = { x: 1128 - (G.insetR || 0), y: 584, r: 48 };
+    var exitBtn = { x: 40, y: 592, w: 190, h: 52 };
     var particles = [], hearts = 0;
 
     function makeFish(f, x, y) {
@@ -26,16 +27,16 @@
       targets = U.shuffle(D.REEF_FISH.slice()).slice(0, 6);
       fishes = [];
       targets.forEach(function (f) {
-        fishes.push(makeFish(f, U.rand(320, WW - 220), U.rand(150, 690)));
+        fishes.push(makeFish(f, U.rand(240, WW - 240), U.rand(210, WH - 190)));
         if (f.school) {
-          for (var k = 0; k < 7; k++) fishes.push(makeFish(f, U.rand(320, WW - 220), U.rand(150, 690)));
+          for (var k = 0; k < 7; k++) fishes.push(makeFish(f, U.rand(240, WW - 240), U.rand(210, WH - 190)));
         }
       });
       // 几条气氛鱼
       var extra = D.REEF_FISH.filter(function (f) { return targets.indexOf(f) < 0; });
       for (var i = 0; i < 8; i++) {
         var f2 = U.pick(extra); if (!f2) break;
-        fishes.push(makeFish(f2, U.rand(300, WW - 200), U.rand(150, 690)));
+        fishes.push(makeFish(f2, U.rand(240, WW - 240), U.rand(210, WH - 190)));
       }
     }
     init();
@@ -111,14 +112,14 @@
         vx = U.damp(vx, ax * sp, 9, dt);
         vy = U.damp(vy, ay * sp, 9, dt);
         px = U.clamp(px + vx * dt, 80, WW - 80);
-        py = U.clamp(py + vy * dt, 80, WH - 80);
+        py = U.clamp(py + vy * dt, 100, WH - 100);
 
         // breath
         if (py < 100) { breath = Math.min(100, breath + 26 * dt); }
         else { breath = Math.max(0, breath - 3.1 * dt); }
 
-        camX = U.damp(camX, U.clamp(px - 640, 0, WW - 1280), 7, dt);
-        camY = U.damp(camY, U.clamp(py - 360, 0, WH - 720), 7, dt);
+        camX = px - 640;
+        camY = U.clamp(py - 360, 0, WH - 720);
 
         // bubbles
         bubbleT -= dt;
@@ -148,6 +149,10 @@
 
       onDown: function (x, y) {
         if (freeze > 0) return;
+        var ex = exitBtn.x + (G.insetL || 0);
+        if (x >= ex && x <= ex + exitBtn.w && y >= exitBtn.y && y <= exitBtn.y + exitBtn.h) {
+          A.sfx('click'); finish(); return;
+        }
         if (U.dist(x, y, shutter.x, shutter.y) < shutter.r + 14) { shoot(); return; }
         drag.on = true; drag.ox = x; drag.oy = y; drag.dx = 0; drag.dy = 0; drag.kx = x; drag.ky = y;
       },
@@ -175,9 +180,16 @@
         c.translate(-camX, -camY);
         var img = IMG.snorkel;
         if (img && img.width) {
-          c.drawImage(img, 0, 0, 1536, 864);
-          c.save(); c.translate(1536, 0); c.scale(-1, 1); c.drawImage(img, 0, 0, 1536, 864); c.restore();
-          c.save(); c.translate(3072, 0); c.drawImage(img, 0, 0, 1536, 864); c.restore();
+          // 背景横向平铺（镜像接缝），镜头移动到哪里都有画面
+          var i0 = Math.floor(camX / 1536) - 1, i1 = Math.floor((camX + 1280) / 1536) + 1;
+          for (var ii0 = i0; ii0 <= i1; ii0++) {
+            var dx0 = ii0 * 1536;
+            c.save();
+            if (ii0 & 1) { c.translate(dx0 + 1536, 0); c.scale(-1, 1); }
+            else c.translate(dx0, 0);
+            c.drawImage(img, 0, 0, 1536, 864);
+            c.restore();
+          }
         }
         // caustics on the sand
         c.save();
@@ -271,6 +283,13 @@
           c.beginPath(); c.arc(kx, ky, 24, 0, U.TAU); c.fill();
           c.restore();
         }
+
+        // 退出
+        var exb = exitBtn.x + (G.insetL || 0);
+        G.rr(exb, exitBtn.y, exitBtn.w, exitBtn.h, 26);
+        c.fillStyle = 'rgba(6,38,45,.6)'; c.fill();
+        c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = 1.4; c.stroke();
+        G.text('结束浮潜', exb + exitBtn.w / 2, exitBtn.y + 33, { size: 16, color: 'rgba(255,255,255,.95)', align: 'center', ls: 1 });
 
         // HUD
         G.scrimTop(.5, 170);
