@@ -162,7 +162,7 @@
         '<button class="btn primary" id="startBtn">' + primary + ' <span class="k">' + (hasSave ? '继续' : '5 天') + '</span></button>' +
         second +
         '</div></div>' +
-        '<div class="credit">ART · SEEDREAM　　SOUND · WEB AUDIO　　A FAN TRIBUTE</div>' +
+        '<div class="credit">ART · SEEDREAM　　SOUND · WEB AUDIO　　A FAN TRIBUTE　　BUILD 1205A</div>' +
         tipHTML +
         '</div>'
       );
@@ -751,8 +751,28 @@
     G.tick(dt);
     G.clear('#062b33');
     G.begin();
-    if (App.screen && App.screen.update) App.screen.update(dt);
-    if (App.screen && App.screen.render) App.screen.render(dt);
+    try {
+      if (App.screen && App.screen.update) App.screen.update(dt);
+      if (App.screen && App.screen.render) App.screen.render(dt);
+    } catch (e) {
+      App._errN = (App._errN || 0) + 1;
+      if (App._errN <= 2) {
+        var box = document.getElementById('err');
+        if (!box) {
+          box = document.createElement('div');
+          box.id = 'err';
+          box.style.cssText = 'position:fixed;inset:auto 12px 12px 12px;z-index:9999;background:#2b0b0b;color:#ffd7d7;' +
+            'font:12px/1.6 Consolas,monospace;padding:14px 18px;border-radius:12px;white-space:pre-wrap;max-height:44vh;overflow:auto';
+          document.body.appendChild(box);
+        }
+        box.textContent += (e && e.message ? e.message : String(e)) + ' @' + (App.mode || '?') + '\n';
+      }
+      try {
+        G.ctx.fillStyle = '#0b3d47'; G.ctx.fillRect(0, 0, 1280, 720);
+        G.text('出错了：' + (e && e.message ? e.message : '未知错误'), 640, 350, { size: 18, color: '#ffd7d7', align: 'center' });
+        G.text('把这一行截图发给开发者', 640, 386, { size: 13, color: '#ffb3b3', align: 'center', ls: 2 });
+      } catch (_) {}
+    }
     FX.update(dt);
     FX.draw();
     drawBanner(dt);
@@ -771,6 +791,7 @@
   };
 
   function boot() {
+    console.log('annual-leave BUILD 1205A');
     App.ui = document.getElementById('ui');
     G.init(document.getElementById('cv'));
     Input.init();

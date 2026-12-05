@@ -481,8 +481,15 @@
       }
       ASSET_LIST.forEach(function (it) {
         var im = new Image();
-        im.onload = step; im.onerror = step;
-        im.src = it[1]; IMG[it[0]] = im;
+        var tries = 0;
+        im.onload = step;
+        im.onerror = function () {
+          // 首次失败很可能是缓存里存了一张坏的响应，换一个 query 再试一次
+          if (tries++ < 1) { im.src = it[1] + '?v=1205a&r=' + tries; return; }
+          step();
+        };
+        im.src = it[1] + '?v=1205a';
+        IMG[it[0]] = im;
       });
       setTimeout(function () { if (!done) { done = true; resolve(); } }, 4500);
     });
