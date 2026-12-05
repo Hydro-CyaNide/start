@@ -66,7 +66,8 @@
       this.cv.width = Math.floor(w * dpr); this.cv.height = Math.floor(h * dpr);
       this.cv.style.width = w + 'px'; this.cv.style.height = h + 'px';
       this.dpr = dpr; this.W = w; this.H = h;
-      var s = Math.max(w / 1280, h / 720);
+      // 等比缩放并完整显示 1280x720 画面：宁可留边，不裁 UI
+      var s = Math.min(w / 1280, h / 720);
       this.scale = s; this.ox = (w - 1280 * s) / 2; this.oy = (h - 720 * s) / 2;
     },
     begin: function () {

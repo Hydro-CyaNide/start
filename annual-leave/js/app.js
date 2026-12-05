@@ -672,8 +672,8 @@
     var dt = Math.min(.05, (ts - last) / 1000); last = ts;
     App.t += dt;
     G.tick(dt);
+    G.clear('#062b33');
     G.begin();
-    G.ctx.fillStyle = '#062b33'; G.ctx.fillRect(-20, -20, 1320, 760);
     if (App.screen && App.screen.update) App.screen.update(dt);
     if (App.screen && App.screen.render) App.screen.render(dt);
     FX.update(dt);
