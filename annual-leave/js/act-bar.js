@@ -5,8 +5,8 @@
     var D = window.DATA;
     var t = 0, done = false, result = null;
 
-    var GX = 386, GY = 296, GW = 82, GH = 236;
-    var PX = 300, PY = 262, PW = 252, PH = 296;
+    var GX = 386, GY = 280, GW = 82, GH = 236;
+    var PX = 300, PY = 246, PW = 252, PH = 284;
     var shelf = [], recipeChips = [], garnishBtns = [];
     var state = 'arrive', phaseT = 0;
     var guest = null, cocktail = null, ii = 0, fill = 0, startFill = 0;
@@ -24,12 +24,12 @@
 
     function buildShelf() {
       shelf = [];
-      var cols = 10, w = 112, h = 44, gapX = 8, gapY = 8;
+      var cols = 10, w = 112, h = 46, gapX = 8, gapY = 6;
       var totalW = cols * w + (cols - 1) * gapX;
       var x0 = (1280 - totalW) / 2;
       ings.forEach(function (id, i) {
         var r = Math.floor(i / cols), c = i % cols;
-        shelf.push({ id: id, x: x0 + c * (w + gapX), y: 556 + r * (h + gapY), w: w, h: h });
+        shelf.push({ id: id, x: x0 + c * (w + gapX), y: 540 + r * (h + gapY), w: w, h: h });
       });
     }
     buildShelf();
@@ -231,15 +231,15 @@
     function drawHUD() {
       var c = G.ctx;
       // patience
-      var pw = 360, px = 640 - pw / 2, py = 34;
+      var pw = 360, px = 640 - pw / 2, py = 84;
       G.text('耐心', px - 44, py + 11, { size: 10, color: 'rgba(253,246,231,.7)', ls: 3 });
       c.fillStyle = 'rgba(6,38,45,.4)'; G.rr(px, py, pw, 8, 4); c.fill();
       var frac = U.clamp(patience / maxPatience, 0, 1);
       c.fillStyle = frac > .5 ? '#7fe3d5' : frac > .25 ? '#ffc857' : '#f2613f';
       G.rr(px, py, pw * frac, 8, 4); c.fill();
       // title
-      G.text('Chemistry 主酒吧', 56, 60, { size: 24, color: 'rgba(253,246,231,.94)', serif: true, ls: 4 });
-      G.text('BARTENDING · 4 GUESTS', 58, 80, { size: 9, color: 'rgba(253,246,231,.45)', ls: 4 });
+      G.text('Chemistry 主酒吧', 56 + (G.insetL || 0), 104, { size: 24, color: 'rgba(253,246,231,.94)', serif: true, ls: 4 });
+      G.text('BARTENDING · 4 GUESTS', 58 + (G.insetL || 0), 132, { size: 11, color: 'rgba(253,246,231,.55)', ls: 4 });
       // recipe chips
       var rx = 590, ry = 300;
       G.text('配方', rx, ry - 14, { size: 10, color: 'rgba(253,246,231,.7)', ls: 4 });
@@ -294,7 +294,7 @@
 
       // hint
       if (state === 'mix' && ii === 0) {
-        G.text('按住酒瓶倒酒，松手停下', 640, 544, { size: 12, color: 'rgba(253,246,231,.8)', align: 'center', ls: 3, shadow: 'rgba(0,0,0,.5)' });
+        G.text('按住酒瓶倒酒，松手停下', 640, 518, { size: 12, color: 'rgba(253,246,231,.8)', align: 'center', ls: 3, shadow: 'rgba(0,0,0,.5)' });
       }
 
       // flash

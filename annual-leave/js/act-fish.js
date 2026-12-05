@@ -252,7 +252,7 @@
 
         // rod
         var bend = tension * 40 + (state === 'reel' ? 30 : 0);
-        var rodBaseX = 760, rodBaseY = 716;
+        var rodBaseX = 760, rodBaseY = 660;
         var rodTipX = tipX - bend, rodTipY = tipY + bend * .3;
         c.save();
         c.strokeStyle = 'rgba(38,44,40,.85)'; c.lineWidth = 5; c.lineCap = 'round';
@@ -290,19 +290,20 @@
         // HUD
         G.scrimTop(.45, 150);
         G.scrimBot(.5, 100);
-        G.text('出海', 54, 62, { size: 24, color: 'rgba(253,246,231,.96)', serif: true, ls: 4, shadow: 'rgba(0,30,40,.4)' });
-        G.text('FISHING · ' + Math.max(0, Math.ceil(timeLeft)) + 's', 56, 82, { size: 9, color: 'rgba(253,246,231,.5)', ls: 3 });
+        G.text('出海', 54 + (G.insetL || 0), 104, { size: 24, color: 'rgba(253,246,231,.96)', serif: true, ls: 4, shadow: 'rgba(0,30,40,.4)' });
+        G.text('FISHING · ' + Math.max(0, Math.ceil(timeLeft)) + 's', 56 + (G.insetL || 0), 134, { size: 12, color: 'rgba(253,246,231,.6)', ls: 3 });
         // catch slots
         for (var k = 0; k < 3; k++) {
           c.save();
-          c.beginPath(); c.arc(1150 + k * 34, 60, 12, 0, U.TAU);
+          c.beginPath(); c.arc(1150 + k * 34 - (G.insetR || 0), 104, 12, 0, U.TAU);
           c.fillStyle = k < fishCount ? 'rgba(255,200,120,.95)' : 'rgba(253,246,231,.16)'; c.fill();
           c.strokeStyle = 'rgba(253,246,231,.4)'; c.lineWidth = 1; c.stroke();
           c.restore();
         }
 
         if (state === 'aim') {
-          G.text('按住蓄力 · 松手抛竿', 640, 640, { size: 14, color: 'rgba(253,246,231,.85)', align: 'center', ls: 3, shadow: 'rgba(0,0,0,.5)' });
+          c.fillStyle = 'rgba(6,38,45,.55)'; G.rr(640 - 180, 590, 360, 40, 20); c.fill();
+          G.text('按住蓄力 · 松手抛竿', 640, 616, { size: 14, color: 'rgba(253,246,231,.96)', align: 'center', ls: 3 });
         }
         if (state === 'charge') {
           var bw = 380, bx = 640 - bw / 2, by = 610;
@@ -313,7 +314,7 @@
           G.text(power > .75 ? '远海' : power > .4 ? '礁缘' : '近礁', 640, by - 12, { size: 12, color: 'rgba(253,246,231,.8)', align: 'center', ls: 4 });
         }
         if (state === 'wait') {
-          G.text('等鱼上钩…', 640, 640, { size: 14, color: 'rgba(253,246,231,.7)', align: 'center', ls: 4 });
+          G.text('等鱼上钩…', 640, 612, { size: 14, color: 'rgba(253,246,231,.7)', align: 'center', ls: 4 });
         }
         if (state === 'bite') {
           G.text('！', 640, 590, { size: 72, color: '#ffd23f', align: 'center', shadow: 'rgba(0,0,0,.5)' });
@@ -321,7 +322,7 @@
         }
         if (state === 'reel') {
           // tension meter
-          var tw = 420, tx = 640 - tw / 2, ty2 = 622;
+          var tw = 420, tx = 640 - tw / 2, ty2 = 596;
           c.fillStyle = 'rgba(6,38,45,.55)'; G.rr(tx, ty2, tw, 14, 7); c.fill();
           var tg = c.createLinearGradient(tx, 0, tx + tw, 0);
           tg.addColorStop(0, '#7fe3d5'); tg.addColorStop(.65, '#ffd23f'); tg.addColorStop(1, '#f2613f');
@@ -335,7 +336,8 @@
           if (warn > 0) {
             G.text('它要跑！', 640, 580, { size: 26, color: '#f2613f', align: 'center', ls: 4, shadow: 'rgba(0,0,0,.4)' });
           }
-          G.text(reeling ? '松手，别拉断线' : '按住收线', 640, 668, { size: 12, color: 'rgba(253,246,231,.75)', align: 'center', ls: 3 });
+          c.fillStyle = 'rgba(6,38,45,.55)'; G.rr(640 - 150, 610, 300, 34, 17); c.fill();
+          G.text(reeling ? '松手，别拉断线' : '按住收线', 640, 633, { size: 12, color: 'rgba(253,246,231,.95)', align: 'center', ls: 3 });
         }
 
         // card

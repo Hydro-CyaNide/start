@@ -125,9 +125,15 @@
         var hit = null;
         dolphins.forEach(function (d) {
           if (d.state !== 'jump') return;
-          if (U.dist(x, y, d.x - 0, d.y) < 62) hit = d;
+          if (U.dist(x, y, d.x - 0, d.y) < 70) hit = d;
         });
         if (hit) { capture(hit, x, y); return; }
+        // 点游着的海豚：让它跳一下，给个即时反馈
+        var swim = null;
+        dolphins.forEach(function (d) {
+          if (d.state === 'swim' && U.dist(x, y, d.x, d.y) < 90) swim = d;
+        });
+        if (swim) { startJump(swim); return; }
         // steering by tapping the water
         boatTarget = U.clamp(x, 140, 1140);
       },
@@ -220,20 +226,21 @@
         // HUD
         G.scrimTop(.42, 150);
         G.scrimBot(.42, 110);
-        G.text('看海豚', 54, 60, { size: 24, color: 'rgba(255,255,255,.96)', serif: true, ls: 4, shadow: 'rgba(60,20,20,.5)' });
-        G.text('DOLPHIN WATCH · ' + Math.max(0, Math.ceil(timeLeft)) + 's', 56, 80, { size: 9, color: 'rgba(255,255,255,.6)', ls: 3 });
+        G.text('看海豚', 54 + (G.insetL || 0), 104, { size: 24, color: 'rgba(255,255,255,.96)', serif: true, ls: 4, shadow: 'rgba(60,20,20,.5)' });
+        G.text('DOLPHIN WATCH · ' + Math.max(0, Math.ceil(timeLeft)) + 's', 56 + (G.insetL || 0), 132, { size: 12, color: 'rgba(255,255,255,.7)', ls: 3 });
         // captured dots
         for (var i = 0; i < 6; i++) {
-          c.beginPath(); c.arc(1140 - i * 24, 62, 7, 0, U.TAU);
+          c.beginPath(); c.arc(1140 - i * 24 - (G.insetR || 0), 104, 7, 0, U.TAU);
           c.fillStyle = i < shots.length ? '#fff3c4' : 'rgba(255,255,255,.2)'; c.fill();
         }
-        G.text('照片 ' + shots.length + '/6', 1140, 92, { size: 10, color: 'rgba(255,255,255,.65)', align: 'right', ls: 2 });
+        G.text('照片 ' + shots.length + '/6', 1140 - (G.insetR || 0), 142, { size: 10, color: 'rgba(255,255,255,.65)', align: 'right', ls: 2 });
 
         if (msgT > 0) {
           G.text(msg, 640, 250, { size: 28, color: 'rgba(255,250,235,' + Math.min(1, msgT * 2) + ')', align: 'center', serif: true, ls: 4, shadow: 'rgba(0,0,0,.4)' });
         }
         if (shots.length === 0) {
-          G.text('点海豚拍照 · 点海面移动船', 640, 660, { size: 12, color: 'rgba(255,255,255,.7)', align: 'center', ls: 3, shadow: 'rgba(0,0,0,.4)' });
+          c.fillStyle = 'rgba(6,38,45,.5)'; G.rr(640 - 190, 614, 380, 38, 19); c.fill();
+          G.text('点海豚拍照 · 点海面移动船', 640, 640, { size: 12, color: 'rgba(255,255,255,.95)', align: 'center', ls: 3 });
         }
         if (finale >= 0) {
           G.text('它们一起跳了起来。', 640, 300, { size: 26, color: 'rgba(255,250,235,' + Math.min(1, finale * 1.5) + ')', align: 'center', serif: true, ls: 4, shadow: 'rgba(0,0,0,.45)' });

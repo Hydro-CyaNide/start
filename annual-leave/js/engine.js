@@ -74,22 +74,38 @@
       return { w: window.innerWidth, h: window.innerHeight, x: 0, y: 0 };
     },
     resize: function () {
-      // 以“可视视口”为准：手机地址栏/底部工具栏收起或展开时，画面始终贴在用户真正看得到的区域
+      // 尺寸取“可视视口”；iOS 添加到主屏幕（standalone）时用整个窗口，避免底部留黑
       var v = this.vp();
-      var w = Math.max(1, Math.round(v.w)), h = Math.max(1, Math.round(v.h));
+      var standalone = (window.navigator.standalone === true) ||
+        (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+      var w = Math.max(1, Math.round(standalone ? Math.max(window.innerWidth, v.w) : v.w));
+      var h = Math.max(1, Math.round(standalone ? Math.max(window.innerHeight, v.h) : v.h));
       var dpr = Math.min(window.devicePixelRatio || 1, 2);
       this.cv.width = Math.floor(w * dpr); this.cv.height = Math.floor(h * dpr);
-      this.cv.style.left = v.x + 'px'; this.cv.style.top = v.y + 'px';
+      this.cv.style.left = (standalone ? 0 : v.x) + 'px'; this.cv.style.top = (standalone ? 0 : v.y) + 'px';
       this.cv.style.width = w + 'px'; this.cv.style.height = h + 'px';
       var ui = document.getElementById('ui');
       if (ui) {
-        ui.style.left = v.x + 'px'; ui.style.top = v.y + 'px';
+        ui.style.left = (standalone ? 0 : v.x) + 'px'; ui.style.top = (standalone ? 0 : v.y) + 'px';
         ui.style.width = w + 'px'; ui.style.height = h + 'px';
       }
       this.dpr = dpr; this.W = w; this.H = h;
-      // 等比缩放并完整显示 1280x720 画面：宁可留边，不裁 UI
-      var s = Math.min(w / 1280, h / 720);
-      this.scale = s; this.ox = (w - 1280 * s) / 2; this.oy = (h - 720 * s) / 2;
+      this.fontK = (w < 1100 || h < 520) ? 1.32 : 1;
+      // 手机横屏用「铺满 + 少量裁上下」，平板/桌面保持完整画面
+      var aspect = w / h;
+      var s = (aspect >= 1.6) ? Math.max(w / 1280, h / 720) : Math.min(w / 1280, h / 720);
+      this.scale = s;
+      this.ox = (w - 1280 * s) / 2;
+      this.oy = (h - 720 * s) / 2;
+      // 安全区（灵动岛 / 圆角 / home 指示条），换算成设计坐标
+      var pl = document.getElementById('sp-l'), pr = document.getElementById('sp-r'), pb = document.getElementById('sp-b');
+      this.safeL = pl ? pl.getBoundingClientRect().width : 0;
+      this.safeR = pr ? pr.getBoundingClientRect().width : 0;
+      this.safeB = pb ? pb.getBoundingClientRect().height : 0;
+      this.insetL = this.safeL / s;
+      this.insetR = this.safeR / s;
+      this.insetB = this.safeB / s;
+      this.cover = aspect >= 1.6;
     },
     begin: function () {
       var c = this.ctx;
@@ -138,7 +154,7 @@
     text: function (s, x, y, o) {
       o = o || {};
       var c = this.ctx; c.save();
-      var size = o.size || 16, fam = o.serif ? this.SERIF : this.SANS;
+      var size = (o.size || 16) * (this.fontK || 1), fam = o.serif ? this.SERIF : this.SANS;
       c.font = (o.weight || 400) + ' ' + size + 'px ' + fam;
       c.fillStyle = o.color || '#14343a';
       c.textAlign = o.align || 'left';
@@ -152,7 +168,7 @@
     },
     wrap: function (s, x, y, maxW, lh, o) {
       o = o || {};
-      var c = this.ctx, size = o.size || 16;
+      var c = this.ctx, size = (o.size || 16) * (this.fontK || 1);
       c.save(); c.font = (o.weight || 400) + ' ' + size + 'px ' + (o.serif ? this.SERIF : this.SANS);
       var lines = [], cur = '';
       for (var i = 0; i < s.length; i++) {

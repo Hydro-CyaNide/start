@@ -343,25 +343,25 @@
         // HUD
         G.scrimTop(.42, 150);
         G.scrimBot(.55, 120);
-        G.text('皮划艇', 54, 60, { size: 24, color: 'rgba(255,255,255,.95)', serif: true, ls: 4, shadow: 'rgba(0,40,50,.5)' });
-        G.text('KAYAKING · ' + Math.max(0, Math.ceil(timeLeft)) + 's', 56, 80, { size: 9, color: 'rgba(255,255,255,.65)', ls: 3, shadow: 'rgba(0,40,50,.5)' });
+        G.text('皮划艇', 54 + (G.insetL || 0), 104, { size: 24, color: 'rgba(255,255,255,.95)', serif: true, ls: 4, shadow: 'rgba(0,40,50,.5)' });
+        G.text('KAYAKING · ' + Math.max(0, Math.ceil(timeLeft)) + 's', 56 + (G.insetL || 0), 132, { size: 12, color: 'rgba(255,255,255,.75)', ls: 3, shadow: 'rgba(0,40,50,.5)' });
         // gate pips
         for (var i = 0; i < gates.length; i++) {
-          c.beginPath(); c.arc(56 + i * 16, 108, 4, 0, U.TAU);
+          c.beginPath(); c.arc(56 + i * 16, 162, 4, 0, U.TAU);
           c.fillStyle = gates[i].hit ? '#ffd98a' : 'rgba(255,255,255,.22)'; c.fill();
         }
-        G.text(passed + ' / ' + gates.length, 56, 134, { size: 12, color: 'rgba(255,255,255,.75)', ls: 2 });
+        G.text(passed + ' / ' + gates.length, 56 + (G.insetL || 0), 188, { size: 12, color: 'rgba(255,255,255,.75)', ls: 2 });
         // speed
         var knots = (speed / 12 * 1.94).toFixed(1);
-        G.text(knots, 1210, 60, { size: 34, color: '#fff', align: 'right', serif: true });
-        G.text('KNOTS', 1212, 78, { size: 9, color: 'rgba(255,255,255,.6)', align: 'right', ls: 3 });
+        G.text(knots, 1210 - (G.insetR || 0), 104, { size: 34, color: '#fff', align: 'right', serif: true });
+        G.text('KNOTS', 1212 - (G.insetR || 0), 130, { size: 9, color: 'rgba(255,255,255,.6)', align: 'right', ls: 3 });
         // flow
         if (flow > 0) {
-          G.text('FLOW', 1210, 112, { size: 12, color: '#ffd98a', align: 'right', ls: 3 });
+          G.text('FLOW', 1210 - (G.insetR || 0), 164, { size: 12, color: '#ffd98a', align: 'right', ls: 3 });
         }
 
         // beat bar
-        var bw = 460, bx = 640 - bw / 2, by = 660;
+        var bw = 460, bx = 640 - bw / 2, by = 598;
         c.fillStyle = 'rgba(4,30,36,.4)'; G.rr(bx, by, bw, 6, 3); c.fill();
         // beat markers
         for (var b = 0; b < 4; b++) {
@@ -371,7 +371,8 @@
         var mx2 = bx + bw * beatPhase;
         c.fillStyle = '#ffd98a';
         c.beginPath(); c.arc(mx2, by + 3, 6, 0, U.TAU); c.fill();
-        G.text('在光点经过中间时划桨', 640, by + 30, { size: 11, color: 'rgba(255,255,255,.55)', align: 'center', ls: 2 });
+        c.fillStyle = 'rgba(6,38,45,.45)'; G.rr(640 - 160, by + 10, 320, 32, 16); c.fill();
+        G.text('在光点经过中间时划桨', 640, by + 33, { size: 12, color: 'rgba(255,255,255,.9)', align: 'center', ls: 2 });
         // perfect flash
         if (flashT > 0) {
           G.text('PERFECT', 640, 300, { size: 40 + (1 - flashT) * 10, color: 'rgba(255,230,170,' + flashT + ')', align: 'center', serif: true, ls: 6, shadow: 'rgba(0,0,0,.35)' });

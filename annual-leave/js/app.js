@@ -561,6 +561,23 @@
     return sc;
   };
 
+  // ---------- tutorial ----------
+  App.showTutorial = function (def) {
+    App.paused = true;
+    App.banner = null;
+    var m = document.createElement('div');
+    m.className = 'tut-wrap';
+    m.innerHTML = '<div class="tut-card">' +
+      '<div class="tut-kicker">HOW TO PLAY · ' + esc(def.en.toUpperCase()) + '</div>' +
+      '<h3 class="tut-title">' + esc(def.name) + '</h3>' +
+      '<ol class="tut-list">' + (def.how || []).map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ol>' +
+      '<button class="btn primary" id="tutGo">开始</button></div>';
+    document.getElementById('ui').appendChild(m);
+    document.getElementById('tutGo').onclick = function () {
+      A.init(); A.sfx('click'); m.remove(); App.paused = false;
+    };
+  };
+
   // ---------- activity lifecycle ----------
   App.startActivity = function (id, opts) {
     var def = actById(id);
@@ -577,6 +594,7 @@
     var finished = false;
     App.screen = {
       update: function (dt) {
+        if (App.paused) return;
         inst.update(dt);
         if (inst.done && !finished) {
           finished = true;
@@ -594,7 +612,9 @@
     if (inst.enter) inst.enter();
     var mus = { bar: 'bar', bonfire: 'bonfire', rest: 'night' }[id] || 'island';
     A.music(mus);
-    if (opts.first) App.banner = { text: def.first, t: 0, dur: 3.1 };
+    App.paused = false;
+    if (opts.first && def.how && def.how.length) { App.showTutorial(def); }
+    else if (opts.first) { App.banner = { text: def.first, t: 0, dur: 3.1 }; }
   };
 
   App.finishActivity = function (id, def, opts, res) {
@@ -694,6 +714,7 @@
   App.botStep = function () {
     if (!App.botOn) return;
     if (App.mode === 'activity') {
+      if (App.paused) { var tg = document.getElementById('tutGo'); if (tg) { tg.click(); return; } }
       if (!App._botEnter) App._botEnter = Date.now();
       if (Date.now() - App._botEnter > 600) { App._botEnter = 0; App.forceFinish(); }
       return;

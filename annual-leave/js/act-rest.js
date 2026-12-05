@@ -5,7 +5,7 @@
     var t = 0, breath = 0, phase = 'idle', cycles = 0, done = false, result = null;
     var inStart = 0, outStart = 0, inhaleT = 0, exhaleT = 0, scoreSum = 0, scoreN = 0;
     var thought = '', thoughtT = 0, warmth = 0, motes = [], crab = null, bird = null;
-    var skipBtn = { x: 1120, y: 26, w: 116, h: 40 };
+    var skipBtn = { x: 1120 - 0, y: 84, w: 116, h: 40 };
     var THOUGHTS = ['你听见自己的心跳。', '远处的船开过去了。', '你想起小时候的夏天。', '什么都没做。'];
     var canSkip = false, elapsed = 0;
 
@@ -149,9 +149,9 @@
           var msg = breath < .06 && phase !== 'exhale' ? '按住，吸气' : (phase === 'exhale' ? '松开，呼气' : '慢慢来');
           c.save();
           c.fillStyle = 'rgba(6,38,45,.42)';
-          G.rr(640 - 108, 556, 216, 38, 19); c.fill();
+          G.rr(640 - 108, 524, 216, 38, 19); c.fill();
           c.restore();
-          G.text(msg, 640, 581, { size: 15, color: 'rgba(255,250,236,' + (.8 + breath * .2) + ')', align: 'center', ls: 6, serif: true });
+          G.text(msg, 640, 549, { size: 15, color: 'rgba(255,250,236,' + (.8 + breath * .2) + ')', align: 'center', ls: 6, serif: true });
         }
 
         // cycle dots
@@ -160,7 +160,7 @@
         G.rr(640 - 46, 606, 92, 26, 13); c.fill();
         c.restore();
         for (var d = 0; d < 3; d++) {
-          c.beginPath(); c.arc(618 + d * 22, 620, 3.2, 0, U.TAU);
+          c.beginPath(); c.arc(618 + d * 22, 592, 3.2, 0, U.TAU);
           c.fillStyle = d < cycles ? 'rgba(255,210,140,.95)' : 'rgba(255,248,232,.5)';
           c.fill();
         }
@@ -172,8 +172,8 @@
         }
 
         // title
-        G.text('发呆', 64, 76, { size: 26, color: 'rgba(255,248,232,.95)', serif: true, ls: 8, shadow: 'rgba(0,30,40,.4)' });
-        G.text('DO NOTHING', 66, 98, { size: 9, color: 'rgba(255,248,232,.6)', ls: 4 });
+        G.text('发呆', 64 + (G.insetL || 0), 104, { size: 26, color: 'rgba(255,248,232,.95)', serif: true, ls: 8, shadow: 'rgba(0,30,40,.4)' });
+        G.text('DO NOTHING', 66 + (G.insetL || 0), 132, { size: 9, color: 'rgba(255,248,232,.6)', ls: 4 });
 
         if (canSkip) {
           G.rr(skipBtn.x, skipBtn.y, skipBtn.w, skipBtn.h, 20);

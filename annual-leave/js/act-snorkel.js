@@ -11,7 +11,7 @@
     var fishes = [], targets = [], found = [], flash = 0, freeze = 0;
     var bubbleT = 0, shootT = 0, toast = null, toastT = 0;
     var drag = { on: false, ox: 0, oy: 0, dx: 0, dy: 0 };
-    var shutter = { x: 1128, y: 606, r: 48 };
+    var shutter = { x: 1128 - (G.insetR || 0), y: 584, r: 48 };
     var particles = [], hearts = 0;
 
     function makeFish(f, x, y) {
@@ -234,7 +234,7 @@
         // first-person go pro
         var bobY = Math.sin(t * 1.6) * 4 + vy * .01;
         c.save();
-        c.translate(640, 700 + bobY);
+        c.translate(640, 640 + bobY);
         c.fillStyle = 'rgba(18,34,38,.85)';
         G.rr(-86, -40, 172, 86, 16); c.fill();
         c.fillStyle = 'rgba(120,200,220,.65)';
@@ -262,13 +262,13 @@
 
         // HUD
         G.scrimTop(.5, 170);
-        G.text('浮潜', 54, 60, { size: 24, color: 'rgba(255,255,255,.95)', serif: true, ls: 4, shadow: 'rgba(0,40,50,.5)' });
-        G.text('SNORKELING · ' + Math.max(0, Math.ceil(timeLeft)) + 's', 56, 80, { size: 9, color: 'rgba(255,255,255,.6)', ls: 3 });
+        G.text('浮潜', 54 + (G.insetL || 0), 104, { size: 24, color: 'rgba(255,255,255,.95)', serif: true, ls: 4, shadow: 'rgba(0,40,50,.5)' });
+        G.text('SNORKELING · ' + Math.max(0, Math.ceil(timeLeft)) + 's', 56 + (G.insetL || 0), 132, { size: 12, color: 'rgba(255,255,255,.7)', ls: 3 });
         // depth
         var depth = ((py - 40) / 800 * 12).toFixed(1);
-        G.text(depth + ' m', 56, 118, { size: 22, color: 'rgba(255,255,255,.9)', serif: true, ls: 2 });
+        G.text(depth + ' m', 56 + (G.insetL || 0), 172, { size: 22, color: 'rgba(255,255,255,.9)', serif: true, ls: 2 });
         // breath
-        var bw = 220, bx = 56, by = 136;
+        var bw = 220, bx = 56 + (G.insetL || 0), by = 190;
         c.fillStyle = 'rgba(4,30,36,.45)'; G.rr(bx, by, bw, 8, 4); c.fill();
         c.fillStyle = breath > 40 ? '#7fe3d5' : breath > 18 ? '#ffc857' : '#f2613f';
         G.rr(bx, by, bw * breath / 100, 8, 4); c.fill();
@@ -278,7 +278,7 @@
         }
 
         // checklist
-        var tx = 1004, ty = 52;
+        var tx = 1004 - (G.insetR || 0), ty = 100;
         G.text('图鉴 ' + found.length + '/6', tx, ty, { size: 10, color: 'rgba(255,255,255,.7)', ls: 4 });
         targets.forEach(function (f, i) {
           var got = found.indexOf(f.id) >= 0;
@@ -302,14 +302,14 @@
         c.fillStyle = 'rgba(253,246,231,.9)'; c.fill();
         c.restore();
         G.text('拍', shutter.x, shutter.y + 8, { size: 18, color: '#14343a', align: 'center', serif: true });
-        G.text('空格', shutter.x, shutter.y + shutter.r + 20, { size: 9, color: 'rgba(255,255,255,.55)', align: 'center', ls: 2 });
+        G.text('空格', shutter.x, shutter.y + shutter.r + 10, { size: 9, color: 'rgba(255,255,255,.55)', align: 'center', ls: 2 });
 
         if (toastT > 0 && toast) {
           var a = Math.min(1, toastT * 2);
           c.save(); c.globalAlpha = a;
           c.fillStyle = 'rgba(4,30,36,.7)';
-          G.rr(466, 490, 348, 40, 20); c.fill();
-          G.text(toast, 640, 516, { size: 14, color: '#fff8e6', align: 'center', ls: 2 });
+          G.rr(466, 470, 348, 40, 20); c.fill();
+          G.text(toast, 640, 496, { size: 14, color: '#fff8e6', align: 'center', ls: 2 });
           c.restore();
         }
 

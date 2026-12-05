@@ -4,7 +4,7 @@
   window.App.registerActivity('bonfire', function (app, opts) {
     var t = 0, done = false, result = null;
     var bpm = 104, stepDur = 60 / bpm / 2;
-    var hitY = 596, speed = 380;
+    var hitY = 566, speed = 380;
     var lanes = [772, 852, 932, 1012], laneW = 70;
     var notes = [], songT = 0, lastT = 0;
     var perfect = 0, good = 0, miss = 0, combo = 0, bestCombo = 0, score = 0;
@@ -226,14 +226,14 @@
         // HUD
         G.scrimTop(.46, 160);
         G.scrimBot(.6, 130);
-        G.text('篝火晚会', 54, 60, { size: 24, color: 'rgba(255,255,255,.95)', serif: true, ls: 4, shadow: 'rgba(0,30,40,.5)' });
-        G.text('BONFIRE · BODU BERU', 56, 80, { size: 9, color: 'rgba(255,255,255,.55)', ls: 3 });
+        G.text('篝火晚会', 54 + (G.insetL || 0), 104, { size: 24, color: 'rgba(255,255,255,.95)', serif: true, ls: 4, shadow: 'rgba(0,30,40,.5)' });
+        G.text('BONFIRE · BODU BERU', 56 + (G.insetL || 0), 132, { size: 12, color: 'rgba(255,255,255,.7)', ls: 3 });
         if (combo > 0) {
-          G.text(combo + ' COMBO', 56, 130, { size: 26, color: '#ffd27a', serif: true, ls: 3, shadow: 'rgba(0,0,0,.35)' });
+          G.text(combo + ' COMBO', 56 + (G.insetL || 0), 184, { size: 26, color: '#ffd27a', serif: true, ls: 3, shadow: 'rgba(0,0,0,.35)' });
         }
-        G.text('分数 ' + score, 1224, 60, { size: 12, color: 'rgba(255,255,255,.7)', align: 'right', ls: 2 });
+        G.text('分数 ' + score, 1224 - (G.insetR || 0), 104, { size: 12, color: 'rgba(255,255,255,.7)', align: 'right', ls: 2 });
         var acc = (perfect + good + miss) ? Math.round((perfect + good * .6) / (perfect + good + miss) * 100) : 100;
-        G.text(acc + '%', 1224, 86, { size: 20, color: 'rgba(255,255,255,.9)', align: 'right', serif: true });
+        G.text(acc + '%', 1224 - (G.insetR || 0), 138, { size: 20, color: 'rgba(255,255,255,.9)', align: 'right', serif: true });
         if (startT < .9) {
           G.text('跟着鼓点', 640, 300, { size: 30, color: 'rgba(255,250,235,' + (1 - startT) + ')', align: 'center', serif: true, ls: 6 });
         }
