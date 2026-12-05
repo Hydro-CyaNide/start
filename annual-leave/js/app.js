@@ -162,7 +162,7 @@
         '<button class="btn primary" id="startBtn">' + primary + ' <span class="k">' + (hasSave ? '继续' : '5 天') + '</span></button>' +
         second +
         '</div></div>' +
-        '<div class="credit">ART · SEEDREAM　　SOUND · WEB AUDIO　　A FAN TRIBUTE　　BUILD 1205B</div>' +
+        '<div class="credit">ART · SEEDREAM　　SOUND · WEB AUDIO　　A FAN TRIBUTE　　BUILD 1205C</div>' +
         tipHTML +
         '</div>'
       );
@@ -372,6 +372,7 @@
       if (st.plan.length !== slots.length) st.plan = new Array(slots.length).fill(null);
       render();
       A.music('island');
+      if (/[?&]pick=1/.test(location.search)) setTimeout(function () { openPicker(0); }, 250);
     };
     sc.advance = function () {
       st.slot++;
@@ -791,7 +792,7 @@
   };
 
   function boot() {
-    console.log('annual-leave BUILD 1205B');
+    console.log('annual-leave BUILD 1205C');
     App.ui = document.getElementById('ui');
     G.init(document.getElementById('cv'));
     Input.init();
@@ -828,7 +829,7 @@
     if (s && App.activities[s]) {
       App.state.day = U.clamp(parseInt(q.get('day') || '1', 10), 0, 4);
       App.go('planner');
-      App.startActivity(s, { slot: 'afternoon', first: !!q.get('first'), free: true });
+      App.startActivity(s, { slot: q.get('slot') || 'afternoon', first: !!q.get('first'), free: true });
     } else if (s && S[s]) {
       if (s === 'planner') App.state.plan = new Array(D.DAYS[App.state.day].slots.length).fill(null);
       App.go(s, q.get('day') ? { i: parseInt(q.get('day'), 10) } : {});

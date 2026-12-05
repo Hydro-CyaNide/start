@@ -8,6 +8,11 @@
     var skipBtn = { x: 1120 - 0, y: 84, w: 116, h: 40 };
     var THOUGHTS = ['你听见自己的心跳。', '远处的船开过去了。', '你想起小时候的夏天。', '什么都没做。'];
     var canSkip = false, elapsed = 0;
+    var night = !!(opts && opts.slot === 'evening');
+    var stars = [];
+    for (var si = 0; si < 72; si++) {
+      stars.push({ x: U.rand(1280), y: U.rand(0, 330), r: U.rand(.6, 1.9), p: U.rand(0, 10) });
+    }
 
     for (var i = 0; i < 26; i++) {
       motes.push({ x: U.rand(1280), y: U.rand(720), r: U.rand(.8, 2.4), s: U.rand(4, 14), a: U.rand(.15, .5) });
@@ -91,10 +96,55 @@
         G.scrimTop(.38, 140);
         G.scrimBot(.4, 160);
 
-        // warm light grows with each breath cycle
+        if (night) {
+          // 夜色：压暗海边，换成星空
+          var ng = c.createLinearGradient(0, 0, 0, 720);
+          ng.addColorStop(0, 'rgba(6,12,36,.78)');
+          ng.addColorStop(.52, 'rgba(8,22,46,.62)');
+          ng.addColorStop(1, 'rgba(4,16,28,.5)');
+          c.fillStyle = ng; c.fillRect(0, 0, 1280, 720);
+          // 星星
+          stars.forEach(function (s, i) {
+            c.globalAlpha = .35 + .55 * Math.abs(Math.sin(t * .8 + s.p));
+            c.fillStyle = i % 9 === 0 ? '#ffeec2' : '#eaf3ff';
+            c.beginPath(); c.arc(s.x, s.y, s.r, 0, U.TAU); c.fill();
+            if (i % 17 === 0) {
+              c.globalAlpha *= .5;
+              c.strokeStyle = '#fff'; c.lineWidth = .8;
+              c.beginPath(); c.moveTo(s.x - 4, s.y); c.lineTo(s.x + 4, s.y);
+              c.moveTo(s.x, s.y - 4); c.lineTo(s.x, s.y + 4); c.stroke();
+            }
+          });
+          c.globalAlpha = 1;
+          // 月亮
+          var mg = c.createRadialGradient(1042, 126, 10, 1042, 126, 130);
+          mg.addColorStop(0, 'rgba(255,246,214,.5)');
+          mg.addColorStop(1, 'rgba(255,246,214,0)');
+          c.fillStyle = mg; c.fillRect(900, 0, 300, 300);
+          c.fillStyle = '#fbf2d2';
+          c.beginPath(); c.arc(1042, 126, 34, 0, U.TAU); c.fill();
+          c.fillStyle = 'rgba(210,200,170,.45)';
+          c.beginPath(); c.arc(1032, 116, 7, 0, U.TAU); c.fill();
+          c.beginPath(); c.arc(1052, 138, 4.5, 0, U.TAU); c.fill();
+          c.beginPath(); c.arc(1038, 142, 3, 0, U.TAU); c.fill();
+          // 海面月光
+          c.save(); c.globalAlpha = .16;
+          for (var mi = 0; mi < 16; mi++) {
+            c.fillStyle = '#fff3c8';
+            c.fillRect(1010 + Math.sin(t * .7 + mi) * 10, 350 + mi * 12, 22 + (mi % 4) * 10, 2.5);
+          }
+          c.restore();
+        }
+
+        // warm / cool light grows with each breath cycle
         var g = c.createRadialGradient(700, 300, 40, 700, 300, 700);
-        g.addColorStop(0, 'rgba(255,220,160,' + (.08 + warmth * .12 + breath * .05) + ')');
-        g.addColorStop(1, 'rgba(255,220,160,0)');
+        if (night) {
+          g.addColorStop(0, 'rgba(150,190,255,' + (.05 + warmth * .07 + breath * .04) + ')');
+          g.addColorStop(1, 'rgba(150,190,255,0)');
+        } else {
+          g.addColorStop(0, 'rgba(255,220,160,' + (.08 + warmth * .12 + breath * .05) + ')');
+          g.addColorStop(1, 'rgba(255,220,160,0)');
+        }
         c.fillStyle = g; c.fillRect(0, 0, 1280, 720);
 
         // drifting sea shimmer
@@ -172,7 +222,7 @@
         }
 
         // title
-        G.text('发呆', 64 + (G.insetL || 0), 104, { size: 26, color: 'rgba(255,248,232,.95)', serif: true, ls: 8, shadow: 'rgba(0,30,40,.4)' });
+        G.text(night ? '发呆 · 夜' : '发呆', 64 + (G.insetL || 0), 104, { size: 26, color: 'rgba(255,248,232,.95)', serif: true, ls: 8, shadow: 'rgba(0,30,40,.4)' });
         G.text('DO NOTHING', 66 + (G.insetL || 0), 132, { size: 9, color: 'rgba(255,248,232,.6)', ls: 4 });
 
         if (canSkip) {

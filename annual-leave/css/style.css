@@ -147,9 +147,10 @@ html,body{margin:0;height:100%;width:100%;background:#062b33;overflow:hidden;
 
 /* modal */
 .modal{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;background:rgba(4,26,32,.55);
-  backdrop-filter:blur(8px);animation:fadeIn .25s ease both;padding:30px}
+  backdrop-filter:blur(8px);animation:fadeIn .25s ease both;
+  padding:calc(14px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left))}
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
-.modal-card{background:var(--paper);border-radius:26px;padding:28px;width:min(940px,94vw);max-height:88vh;overflow:auto;
+.modal-card{background:var(--paper);border-radius:24px;padding:22px 24px;width:min(960px,100%);max-height:100%;overflow:auto;
   box-shadow:0 40px 100px rgba(0,0,0,.5);animation:pop .32s cubic-bezier(.2,1.2,.3,1) both}
 @keyframes pop{from{opacity:0;transform:scale(.94) translateY(12px)}to{opacity:1;transform:none}}
 .modal-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:20px}
@@ -277,6 +278,16 @@ body.static #boot{display:none!important}
 
 /* 矮屏：手机横屏 + 浏览器工具栏时，压缩排版，保证底部按钮可见 */
 @media (max-height:560px){
+  .modal-card{padding:14px 16px;border-radius:20px}
+  .modal-head{margin-bottom:8px}
+  .modal-title{font-size:20px}
+  .modal-sub{font-size:11px}
+  .act-grid{grid-template-columns:1fr 1fr;gap:8px}
+  .act-opt{flex-direction:row;align-items:center;gap:10px;padding:9px 12px;border-radius:14px}
+  .act-opt .ico{font-size:22px;line-height:1;margin:0}
+  .act-opt .nm{font-size:17px}
+  .act-opt .en,.act-opt .ds{display:none}
+  .act-opt .tag{top:6px;right:6px;font-size:8px;padding:2px 5px}
   .planner{padding:12px 18px 10px}
   .day-label{margin-bottom:4px;font-size:10px}
   .day-title{font-size:24px;letter-spacing:.06em}

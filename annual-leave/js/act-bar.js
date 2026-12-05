@@ -243,20 +243,22 @@
       G.text('BARTENDING · 4 GUESTS', 58 + (G.insetL || 0), 132, { size: 11, color: 'rgba(253,246,231,.55)', ls: 4 });
       // recipe chips
       var rx = 590, ry = 300;
-      G.text('配方', rx, ry - 14, { size: 10, color: 'rgba(253,246,231,.7)', ls: 4 });
-      recipeChips.forEach(function (ch, k) {
+      G.text('配方 · ' + cocktail.cn, rx, ry - 14, { size: 10, color: 'rgba(253,246,231,.72)', ls: 2 });
+      cocktail.recipe.forEach(function (r, k) {
         var y = ry + k * 40;
         var on = k === ii && state === 'mix';
+        var done = k < ii;
+        var ing = D.ING[r[0]];
         c.save();
         G.rr(rx, y, 236, 32, 8);
         c.fillStyle = on ? 'rgba(255,210,140,.26)' : 'rgba(6,38,45,.55)'; c.fill();
         if (on) { c.strokeStyle = 'rgba(255,210,140,.7)'; c.lineWidth = 1.2; c.stroke(); }
         c.restore();
-        c.fillStyle = D.ING[ch.id].color;
+        c.fillStyle = ing.color;
         c.beginPath(); c.arc(rx + 16, y + 16, 6, 0, U.TAU); c.fill();
-        G.text(D.ING[ch.id].cn, rx + 32, y + 21, { size: 13, color: ch.done ? 'rgba(253,246,231,.45)' : '#fdf6e7' });
-        G.text(ch.ml + 'ml', rx + 214, y + 21, { size: 11, color: 'rgba(253,246,231,.55)', align: 'right' });
-        if (ch.done) G.text('✓', rx + 224, y + 21, { size: 14, color: '#7fe3d5' });
+        G.text(ing.cn, rx + 32, y + 21, { size: 13, color: done ? 'rgba(253,246,231,.45)' : '#fdf6e7' });
+        G.text(r[1] + 'ml', rx + 214, y + 21, { size: 11, color: 'rgba(253,246,231,.55)', align: 'right' });
+        if (done) G.text('✓', rx + 224, y + 21, { size: 14, color: '#7fe3d5' });
       });
 
       // garnish

@@ -185,7 +185,7 @@ window.DATA = (function () {
     { id: 'kayak', name: '皮划艇', en: 'Kayaking', icon: '🛶', img: 'kayak', cost: 30,
       slots: ['morning', 'afternoon'], desc: '划到对面的沙洲去。',
       first: '从栈桥出发。桨叶切开水面的时候，声音很好听。',
-      how: ['点屏幕（或空格）划一桨', '在底部光点经过中间时点，会 PERFECT', '穿过编号浮标，连击会进入 FLOW'] },
+      how: ['按住屏幕左半边 = 左桨，右半边 = 右桨', '左右交替划得更快；按住会持续转向', '穿过编号浮标，连续交替会进入 FLOW'] },
     { id: 'fishing', name: '海钓', en: 'Fishing', icon: '🎣', img: 'fishing', cost: 28,
       slots: ['morning', 'afternoon'], desc: '跟船长出海，钓到什么算什么。',
       first: '船长说，钓到什么算什么。',

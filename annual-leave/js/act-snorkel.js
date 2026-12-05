@@ -111,9 +111,9 @@
         if (Input.key('d') || Input.key('arrowright')) ax += 1;
         if (Input.key('w') || Input.key('arrowup')) ay -= 1;
         if (Input.key('s') || Input.key('arrowdown')) ay += 1;
-        var sp = 240;
-        vx = U.damp(vx, ax * sp, 6, dt);
-        vy = U.damp(vy, ay * sp, 6, dt);
+        var sp = 320;
+        vx = U.damp(vx, ax * sp, 9, dt);
+        vy = U.damp(vy, ay * sp, 9, dt);
         px = U.clamp(px + vx * dt, 60, WW - 60);
         py = U.clamp(py + vy * dt, 40, WH - 60);
 
@@ -121,8 +121,8 @@
         if (py < 100) { breath = Math.min(100, breath + 26 * dt); }
         else { breath = Math.max(0, breath - 3.1 * dt); }
 
-        camX = U.damp(camX, U.clamp(px - 640, 0, WW - 1280), 4, dt);
-        camY = U.damp(camY, U.clamp(py - 360, 0, WH - 720), 4, dt);
+        camX = U.damp(camX, U.clamp(px - 640, 0, WW - 1280), 7, dt);
+        camY = U.damp(camY, U.clamp(py - 360, 0, WH - 720), 7, dt);
 
         // bubbles
         bubbleT -= dt;
@@ -152,16 +152,20 @@
 
       onDown: function (x, y) {
         if (freeze > 0) return;
-        if (U.dist(x, y, shutter.x, shutter.y) < shutter.r + 10) { shoot(); return; }
-        drag.on = true; drag.ox = x; drag.oy = y; drag.dx = 0; drag.dy = 0;
+        if (U.dist(x, y, shutter.x, shutter.y) < shutter.r + 14) { shoot(); return; }
+        drag.on = true; drag.ox = x; drag.oy = y; drag.dx = 0; drag.dy = 0; drag.kx = x; drag.ky = y;
       },
       onMove: function (x, y) {
         if (!drag.on) return;
         var dx = x - drag.ox, dy = y - drag.oy;
         var m = Math.hypot(dx, dy);
-        var k = Math.min(1, m / 70);
+        var k = Math.min(1, m / 48);
         drag.dx = m > 0 ? dx / m * k : 0;
         drag.dy = m > 0 ? dy / m * k : 0;
+        // 摇杆头位置（画出来用），限制在 56px 内
+        var km = Math.min(1, m / 56);
+        drag.kx = drag.ox + (m > 0 ? dx / m * km * 56 : 0);
+        drag.ky = drag.oy + (m > 0 ? dy / m * km * 56 : 0);
       },
       onUp: function () { drag.on = false; drag.dx = 0; drag.dy = 0; },
       onKey: function (k) { if (k === ' ') shoot(); },
@@ -259,6 +263,20 @@
           c.stroke();
         }
         c.restore();
+
+        // 虚拟摇杆
+        if (drag.on) {
+          c.save();
+          c.globalAlpha = .22; c.fillStyle = '#ffffff';
+          c.beginPath(); c.arc(drag.ox, drag.oy, 56, 0, U.TAU); c.fill();
+          c.globalAlpha = .45; c.strokeStyle = '#ffffff'; c.lineWidth = 2;
+          c.beginPath(); c.arc(drag.ox, drag.oy, 56, 0, U.TAU); c.stroke();
+          var kx = drag.kx === undefined ? drag.ox : drag.kx;
+          var ky = drag.ky === undefined ? drag.oy : drag.ky;
+          c.globalAlpha = .75; c.fillStyle = '#eaffff';
+          c.beginPath(); c.arc(kx, ky, 24, 0, U.TAU); c.fill();
+          c.restore();
+        }
 
         // HUD
         G.scrimTop(.5, 170);

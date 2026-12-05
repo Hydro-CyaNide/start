@@ -4,7 +4,8 @@
   window.App.registerActivity('kayak', function (app, opts) {
     var t = 0, done = false, result = null;
     var kx = 0, ky = 0, heading = -Math.PI / 2, speed = 0;
-    var maxSpeed = 250, bpm = 112, beatPhase = 0;
+    var maxSpeed = 250;
+    var held = 0, lastPaddle = 0, paddleT = 0, streak = 0;
     var gates = [], nextGate = 0, passed = 0, perfects = 0, combo = 0, flow = 0, flowT = 0;
     var wake = [], ripples = [], splashes = [];
     var strokeAnim = 0, strokeSide = 1, timeLeft = 80;
@@ -80,22 +81,24 @@
       }
     }
 
-    function stroke() {
+    function paddle(side) {
       if (finishAnim >= 0) return;
-      var near = beatPhase < .11 || beatPhase > .89;
-      var imp = near ? 96 : 52;
-      if (near) {
-        perfects++; combo++; flashT = 1; A.sfx('perfect');
-        for (var i = 0; i < 10; i++) {
-          var aa = U.rand(0, U.TAU);
-          FX.add({ x: 640 + Math.cos(aa) * 20, y: 460 + Math.sin(aa) * 20, vx: Math.cos(aa) * U.rand(60, 200), vy: Math.sin(aa) * U.rand(60, 200), life: U.rand(.3, .7), size: U.rand(1.5, 3.5), color: U.pick(['#dffcff', '#9fe3d8', '#ffffff']), grav: 0, drag: .9 });
-        }
-      } else { combo = 0; A.sfx('splash'); }
-      speed = Math.min(maxSpeed * (flow > 0 ? 1.28 : 1), speed + imp);
-      strokeAnim = 1; strokeSide *= -1;
-      splashes.push({ x: kx - Math.cos(heading) * 40 + Math.cos(heading + Math.PI / 2) * strokeSide * 22, y: ky - Math.sin(heading) * 40 + Math.sin(heading + Math.PI / 2) * strokeSide * 22, t: 0, s: strokeSide });
-      if (combo > 0 && combo % 5 === 0) {
-        flow = 2.6; A.sfx('chime');
+      var alt = side !== lastPaddle;
+      var imp = alt ? 108 : 68;
+      speed = Math.min(maxSpeed * 1.25, speed + imp);
+      heading += side * .1;
+      strokeAnim = 1; strokeSide = side;
+      lastPaddle = side;
+      if (alt) {
+        perfects++; streak++;
+        flashT = Math.max(flashT, .55);
+        A.sfx('good');
+      } else {
+        streak = 0; A.sfx('splash');
+      }
+      splashes.push({ x: kx - Math.cos(heading) * 40 + Math.cos(heading + Math.PI / 2) * side * 22, y: ky - Math.sin(heading) * 40 + Math.sin(heading + Math.PI / 2) * side * 22, t: 0, s: side });
+      if (streak > 0 && streak % 8 === 0) {
+        flow = 2.4; A.sfx('chime');
       }
     }
 
@@ -125,19 +128,31 @@
           if (finishAnim > 1.2) finish();
           return;
         }
-        beatPhase = (beatPhase + dt * bpm / 60) % 1;
         if (flashT > 0) flashT -= dt * 2.4;
         if (flowT > 0) flowT -= dt;
         if (flow > 0) { flow -= dt; if (flow < 0) flow = 0; }
         if (strokeAnim > 0) strokeAnim = Math.max(0, strokeAnim - dt * 4);
 
-        // auto steer toward next gate
+        // 左/右划：按住转向前进，交替划桨加速
+        var leftHeld = held < 0 || Input.key('a') || Input.key('arrowleft');
+        var rightHeld = held > 0 || Input.key('d') || Input.key('arrowright');
+        if (leftHeld !== rightHeld) {
+          var side = leftHeld ? -1 : 1;
+          heading += side * 1.15 * dt;
+          speed = Math.min(maxSpeed * 1.25, speed + 58 * dt);
+          paddleT -= dt;
+          if (paddleT <= 0) { paddle(side); paddleT = .34; }
+        } else {
+          paddleT = 0;
+        }
+
+        // 轻微辅助：船头慢慢对准下一个浮标
         var g = gates[Math.min(nextGate, gates.length - 1)];
         var target = Math.atan2(g.y - ky, g.x - kx);
         var diff = ((target - heading + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
-        heading += diff * Math.min(1, dt * 1.6);
+        heading += diff * Math.min(1, dt * .55);
 
-        speed = Math.max(0, speed - dt * (18 + speed * .35));
+        speed = Math.max(0, speed - dt * (16 + speed * .3));
         kx += Math.cos(heading) * speed * dt;
         ky += Math.sin(heading) * speed * dt;
 
@@ -177,9 +192,15 @@
         if (timeLeft <= 0) finish();
       },
 
-      onDown: function () { stroke(); },
+      onDown: function (x) {
+        var side = x < 640 ? -1 : 1;
+        held = side;
+        paddle(side);
+      },
+      onUp: function () { held = 0; },
       onKey: function (k) {
-        if (k === ' ' || k === 'a' || k === 'd' || k === 'arrowleft' || k === 'arrowright') stroke();
+        if (k === 'a' || k === 'arrowleft') paddle(-1);
+        if (k === 'd' || k === 'arrowright') paddle(1);
       },
 
       render: function () {
@@ -360,22 +381,25 @@
           G.text('FLOW', 1210 - (G.insetR || 0), 164, { size: 12, color: '#ffd98a', align: 'right', ls: 3 });
         }
 
-        // beat bar
-        var bw = 460, bx = 640 - bw / 2, by = 598;
-        c.fillStyle = 'rgba(4,30,36,.4)'; G.rr(bx, by, bw, 6, 3); c.fill();
-        // beat markers
-        for (var b = 0; b < 4; b++) {
-          var mx = bx + bw * b / 4;
-          c.fillStyle = 'rgba(255,255,255,.18)'; c.fillRect(mx, by - 3, 1.5, 12);
+        // 左右桨按钮
+        var btnY = 512, btnH = 66, btnW = 220;
+        [[-1, 56], [1, 1004]].forEach(function (p) {
+          var bx2 = p[1];
+          var on = held === p[0] || (p[0] < 0 ? (Input.key('a') || Input.key('arrowleft')) : (Input.key('d') || Input.key('arrowright')));
+          c.save();
+          c.globalAlpha = on ? .95 : .6;
+          G.rr(bx2, btnY, btnW, btnH, 33);
+          c.fillStyle = on ? 'rgba(255,210,140,.62)' : 'rgba(6,38,45,.42)'; c.fill();
+          c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = 2; c.stroke();
+          c.restore();
+          G.text(p[0] < 0 ? '← 左桨' : '右桨 →', bx2 + btnW / 2, btnY + 43, { size: 22, color: 'rgba(255,255,255,.96)', align: 'center', ls: 2 });
+        });
+        G.text('按住左/右转向 · 交替划桨更快', 640, 556, { size: 13, color: 'rgba(255,255,255,.75)', align: 'center', ls: 2, shadow: 'rgba(0,0,0,.4)' });
+        if (streak >= 3) {
+          G.text('顺手 ×' + streak, 640, 300, { size: 24, color: 'rgba(255,230,170,.9)', align: 'center', serif: true, ls: 4, shadow: 'rgba(0,0,0,.35)' });
         }
-        var mx2 = bx + bw * beatPhase;
-        c.fillStyle = '#ffd98a';
-        c.beginPath(); c.arc(mx2, by + 3, 6, 0, U.TAU); c.fill();
-        c.fillStyle = 'rgba(6,38,45,.45)'; G.rr(640 - 160, by + 10, 320, 32, 16); c.fill();
-        G.text('在光点经过中间时划桨', 640, by + 33, { size: 12, color: 'rgba(255,255,255,.9)', align: 'center', ls: 2 });
-        // perfect flash
         if (flashT > 0) {
-          G.text('PERFECT', 640, 300, { size: 40 + (1 - flashT) * 10, color: 'rgba(255,230,170,' + flashT + ')', align: 'center', serif: true, ls: 6, shadow: 'rgba(0,0,0,.35)' });
+          G.text('顺手！', 640, 250, { size: 34 + flashT * 8, color: 'rgba(255,230,170,' + Math.min(1, flashT * 2) + ')', align: 'center', serif: true, ls: 6, shadow: 'rgba(0,0,0,.35)' });
         }
         G.vignette(.3);
       }
