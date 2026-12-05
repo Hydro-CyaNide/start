@@ -12,7 +12,6 @@
     var bubbleT = 0, shootT = 0, toast = null, toastT = 0;
     var drag = { on: false, ox: 0, oy: 0, dx: 0, dy: 0 };
     var shutter = { x: 1128 - (G.insetR || 0), y: 584, r: 48 };
-    var exitBtn = { x: 40, y: 592, w: 190, h: 52 };
     var particles = [], hearts = 0;
 
     function makeFish(f, x, y) {
@@ -149,10 +148,6 @@
 
       onDown: function (x, y) {
         if (freeze > 0) return;
-        var ex = exitBtn.x + (G.insetL || 0);
-        if (x >= ex && x <= ex + exitBtn.w && y >= exitBtn.y && y <= exitBtn.y + exitBtn.h) {
-          A.sfx('click'); finish(); return;
-        }
         if (U.dist(x, y, shutter.x, shutter.y) < shutter.r + 14) { shoot(); return; }
         drag.on = true; drag.ox = x; drag.oy = y; drag.dx = 0; drag.dy = 0; drag.kx = x; drag.ky = y;
       },
@@ -283,13 +278,6 @@
           c.beginPath(); c.arc(kx, ky, 24, 0, U.TAU); c.fill();
           c.restore();
         }
-
-        // 退出
-        var exb = exitBtn.x + (G.insetL || 0);
-        G.rr(exb, exitBtn.y, exitBtn.w, exitBtn.h, 26);
-        c.fillStyle = 'rgba(6,38,45,.6)'; c.fill();
-        c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = 1.4; c.stroke();
-        G.text('结束浮潜', exb + exitBtn.w / 2, exitBtn.y + 33, { size: 16, color: 'rgba(255,255,255,.95)', align: 'center', ls: 1 });
 
         // HUD
         G.scrimTop(.5, 170);

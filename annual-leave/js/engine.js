@@ -90,22 +90,33 @@
         ui.style.width = w + 'px'; ui.style.height = h + 'px';
       }
       this.dpr = dpr; this.W = w; this.H = h;
-      this.fontK = (w < 1100 || h < 520) ? 1.32 : 1;
-      // 手机横屏用「铺满 + 少量裁上下」，平板/桌面保持完整画面
+      this.fontK = (w < 1100 || h < 520) ? 1.4 : 1;
+      // 两套变换：UI 全屏铺满；游戏内容收进安全区（灵动岛 / 圆角 / home 条以内）
       var aspect = w / h;
-      var s = (aspect >= 1.6) ? Math.max(w / 1280, h / 720) : Math.min(w / 1280, h / 720);
-      this.scale = s;
-      this.ox = (w - 1280 * s) / 2;
-      this.oy = (h - 720 * s) / 2;
-      // 安全区（灵动岛 / 圆角 / home 指示条），换算成设计坐标
+      var sUI = (aspect >= 1.6) ? Math.max(w / 1280, h / 720) : Math.min(w / 1280, h / 720);
       var pl = document.getElementById('sp-l'), pr = document.getElementById('sp-r'), pb = document.getElementById('sp-b');
       this.safeL = pl ? pl.getBoundingClientRect().width : 0;
       this.safeR = pr ? pr.getBoundingClientRect().width : 0;
       this.safeB = pb ? pb.getBoundingClientRect().height : 0;
-      this.insetL = this.safeL / s;
-      this.insetR = this.safeR / s;
-      this.insetB = this.safeB / s;
+      var nm = /[?&]notch=(\d+)/.exec(location.search);
+      if (nm) { this.safeL = this.safeR = parseInt(nm[1], 10) || 0; }
+      var sw = Math.max(320, w - this.safeL - this.safeR);
+      var sh = Math.max(240, h - this.safeB);
+      var sGM = Math.max(sw / 1280, sh / 720);
+      this._ui = { s: sUI, ox: (w - 1280 * sUI) / 2, oy: (h - 720 * sUI) / 2 };
+      this._gm = { s: sGM, ox: this.safeL + (sw - 1280 * sGM) / 2, oy: (sh - 720 * sGM) / 2 };
+      var sBG = Math.max(w / 1280, h / 720);
+      this._bg = { s: sBG, ox: (w - 1280 * sBG) / 2, oy: (h - 720 * sBG) / 2 };
+      this.applyMode();
+      // 设计已经落在安全区内，HUD 不再额外平移
+      this.insetL = 0; this.insetR = 0; this.insetB = 0;
       this.cover = aspect >= 1.6;
+    },
+    mode: 'ui',
+    applyMode: function () {
+      var m = (this.mode === 'game') ? this._gm : this._ui;
+      if (!m) return;
+      this.scale = m.s; this.ox = m.ox; this.oy = m.oy;
     },
     begin: function () {
       var c = this.ctx;
@@ -485,10 +496,10 @@
         im.onload = step;
         im.onerror = function () {
           // 首次失败很可能是缓存里存了一张坏的响应，换一个 query 再试一次
-          if (tries++ < 1) { im.src = it[1] + '?v=1205e&r=' + tries; return; }
+          if (tries++ < 1) { im.src = it[1] + '?v=1205f&r=' + tries; return; }
           step();
         };
-        im.src = it[1] + '?v=1205e';
+        im.src = it[1] + '?v=1205f';
         IMG[it[0]] = im;
       });
       setTimeout(function () { if (!done) { done = true; resolve(); } }, 12000);

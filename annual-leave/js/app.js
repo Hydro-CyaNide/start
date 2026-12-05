@@ -41,6 +41,12 @@
   // ---------- rendering helpers ----------
   App.bg = function (key, t, amt, fx, fy) {
     var img = IMG[key];
+    var c = G.ctx;
+    var full = (G.mode === 'game' && G._bg) ? G._bg : null;
+    if (full) {
+      c.save();
+      c.setTransform(G.dpr * full.s, 0, 0, G.dpr * full.s, G.dpr * full.ox, G.dpr * full.oy);
+    }
     var z = 1 + 0.045 * (amt === undefined ? 1 : amt);
     var w = 1280 * z, h = 720 * z;
     var dx = Math.sin(t * 0.1) * 9 * (amt === undefined ? 1 : amt);
@@ -48,10 +54,11 @@
     if (img && img.width) {
       G.imgCover(img, (1280 - w) / 2 + dx, (720 - h) / 2 + dy, w, h, fx, fy);
     } else {
-      var g = G.ctx.createLinearGradient(0, 0, 0, 720);
+      var g = c.createLinearGradient(0, 0, 0, 720);
       g.addColorStop(0, '#ffd0b4'); g.addColorStop(.55, '#7fd8cf'); g.addColorStop(1, '#1f8f9e');
-      G.ctx.fillStyle = g; G.ctx.fillRect(0, 0, 1280, 720);
+      c.fillStyle = g; c.fillRect(0, 0, 1280, 720);
     }
+    if (full) c.restore();
   };
 
   App.setUI = function (html) { App.ui.innerHTML = html; };
@@ -162,7 +169,7 @@
         '<button class="btn primary" id="startBtn">' + primary + ' <span class="k">' + (hasSave ? '继续' : '5 天') + '</span></button>' +
         second +
         '</div></div>' +
-        '<div class="credit">ART · SEEDREAM　　SOUND · WEB AUDIO　　A FAN TRIBUTE　　BUILD 1205E</div>' +
+        '<div class="credit">ART · SEEDREAM　　SOUND · WEB AUDIO　　A FAN TRIBUTE　　BUILD 1205F</div>' +
         tipHTML +
         '</div>'
       );
@@ -579,6 +586,25 @@
     };
   };
 
+  // ---------- universal quit ----------
+  var EXIT = { x: 552, y: 118, w: 176, h: 48 };
+  function drawExit() {
+    var c = G.ctx;
+    c.save();
+    G.rr(EXIT.x, EXIT.y, EXIT.w, EXIT.h, 24);
+    c.fillStyle = 'rgba(6,38,45,.66)'; c.fill();
+    c.strokeStyle = 'rgba(255,248,232,.62)'; c.lineWidth = 1.4; c.stroke();
+    c.restore();
+    G.text('退出', EXIT.x + EXIT.w / 2, EXIT.y + 31, { size: 17, color: 'rgba(255,248,232,.96)', align: 'center', ls: 4 });
+  }
+  App.quitActivity = function () {
+    if (App.mode !== 'activity' || App._quitting) return;
+    var c = App._cur; if (!c) return;
+    App._quitting = true;
+    A.sfx('click');
+    App.finishActivity(c.id, c.def, c.opts, { stars: 1, laughs: 0, line: '你提前结束了。', cap: '有些事没做完。但海一直在。' });
+  };
+
   // ---------- activity lifecycle ----------
   App.startActivity = function (id, opts) {
     var def = actById(id);
@@ -588,6 +614,8 @@
     App.banner = null;
     App.setUI('');
     App.mode = 'activity';
+    G.mode = 'game'; G.applyMode();
+    App._quitting = false;
     App._finishing = false;
     var inst = App.activities[id](App, Object.assign({ def: def }, opts));
     App.actInst = inst;
@@ -595,18 +623,21 @@
     var finished = false;
     App.screen = {
       update: function (dt) {
-        if (App.paused) return;
+        if (App.paused || App._quitting) return;
         inst.update(dt);
-        if (inst.done && !finished) {
+        if (inst.done && !finished && !App._quitting) {
           finished = true;
           setTimeout(function () { App.finishActivity(id, def, opts, inst.result || {}); }, 520);
         }
       },
-      render: function () { inst.render(); },
+      render: function () { inst.render(); drawExit(); },
       exit: function () { if (inst.exit) inst.exit(); }
     };
     Input.reset();
-    Input.onDown = function (x, y) { if (inst.onDown) inst.onDown(x, y); };
+    Input.onDown = function (x, y) {
+      if (x >= EXIT.x && x <= EXIT.x + EXIT.w && y >= EXIT.y && y <= EXIT.y + EXIT.h) { App.quitActivity(); return; }
+      if (inst.onDown) inst.onDown(x, y);
+    };
     Input.onMove = function (x, y) { if (inst.onMove) inst.onMove(x, y); };
     Input.onUp = function (x, y) { if (inst.onUp) inst.onUp(x, y); };
     Input.onKey = function (k, e) { if (inst.onKey) inst.onKey(k, e); };
@@ -787,12 +818,13 @@
     App.closeModal();
     App.banner = null;
     App.mode = name;
+    G.mode = 'ui'; G.applyMode();
     App.screen = S[name] ? S[name](opts) : null;
     if (App.screen && App.screen.enter) App.screen.enter();
   };
 
   function boot() {
-    console.log('annual-leave BUILD 1205E');
+    console.log('annual-leave BUILD 1205F');
     document.addEventListener('contextmenu', function (e) { e.preventDefault(); });
     document.addEventListener('selectstart', function (e) { e.preventDefault(); });
     App.ui = document.getElementById('ui');

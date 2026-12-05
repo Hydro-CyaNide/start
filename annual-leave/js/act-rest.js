@@ -86,10 +86,6 @@
       },
 
       onDown: function (x, y) {
-        var skx = skipBtn.x - (G.insetR || 0);
-        if (x >= skx && x <= skx + skipBtn.w && y >= skipBtn.y && y <= skipBtn.y + skipBtn.h) {
-          A.sfx('click'); finish(); return;
-        }
         if (phase === 'inhale' || phase === 'holding') return;
         phase = 'inhale'; inStart = t; breath = Math.max(breath, .02);
       },
@@ -229,11 +225,6 @@
         G.text(night ? '发呆 · 夜' : '发呆', 64 + (G.insetL || 0), 104, { size: 26, color: 'rgba(255,248,232,.95)', serif: true, ls: 8, shadow: 'rgba(0,30,40,.4)' });
         G.text('DO NOTHING', 66 + (G.insetL || 0), 132, { size: 9, color: 'rgba(255,248,232,.6)', ls: 4 });
 
-        var skx = skipBtn.x - (G.insetR || 0);
-        G.rr(skx, skipBtn.y, skipBtn.w, skipBtn.h, 27);
-        c.fillStyle = 'rgba(6,38,45,.6)'; c.fill();
-        c.strokeStyle = 'rgba(255,248,232,.55)'; c.lineWidth = 1.5; c.stroke();
-        G.text('结束发呆', skx + skipBtn.w / 2, skipBtn.y + 34, { size: 16, color: 'rgba(255,248,232,.95)', align: 'center', ls: 2 });
         G.vignette(.35);
       },
 
