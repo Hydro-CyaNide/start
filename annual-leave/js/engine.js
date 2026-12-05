@@ -475,12 +475,12 @@
   // ---------- assets ----------
   var IMG = window.IMG = {};
   var ASSET_LIST = [
-    ['title', 'assets/title.jpg'], ['map', 'assets/map.jpg'], ['bar', 'assets/bg-bar.jpg'],
-    ['fishing', 'assets/bg-fishing.jpg'], ['snorkel', 'assets/bg-snorkel.jpg'], ['kayak', 'assets/bg-kayak.jpg'],
-    ['dolphin', 'assets/bg-dolphin.jpg'], ['bonfire', 'assets/bg-bonfire.jpg'], ['rest', 'assets/bg-rest.jpg'],
-    ['office', 'assets/bg-office.jpg'], ['villa', 'assets/villa.jpg'], ['seaplane', 'assets/seaplane.jpg'],
-    ['guest-eu', 'assets/guest-eu.jpg'], ['guest-jp', 'assets/guest-jp.jpg'], ['guest-it', 'assets/guest-it.jpg'],
-    ['guest-br', 'assets/guest-br.jpg'], ['guest-gb', 'assets/guest-gb.jpg'], ['staff-bar', 'assets/staff-bar.jpg']
+    ['title', 'assets/s/title.jpg'], ['map', 'assets/s/map.jpg'], ['bar', 'assets/s/bg-bar.jpg'],
+    ['fishing', 'assets/s/bg-fishing.jpg'], ['snorkel', 'assets/s/bg-snorkel.jpg'], ['kayak', 'assets/s/bg-kayak.jpg'],
+    ['dolphin', 'assets/s/bg-dolphin.jpg'], ['bonfire', 'assets/s/bg-bonfire.jpg'], ['rest', 'assets/s/bg-rest.jpg'],
+    ['office', 'assets/s/bg-office.jpg'], ['villa', 'assets/s/villa.jpg'], ['seaplane', 'assets/s/seaplane.jpg'],
+    ['guest-eu', 'assets/s/guest-eu.jpg'], ['guest-jp', 'assets/s/guest-jp.jpg'], ['guest-it', 'assets/s/guest-it.jpg'],
+    ['guest-br', 'assets/s/guest-br.jpg'], ['guest-gb', 'assets/s/guest-gb.jpg'], ['staff-bar', 'assets/s/staff-bar.jpg']
   ];
 
   window.loadAssets = function (onProgress) {
@@ -488,7 +488,7 @@
       var total = ASSET_LIST.length, n = 0, done = false;
       function step() {
         n++; onProgress && onProgress(n / total);
-        if (n >= total && !done) { done = true; resolve(); }
+        if (n >= total && !done) { done = true; resolve({ loaded: n, total: total }); }
       }
       ASSET_LIST.forEach(function (it) {
         var im = new Image();
@@ -502,7 +502,7 @@
         im.src = it[1];
         IMG[it[0]] = im;
       });
-      setTimeout(function () { if (!done) { done = true; resolve(); } }, 12000);
+      setTimeout(function () { if (!done) { done = true; resolve({ loaded: n, total: total }); } }, 25000);
     });
   };
 })();

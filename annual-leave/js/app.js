@@ -178,7 +178,7 @@
         '<button class="btn primary" id="startBtn">' + primary + ' <span class="k">' + (hasSave ? '继续' : '5 天') + '</span></button>' +
         second +
         '</div></div>' +
-        '<div class="credit">ART · SEEDREAM　　SOUND · WEB AUDIO　　A FAN TRIBUTE　　BUILD 1205H</div>' +
+        '<div class="credit">ART · SEEDREAM　　SOUND · WEB AUDIO　　A FAN TRIBUTE　　BUILD 1205I</div>' +
         tipHTML +
         '</div>'
       );
@@ -833,7 +833,7 @@
   };
 
   function boot() {
-    console.log('annual-leave BUILD 1205H');
+    console.log('annual-leave BUILD 1205I');
     document.addEventListener('contextmenu', function (e) { e.preventDefault(); });
     document.addEventListener('selectstart', function (e) { e.preventDefault(); });
     App.ui = document.getElementById('ui');
@@ -843,17 +843,21 @@
     if (q.get('fresh')) { try { localStorage.removeItem(SAVE_KEY); } catch (e) {} }
     if (q.get('static')) document.body.classList.add('static');
 
-    var bootEl = document.getElementById('boot'), bootHidden = false;
+    var bootEl = document.getElementById('boot'), bootHidden = false, started = false;
     function hideBoot() {
       if (bootHidden) return; bootHidden = true;
       if (bootEl) { bootEl.classList.add('off'); setTimeout(function () { bootEl.style.display = 'none'; }, 700); }
     }
-    loadAssets(function (p) {
-      var bar = document.querySelector('.boot-bar i');
-      if (bar) bar.style.width = Math.max(6, Math.round(p * 100)) + '%';
-      var sub = document.querySelector('.boot-sub');
-      if (sub) sub.textContent = '正在装行李… ' + Math.round(p * 100) + '%';
-    }).then(hideBoot);
+    var bootBar = document.querySelector('.boot-bar i');
+    var bootSub = document.querySelector('.boot-sub');
+    var bootItems = document.querySelectorAll('.boot-list span');
+    var t0 = (window.performance && performance.now) ? performance.now() : Date.now();
+    function onProg(p) {
+      if (bootBar) bootBar.style.width = Math.max(4, Math.round(p * 100)) + '%';
+      if (bootSub) bootSub.textContent = p >= .999 ? '行李收好了，出发。' : '正在收拾行李… ' + Math.round(p * 100) + '%';
+      var n = Math.min(bootItems.length, Math.floor(p * (bootItems.length + 1)));
+      for (var i = 0; i < bootItems.length; i++) bootItems[i].classList.toggle('on', i < n);
+    }
 
     App.state = loadState() || newState();
     if (!App.state.best) App.state.best = {};
@@ -868,20 +872,34 @@
       App.state.results = [{ id: 'snorkel', stars: 3 }, { id: 'bar', stars: 2 }, { id: 'rest', stars: 3 }];
     }
     var s = q.get('s');
-    if (q.get('day')) App.state.day = U.clamp(parseInt(q.get('day'), 10) || 0, 0, D.DAYS.length - 1);
-    if (s && App.activities[s]) {
-      App.state.day = U.clamp(parseInt(q.get('day') || '1', 10), 0, 4);
-      App.go('planner');
-      App.startActivity(s, { slot: q.get('slot') || 'afternoon', first: !!q.get('first'), free: true });
-    } else if (s && S[s]) {
-      if (s === 'planner') App.state.plan = new Array(D.DAYS[App.state.day].slots.length).fill(null);
-      App.go(s, q.get('day') ? { i: parseInt(q.get('day'), 10) } : {});
-    } else {
-      App.go('title');
+
+    function start() {
+      if (started) return; started = true;
+      if (q.get('day')) App.state.day = U.clamp(parseInt(q.get('day'), 10) || 0, 0, D.DAYS.length - 1);
+      if (s && App.activities[s]) {
+        App.state.day = U.clamp(parseInt(q.get('day') || '1', 10), 0, 4);
+        App.go('planner');
+        App.startActivity(s, { slot: q.get('slot') || 'afternoon', first: !!q.get('first'), free: true });
+      } else if (s && S[s]) {
+        if (s === 'planner') App.state.plan = new Array(D.DAYS[App.state.day].slots.length).fill(null);
+        App.go(s, q.get('day') ? { i: parseInt(q.get('day'), 10) } : {});
+      } else {
+        App.go('title');
+      }
+      if (q.get('bot')) { App.botOn = true; setInterval(App.botStep, 380); }
+      requestAnimationFrame(loop);
     }
-    setTimeout(hideBoot, 12000);
-    if (q.get('bot')) { App.botOn = true; setInterval(App.botStep, 380); }
-    requestAnimationFrame(loop);
+
+    // 图片多半加载好再进入游戏，之前停在「收拾行李」
+    loadAssets(onProg).then(function () {
+      if (q.get('boothold')) return; // 仅供截图/调试
+      var now = (window.performance && performance.now) ? performance.now() : Date.now();
+      var wait = Math.max(0, 1600 - (now - t0));
+      setTimeout(function () {
+        try { start(); } catch (e) { if (window.console) console.error(e); }
+        setTimeout(hideBoot, 600);
+      }, wait);
+    });
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
