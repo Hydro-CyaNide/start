@@ -95,7 +95,7 @@
       if (ok) { A.sfx('perfect'); combo++; } else { A.sfx('miss'); flash = .6; }
       var avg = acc.length ? acc.reduce(function (a, b) { return a + b; }, 0) / acc.length : 0;
       var sc = avg + (ok ? 6 : -14);
-      guestStars = sc >= 88 ? 3 : sc >= 66 ? 2 : sc >= 40 ? 1 : 0;
+      guestStars = sc >= 80 ? 3 : sc >= 56 ? 2 : sc >= 34 ? 1 : 0;
       if (!ok) guestStars = Math.max(0, guestStars - 1);
       state = 'serve'; serveT = 0; phaseT = 0;
     }

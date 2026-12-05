@@ -7,7 +7,7 @@
     var boatX = 300, boatTarget = 300;
     var podX = 700, podDir = 1, excite = 0;
     var dolphins = [], shots = [], combo = 0, best = 0;
-    var flash = 0, freeze = 0, finale = -1, timeLeft = 95;
+    var flash = 0, freeze = 0, finale = -1, timeLeft = 110;
     var splash = [], lens = 0, shutter = { x: 640, y: 640, r: 34 };
     var msg = '', msgT = 0, card = null, cardT = 0;
 

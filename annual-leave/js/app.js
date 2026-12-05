@@ -298,7 +298,7 @@
         second +
         '<button class="btn ghost small" id="saveBtn">存档</button>' +
         '</div></div>' +
-        '<div class="credit">ART · SEEDREAM　　SOUND · WEB AUDIO　　A FAN TRIBUTE　　BUILD 1205N</div>' +
+        '<div class="credit">ART · SEEDREAM　　SOUND · WEB AUDIO　　A FAN TRIBUTE　　BUILD 1205O</div>' +
         tipHTML +
         '</div>'
       );
@@ -541,7 +541,7 @@
         '<div class="center-card"><div class="paper">' +
         '<div class="kicker">DAY ' + D.DAYS[st.day].n + ' · 结束</div>' +
         '<h2>' + (last ? '最后一晚。' : '晚安。') + '</h2>' +
-        '<p>' + esc(last ? '明天中午退房。你把窗户开着，听了一会儿海。' : '海浪声比空调声好听。你很快就睡着了。') + '</p>' +
+        '<p>' + esc(last ? '明天中午退房，下午的飞机。你把窗户开着，听了一会儿海。' : '海浪声比空调声好听。你很快就睡着了。') + '</p>' +
         '<div class="day-lines">' + lines + '</div>' +
         '<div class="day-sum">' +
         '<div class="rstat"><div class="v">' + Math.round(st.mood) + '</div><div class="k">心情</div></div>' +
@@ -956,7 +956,7 @@
   };
 
   function boot() {
-    console.log('annual-leave BUILD 1205N');
+    console.log('annual-leave BUILD 1205O');
     document.addEventListener('contextmenu', function (e) { e.preventDefault(); });
     document.addEventListener('selectstart', function (e) { e.preventDefault(); });
     App.ui = document.getElementById('ui');

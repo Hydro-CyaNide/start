@@ -63,7 +63,7 @@
       done = true;
       var total = perfect + good + miss;
       var acc = total ? (perfect + good * .6) / total : 0;
-      var stars = acc >= .86 ? 3 : acc >= .62 ? 2 : 1;
+      var stars = acc >= .78 ? 3 : acc >= .52 ? 2 : 1;
       result = {
         stars: stars, laughs: Math.min(4, Math.floor(bestCombo / 15) + 1),
         title: '火快灭了',

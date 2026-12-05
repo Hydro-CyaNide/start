@@ -105,12 +105,11 @@
     function finish() {
       if (done) return;
       done = true;
-      var stars = passed >= 14 ? 3 : passed >= 10 ? 2 : 1;
+      var stars = passed >= 12 ? 3 : passed >= 8 ? 2 : 1;
       result = {
         stars: stars, laughs: Math.min(4, Math.floor(perfects / 6)),
         title: '靠岸',
-        line: passed >= 14 ? '沙洲的沙子细得像面粉。你把桨横在船上，躺了一会儿。' : '划到一半就累了。但海一直推着你往前走。',
-        cap: '划到沙洲的时候，整片海只有我一个人。'
+        line: passed >= 12 ? '沙洲的沙子细得像面粉。你把桨横在船上，躺了一会儿。' : '划到一半就累了。但海一直推着你往前走。',        cap: '划到沙洲的时候，整片海只有我一个人。'
       };
       A.sfx('bell');
     }

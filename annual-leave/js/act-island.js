@@ -19,7 +19,7 @@
     function finish() {
       if (done) return;
       done = true;
-      var stars = maxAmp >= 1.12 ? 3 : maxAmp >= .82 ? 2 : 1;
+      var stars = maxAmp >= 1.02 ? 3 : maxAmp >= .72 ? 2 : 1;
       result = {
         stars: stars, laughs: Math.min(3, perfects),
         title: '榕树下',
@@ -64,7 +64,7 @@
         }
         if (pushT > 0) pushT -= dt;
         maxAmp = Math.max(maxAmp, Math.abs(theta));
-        if (maxAmp >= 1.12) { ended = true; settleT = 0; A.sfx('chime'); }
+        if (maxAmp >= 1.02) { ended = true; settleT = 0; A.sfx('chime'); }
         timeLeft -= dt;
         if (timeLeft <= 0) { ended = true; settleT = 0; }
         leaves.forEach(function (l) {

@@ -11,7 +11,7 @@
     var waitT = 0, biteT = 0, biteWindow = 0;
     var fish = null, isTrash = false;
     var reeling = false, progress = 0, tension = .15, runT = 1.6, warn = 0;
-    var lands = 0, fishCount = 0, caught = [], timeLeft = 110;
+    var lands = 0, fishCount = 0, caught = [], timeLeft = 122;
     var cardT = 0, cardData = null, splashT = 0, lineShake = 0;
     var tipX = 646, tipY = 168;
 
@@ -182,15 +182,15 @@
           var p = fish && fish.power ? fish.power : 1.2;
           if (reeling) {
             progress = Math.min(1, progress + dt * (.26 + p * .02));
-            tension = Math.min(1, tension + dt * (.40 + p * .10));
+            tension = Math.min(1, tension + dt * (.34 + p * .08));
           } else {
             progress = Math.max(0, progress - dt * .055);
-            tension = Math.max(0, tension - dt * .8);
+            tension = Math.max(0, tension - dt * .95);
           }
           runT -= dt;
           if (runT <= 0) {
             runT = U.rand(1.4, 2.8);
-            warn = 1; tension = Math.min(1, tension + .22);
+            warn = 1; tension = Math.min(1, tension + .16);
             splashT = .4; G.shake(4, .25); A.sfx('splash');
           }
           if (warn > 0) warn -= dt * 1.6;

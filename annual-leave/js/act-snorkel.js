@@ -7,7 +7,7 @@
     var WW = 2800, WH = 864;
     var px = 640, py = 320, vx = 0, vy = 0;
     var camX = 0, camY = 0;
-    var breath = 100, timeLeft = 110;
+    var breath = 100, timeLeft = 125;
     var fishes = [], targets = [], found = [], flash = 0, freeze = 0;
     var bubbleT = 0, shootT = 0, toast = null, toastT = 0;
     var drag = { on: false, ox: 0, oy: 0, dx: 0, dy: 0 };
@@ -79,7 +79,7 @@
       if (done) return;
       done = true;
       var n = found.length;
-      var stars = n >= 6 ? 3 : n >= 4 ? 2 : 1;
+      var stars = n >= 5 ? 3 : n >= 3 ? 2 : 1;
       result = {
         stars: stars, laughs: hearts,
         title: '上岸',

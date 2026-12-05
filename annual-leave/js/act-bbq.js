@@ -15,7 +15,7 @@
     function finish() {
       if (done) return;
       done = true;
-      var stars = perfects >= 3 ? 3 : (perfects + ok >= 2 && burnt === 0) ? 2 : 1;
+      var stars = (perfects >= 2 && burnt === 0) ? 3 : (perfects + ok >= 2 ? 2 : 1);
       result = {
         stars: stars, laughs: Math.min(3, perfects),
         title: '烤好了',

@@ -217,7 +217,7 @@ window.DATA = (function () {
     { n: 2, label: '第一天', slots: ['morning', 'afternoon', 'evening'], note: '没有闹钟。醒来的时候，窗帘在动。' },
     { n: 3, label: '第二天', slots: ['morning', 'afternoon', 'evening'], note: '你开始分得清哪片云会下雨，哪片不会。' },
     { n: 4, label: '第三天', slots: ['morning', 'afternoon', 'evening'], note: '皮肤晒成了另一种颜色。手机还剩 12%。' },
-    { n: 5, label: '最后一天', slots: ['morning'], note: '退房是中午。你把闹钟定在了七点——不是为了工作。' }
+    { n: 5, label: '最后一天', slots: ['morning'], note: '退房是中午，飞机在下午。你把闹钟定在了七点——不是为了工作。' }
   ];
 
   var SLOT_META = {
@@ -246,10 +246,10 @@ window.DATA = (function () {
   ];
 
   var FINALE = [
-    { img: 'villa', kicker: '第五天 · 早晨',
+    { img: 'villa', kicker: '第五天 · 上午',
       text: '行李收好了。\n床头那枚贝壳，你放进了外套口袋。' },
-    { img: 'seaplane', kicker: '中午',
-      text: '水上飞机起飞的时候，岛很快就变成一个小小的绿点。\n你居然没有回头看第二次。' },
+    { img: 'seaplane', kicker: '下午三点',
+      text: '下午三点，水上飞机起飞。\n岛很快就变成一个绿点。你居然没有回头看第二次。' },
     { img: 'office', kicker: '周一 · 09:02',
       text: '桌上多了一枚贝壳。\n屏幕亮起来。第一封邮件。' },
     { img: 'office', kicker: '09:03',

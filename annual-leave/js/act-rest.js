@@ -37,7 +37,7 @@
       if (done) return;
       done = true;
       var avg = scoreN ? scoreSum / scoreN : .7;
-      var stars = avg > .82 ? 3 : avg > .55 ? 2 : 1;
+      var stars = avg > .68 ? 3 : avg > .45 ? 2 : 1;
       result = {
         stars: stars, laughs: stars, energy: 42,
         title: '什么都没做',
