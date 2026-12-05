@@ -24,6 +24,52 @@
   }
   function save() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(App.state)); } catch (e) {} }
 
+  // ---------- 存档码（base64url） ----------
+  function b64e(str) {
+    var bytes = new TextEncoder().encode(str), bin = '';
+    for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+  function b64d(code) {
+    code = String(code || '').trim().replace(/-/g, '+').replace(/_/g, '/');
+    while (code.length % 4) code += '=';
+    var bin = atob(code), bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder().decode(bytes);
+  }
+  function exportSaveCode() {
+    var s = JSON.parse(JSON.stringify(App.state || newState()));
+    s.album = (s.album || []).map(function (p) {
+      return { id: p.id, title: p.title, cap: p.cap, day: p.day };
+    });
+    return b64e(JSON.stringify(s));
+  }
+  function importSaveCode(code) {
+    var s = JSON.parse(b64d(code));
+    if (!s || s.v !== 1 || !Array.isArray(s.album) || !Array.isArray(s.results)) throw new Error('bad save');
+    var valid = {};
+    D.ACTS.forEach(function (a) { valid[a.id] = 1; });
+    s.day = Math.max(0, Math.min(4, parseInt(s.day, 10) || 0));
+    s.slot = Math.max(0, Math.min(2, parseInt(s.slot, 10) || 0));
+    s.mood = U.clamp(parseInt(s.mood, 10) || 0, 0, 100);
+    s.energy = U.clamp(parseInt(s.energy, 10) || 0, 0, 100);
+    s.laughs = Math.max(0, parseInt(s.laughs, 10) || 0);
+    s.plan = (Array.isArray(s.plan) ? s.plan : []).map(function (p) { return p && valid[p] ? p : null; });
+    s.results = s.results.filter(function (r) { return r && valid[r.id]; }).slice(0, 20).map(function (r) {
+      return { id: r.id, stars: Math.max(1, Math.min(3, parseInt(r.stars, 10) || 1)) };
+    });
+    s.album = s.album.filter(function (p) { return p && valid[p.id]; }).slice(0, 40).map(function (p) {
+      var a = actById(p.id), im = a ? IMG[a.img] : null;
+      return { id: p.id, img: im ? im.src : '', title: String(p.title || ''), cap: String(p.cap || ''), day: Math.max(1, Math.min(5, parseInt(p.day, 10) || 1)) };
+    });
+    if (!s.best || typeof s.best !== 'object') s.best = {};
+    s.finished = !!s.finished;
+    s.introSeen = !!s.introSeen;
+    App.state = s;
+    save();
+    return s;
+  }
+
   function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
   function nl(s) { return esc(s).replace(/\n/g, '<br>'); }
 
@@ -140,6 +186,79 @@
     return m;
   };
 
+  // ---------- 存档弹窗 ----------
+  function copyText(txt, btn) {
+    function done() {
+      if (!btn) return;
+      var old = btn.textContent; btn.textContent = '已复制';
+      setTimeout(function () { btn.textContent = old; }, 1300);
+    }
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = txt; ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); done(); } catch (e) {}
+      ta.remove();
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(done, fallback);
+    } else fallback();
+  }
+
+  function openSaveModal() {
+    var code = exportSaveCode();
+    var link = location.origin + location.pathname + '?save=' + code;
+    App.openModal(
+      '<div class="modal-card save-card">' +
+      '<div class="modal-head"><h3 class="modal-title">存档</h3>' +
+      '<div class="modal-sub">换设备：导出存档码，在另一台设备导入</div></div>' +
+      '<div class="save-tabs">' +
+      '<button class="save-tab on" data-t="out">导出</button>' +
+      '<button class="save-tab" data-t="in">导入</button></div>' +
+      '<div class="save-pane" id="paneOut">' +
+      '<textarea class="save-code" id="saveCode" readonly>' + esc(code) + '</textarea>' +
+      '<div class="save-row"><button class="btn small primary" id="copyCode">复制存档码</button>' +
+      '<button class="btn small ghost" id="copyLink">复制链接</button></div>' +
+      '<div class="save-note">存档码包含天数、心情、相册和星级；照片本身不含在码里，导入后会按活动重新配图。导入会覆盖本机存档。</div>' +
+      '</div>' +
+      '<div class="save-pane" id="paneIn" style="display:none">' +
+      '<textarea class="save-code" id="saveInput" placeholder="把另一台设备的存档码粘贴到这里…"></textarea>' +
+      '<div class="save-row"><button class="btn small primary" id="doImport">导入并覆盖</button>' +
+      '<span class="save-note" id="impMsg" style="margin:0"></span></div>' +
+      '</div>' +
+      '<div class="save-row end"><button class="btn small ghost" id="saveClose">关闭</button></div>' +
+      '</div>'
+    );
+    var tabs = document.querySelectorAll('.save-tab');
+    Array.prototype.forEach.call(tabs, function (t) {
+      t.onclick = function () {
+        Array.prototype.forEach.call(tabs, function (x) { x.classList.remove('on'); });
+        t.classList.add('on');
+        var out = t.getAttribute('data-t') === 'out';
+        document.getElementById('paneOut').style.display = out ? '' : 'none';
+        document.getElementById('paneIn').style.display = out ? 'none' : '';
+      };
+    });
+    document.getElementById('copyCode').onclick = function () { copyText(code, this); };
+    document.getElementById('copyLink').onclick = function () { copyText(link, this); };
+    document.getElementById('doImport').onclick = function () {
+      var txt = document.getElementById('saveInput').value.trim();
+      var msg = document.getElementById('impMsg');
+      if (!txt) { msg.textContent = '先粘贴存档码'; return; }
+      try {
+        importSaveCode(txt);
+        App.closeModal();
+        A.sfx('chime');
+        App.toast('存档已导入');
+        App.go('title');
+      } catch (e) {
+        msg.textContent = '存档码无效，检查是否复制完整';
+      }
+    };
+    document.getElementById('saveClose').onclick = function () { App.closeModal(); };
+  }
+
   // ---------- screens ----------
   var S = {};
 
@@ -177,8 +296,9 @@
         '<div class="title-menu">' +
         '<button class="btn primary" id="startBtn">' + primary + ' <span class="k">' + (hasSave ? '继续' : '5 天') + '</span></button>' +
         second +
+        '<button class="btn ghost small" id="saveBtn">存档</button>' +
         '</div></div>' +
-        '<div class="credit">ART · SEEDREAM　　SOUND · WEB AUDIO　　A FAN TRIBUTE　　BUILD 1205K</div>' +
+        '<div class="credit">ART · SEEDREAM　　SOUND · WEB AUDIO　　A FAN TRIBUTE　　BUILD 1205L</div>' +
         tipHTML +
         '</div>'
       );
@@ -197,6 +317,9 @@
       };
       var freeBtn = document.getElementById('freeBtn');
       if (freeBtn && !freeBtn.disabled) freeBtn.onclick = function () { A.init(); A.sfx('click'); App.go('free'); };
+      var svb = document.getElementById('saveBtn');
+      if (svb) svb.onclick = function () { A.init(); A.sfx('click'); openSaveModal(); };
+      if (/[?&]saveui=1/.test(location.search)) setTimeout(openSaveModal, 260);
       var re = document.getElementById('restart');
       if (re) re.onclick = function () {
         App.transition(function () { App.state = newState(); save(); App.go('intro'); A.music('office'); });
@@ -833,7 +956,7 @@
   };
 
   function boot() {
-    console.log('annual-leave BUILD 1205K');
+    console.log('annual-leave BUILD 1205L');
     document.addEventListener('contextmenu', function (e) { e.preventDefault(); });
     document.addEventListener('selectstart', function (e) { e.preventDefault(); });
     App.ui = document.getElementById('ui');
@@ -875,6 +998,16 @@
 
     function start() {
       if (started) return; started = true;
+      var sc = q.get('save');
+      if (sc) {
+        try { importSaveCode(sc); App.toast('存档已导入'); } catch (e) {}
+        try {
+          var usp = new URLSearchParams(location.search);
+          usp.delete('save');
+          var qs = usp.toString();
+          history.replaceState(null, '', location.pathname + (qs ? '?' + qs : ''));
+        } catch (e) {}
+      }
       if (q.get('day')) App.state.day = U.clamp(parseInt(q.get('day'), 10) || 0, 0, D.DAYS.length - 1);
       if (s && App.activities[s]) {
         App.state.day = U.clamp(parseInt(q.get('day') || '1', 10), 0, 4);
