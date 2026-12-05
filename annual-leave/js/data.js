@@ -201,7 +201,15 @@ window.DATA = (function () {
     { id: 'bonfire', name: '篝火晚会', en: 'Bonfire', icon: '🔥', img: 'bonfire', cost: 18,
       slots: ['evening'], desc: '沙滩上的鼓点和火。',
       first: '九点，沙滩上点起了火。',
-      how: ['光点落到横线时，按 D F J K', '也可以直接点四条轨道', '连击越高，火越大'] }
+      how: ['光点落到横线时，按 D F J K', '也可以直接点四条轨道', '连击越高，火越大'] },
+    { id: 'island', name: '居民岛', en: 'Local Island', icon: '🌳', img: 'island', cost: 26,
+      slots: ['morning', 'afternoon'], desc: '坐船去居民岛，在榕树下荡秋千。',
+      first: '船靠上居民岛的码头。岛上没有度假村，只有一条白沙路。',
+      how: ['按住屏幕，在秋千荡到最低点时往前推', '推得越准，荡得越高', '在 40 秒内荡到最高处'] },
+    { id: 'bbq', name: '龙虾 BBQ', en: 'Lobster BBQ', icon: '🦞', img: 'bbq', cost: 22,
+      slots: ['evening'], desc: '沙滩上的炭火和龙虾。',
+      first: '天黑以后，沙滩上支起了烤炉。',
+      how: ['龙虾一面烤到金黄时点它翻面', '太早翻没熟，太晚就焦了', '烤好三只龙虾'] }
   ];
 
   var DAYS = [
@@ -256,7 +264,9 @@ window.DATA = (function () {
     kayak: { title: '沙洲', cap: '划到沙洲的时候，整片海只有我一个人。' },
     dolphin:{ title: '五点四十', cap: '海豚跳起来的那一下，我忘了按快门。' },
     bonfire:{ title: '篝火', cap: '鼓点响起来的时候，好像没有人是游客。' },
-    rest:  { title: '什么都没做', cap: '什么都没做。这一天也很好。' }
+    rest:  { title: '什么都没做', cap: '什么都没做。这一天也很好。' },
+    island:{ title: '居民岛', cap: '榕树的根垂到沙地上。我在下面荡了很久，没人催我。' },
+    bbq:   { title: '龙虾 BBQ', cap: '炭火把龙虾烤得通红。有人递来一只，说，趁热。' }
   };
 
   var TIPS = [

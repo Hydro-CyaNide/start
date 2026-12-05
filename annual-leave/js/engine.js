@@ -503,6 +503,7 @@
     ['title', 'assets/s/title.jpg'], ['map', 'assets/s/map.jpg'], ['bar', 'assets/s/bg-bar.jpg'],
     ['fishing', 'assets/s/bg-fishing.jpg'], ['snorkel', 'assets/s/bg-snorkel.jpg'], ['kayak', 'assets/s/bg-kayak.jpg'],
     ['dolphin', 'assets/s/bg-dolphin.jpg'], ['bonfire', 'assets/s/bg-bonfire.jpg'], ['rest', 'assets/s/bg-rest.jpg'],
+    ['island', 'assets/s/bg-island.jpg'], ['bbq', 'assets/s/bg-bbq.jpg'],
     ['office', 'assets/s/bg-office.jpg'], ['villa', 'assets/s/villa.jpg'], ['seaplane', 'assets/s/seaplane.jpg'],
     ['guest-eu', 'assets/s/guest-eu.jpg'], ['guest-jp', 'assets/s/guest-jp.jpg'], ['guest-it', 'assets/s/guest-it.jpg'],
     ['guest-br', 'assets/s/guest-br.jpg'], ['guest-gb', 'assets/s/guest-gb.jpg'], ['staff-bar', 'assets/s/staff-bar.jpg']

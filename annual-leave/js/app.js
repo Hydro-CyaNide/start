@@ -298,7 +298,7 @@
         second +
         '<button class="btn ghost small" id="saveBtn">存档</button>' +
         '</div></div>' +
-        '<div class="credit">ART · SEEDREAM　　SOUND · WEB AUDIO　　A FAN TRIBUTE　　BUILD 1205M</div>' +
+        '<div class="credit">ART · SEEDREAM　　SOUND · WEB AUDIO　　A FAN TRIBUTE　　BUILD 1205N</div>' +
         tipHTML +
         '</div>'
       );
@@ -956,7 +956,7 @@
   };
 
   function boot() {
-    console.log('annual-leave BUILD 1205M');
+    console.log('annual-leave BUILD 1205N');
     document.addEventListener('contextmenu', function (e) { e.preventDefault(); });
     document.addEventListener('selectstart', function (e) { e.preventDefault(); });
     App.ui = document.getElementById('ui');

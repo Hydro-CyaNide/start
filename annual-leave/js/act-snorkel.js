@@ -42,18 +42,20 @@
 
     function screenPos(f) { return { x: f.x - camX, y: f.y - camY }; }
 
-    function shoot() {
+    function shoot(quiet) {
       if (freeze > 0) return;
       shootT = .18; flash = 1; A.sfx('camera');
       var best = null, bestScore = -1;
       fishes.forEach(function (f) {
         var p = screenPos(f);
         var d = U.dist(p.x, p.y, 640, 360);
-        if (d > 210) return;
-        var sc = (1 - d / 210) + (f.size / 120) * .6;
+        // 判定按鱼的实际体型放宽：大鱼的身体进圈就算拍到
+        var reach = 200 + f.size * .45;
+        if (d > reach) return;
+        var sc = (1 - d / reach) + (f.size / 120) * .6;
         if (sc > bestScore) { bestScore = sc; best = f; }
       });
-      if (!best) { toast = '没拍到什么。'; toastT = 1.6; return; }
+      if (!best) { if (!quiet) { toast = '没拍到什么。'; toastT = 1.6; } return; }
       var p = screenPos(best);
       var d2 = U.dist(p.x, p.y, 640, 360);
       var stars = d2 < 70 ? 3 : d2 < 140 ? 2 : 1;
@@ -150,10 +152,12 @@
         if (freeze > 0) return;
         if (U.dist(x, y, shutter.x, shutter.y) < shutter.r + 14) { shoot(); return; }
         drag.on = true; drag.ox = x; drag.oy = y; drag.dx = 0; drag.dy = 0; drag.kx = x; drag.ky = y;
+        drag.moved = 0; drag.t0 = t;
       },
       onMove: function (x, y) {
         if (!drag.on) return;
         var dx = x - drag.ox, dy = y - drag.oy;
+        drag.moved = Math.max(drag.moved || 0, Math.hypot(dx, dy));
         drag.dx = U.clamp(dx / 48, -1, 1);
         drag.dy = U.clamp(dy / 48, -1, 1);
         var m = Math.hypot(dx, dy);
@@ -161,7 +165,11 @@
         drag.kx = drag.ox + (m > 0 ? dx / m * km * 56 : 0);
         drag.ky = drag.oy + (m > 0 ? dy / m * km * 56 : 0);
       },
-      onUp: function () { drag.on = false; drag.dx = 0; drag.dy = 0; },
+      onUp: function () {
+        // 轻点一下（几乎没拖动）也当作按快门
+        if (drag.on && (drag.moved || 0) < 14 && (t - drag.t0) < .32) shoot(true);
+        drag.on = false; drag.dx = 0; drag.dy = 0;
+      },
       onKey: function (k) { if (k === ' ') shoot(); },
 
       render: function () {
