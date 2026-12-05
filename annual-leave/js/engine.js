@@ -335,8 +335,8 @@
         case 'tick': this.noise(.03, .1, 'highpass', 3000); break;
         case 'snap': this.noise(.12, .25, 'highpass', 1800); this.tone(120, .1, 'sawtooth', .08); break;
         case 'fire': this.noise(.5, .12, 'lowpass', 500); break;
-        case 'drum': this.tone(120, .18, 'sine', .3, t, null, 50); break;
-        case 'spark': this.tone(1800, .06, 'triangle', .05); break;
+        case 'drum': this.tone(150, .22, 'sine', .55, t, null, 48); this.noise(.06, .22, 'lowpass', 420); break;
+        case 'spark': this.tone(1568, .09, 'triangle', .14); this.tone(2093, .06, 'sine', .06, t + .01); break;
         case 'bubble': this.tone(420, .09, 'sine', .07, t, null, 700); break;
         case 'bell': this.tone(880, .8, 'sine', .1); this.tone(1320, .6, 'sine', .05, t + .01); break;
       }
@@ -399,12 +399,37 @@
     },
     bonfire: {
       bpm: 104, play: function (i, t, sd) {
-        var b = i % 8;
-        if (b === 0 || b === 3 || b === 6) A.tone(110, .2, 'sine', .16, t, A.musicBus, 55);
-        if (b === 2 || b === 5 || b === 7) A.noise(.06, .05, 'bandpass', 2200, t, A.musicBus, .7);
-        if (b === 4) A.tone(196, .12, 'triangle', .09, t, A.musicBus);
-        if (i % 16 === 0) A.tone(146.8, .5, 'triangle', .05, t, A.musicBus);
-        if (i % 8 === 6) A.tone(nfreq(293.66, U.pick([0, 3, 7, 10])), .3, 'triangle', .05, t, A.musicBus);
+        var b = i % 8, bar = Math.floor(i / 8) % 4;
+        // 低音鼓：每小节第 1、3 拍
+        if (b === 0 || b === 4) A.tone(96, .26, 'sine', .42, t, A.musicBus, 52);
+        // 军鼓 / 沙锤
+        if (b === 2 || b === 6) A.noise(.09, .15, 'bandpass', 1900, t, A.musicBus, .8);
+        if (b % 2 === 1) A.noise(.035, .06, 'highpass', 5200, t, A.musicBus);
+        // 贝斯线
+        var roots = [65.41, 98.0, 110.0, 87.31];
+        if (b === 0) A.tone(roots[bar], .55, 'triangle', .22, t, A.musicBus);
+        if (b === 3) A.tone(roots[bar], .16, 'triangle', .11, t, A.musicBus);
+        // 和弦垫
+        var chords = [[0, 4, 7], [7, 11, 14], [-3, 0, 4], [-5, -1, 2]];
+        if (b === 0) {
+          chords[bar].forEach(function (s, k) {
+            A.tone(nfreq(261.63, s), sd * 7.6, 'sine', .055 - k * .008, t, A.musicBus);
+          });
+        }
+        // 旋律：C 大调五声，4 小节循环
+        var MEL = [
+          [0, 4], [2, 7], [3, 9], [4, 7], [6, 4],
+          [8, 2], [10, 4], [11, 7], [12, 9], [14, 7],
+          [16, 0], [18, 2], [19, 4], [20, 7], [22, 9], [23, 7],
+          [24, 4], [26, 2], [27, 0], [28, 2], [30, 4]
+        ];
+        var step = i % 32;
+        for (var m = 0; m < MEL.length; m++) {
+          if (MEL[m][0] === step) {
+            A.tone(nfreq(523.25, MEL[m][1]), .36, 'triangle', .16, t, A.musicBus);
+            if (MEL[m][1] >= 7) A.tone(nfreq(523.25, MEL[m][1] + 12), .18, 'sine', .04, t, A.musicBus);
+          }
+        }
       }
     },
     office: {

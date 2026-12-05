@@ -4,7 +4,7 @@
   window.App.registerActivity('bonfire', function (app, opts) {
     var t = 0, done = false, result = null;
     var bpm = 104, stepDur = 60 / bpm / 2;
-    var hitY = 566, speed = 380;
+    var hitY = 500, speed = 340;
     var lanes = [772, 852, 932, 1012], laneW = 70;
     var notes = [], songT = 0, lastT = 0;
     var perfect = 0, good = 0, miss = 0, combo = 0, bestCombo = 0, score = 0;

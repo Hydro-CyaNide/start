@@ -11,7 +11,7 @@
     var fishes = [], targets = [], found = [], flash = 0, freeze = 0;
     var bubbleT = 0, shootT = 0, toast = null, toastT = 0;
     var drag = { on: false, ox: 0, oy: 0, dx: 0, dy: 0 };
-    var shutter = { x: 1128 - (G.insetR || 0), y: 584, r: 48 };
+    var shutter = { x: 1128 - (G.insetR || 0), y: 536, r: 48 };
     var particles = [], hearts = 0;
 
     function makeFish(f, x, y) {
