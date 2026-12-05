@@ -42,23 +42,32 @@
   App.bg = function (key, t, amt, fx, fy) {
     var img = IMG[key];
     var c = G.ctx;
-    var full = (G.mode === 'game' && G._bg) ? G._bg : null;
-    if (full) {
-      c.save();
-      c.setTransform(G.dpr * full.s, 0, 0, G.dpr * full.s, G.dpr * full.ox, G.dpr * full.oy);
-    }
     var z = 1 + 0.045 * (amt === undefined ? 1 : amt);
     var w = 1280 * z, h = 720 * z;
     var dx = Math.sin(t * 0.1) * 9 * (amt === undefined ? 1 : amt);
     var dy = Math.cos(t * 0.085) * 6 * (amt === undefined ? 1 : amt);
-    if (img && img.width) {
-      G.imgCover(img, (1280 - w) / 2 + dx, (720 - h) / 2 + dy, w, h, fx, fy);
-    } else {
-      var g = c.createLinearGradient(0, 0, 0, 720);
-      g.addColorStop(0, '#ffd0b4'); g.addColorStop(.55, '#7fd8cf'); g.addColorStop(1, '#1f8f9e');
-      c.fillStyle = g; c.fillRect(0, 0, 1280, 720);
+    function paint() {
+      if (img && img.width) {
+        G.imgCover(img, (1280 - w) / 2 + dx, (720 - h) / 2 + dy, w, h, fx, fy);
+      } else {
+        var g = c.createLinearGradient(0, 0, 0, 720);
+        g.addColorStop(0, '#ffd0b4'); g.addColorStop(.55, '#7fd8cf'); g.addColorStop(1, '#1f8f9e');
+        c.fillStyle = g; c.fillRect(0, 0, 1280, 720);
+      }
     }
-    if (full) c.restore();
+    // 先按当前（安全区）变换画一遍，保证一定有图
+    paint();
+    // 游戏模式再叠一层整屏铺满，去掉两侧色条；失败也不影响上面那层
+    if (G.mode === 'game' && G._bg) {
+      try {
+        c.save();
+        c.setTransform(G.dpr * G._bg.s, 0, 0, G.dpr * G._bg.s, G.dpr * G._bg.ox, G.dpr * G._bg.oy);
+        paint();
+        c.restore();
+      } catch (e) {
+        try { c.restore(); } catch (_) {}
+      }
+    }
   };
 
   App.setUI = function (html) { App.ui.innerHTML = html; };
@@ -169,7 +178,7 @@
         '<button class="btn primary" id="startBtn">' + primary + ' <span class="k">' + (hasSave ? '继续' : '5 天') + '</span></button>' +
         second +
         '</div></div>' +
-        '<div class="credit">ART · SEEDREAM　　SOUND · WEB AUDIO　　A FAN TRIBUTE　　BUILD 1205F</div>' +
+        '<div class="credit">ART · SEEDREAM　　SOUND · WEB AUDIO　　A FAN TRIBUTE　　BUILD 1205G</div>' +
         tipHTML +
         '</div>'
       );
@@ -824,7 +833,7 @@
   };
 
   function boot() {
-    console.log('annual-leave BUILD 1205F');
+    console.log('annual-leave BUILD 1205G');
     document.addEventListener('contextmenu', function (e) { e.preventDefault(); });
     document.addEventListener('selectstart', function (e) { e.preventDefault(); });
     App.ui = document.getElementById('ui');

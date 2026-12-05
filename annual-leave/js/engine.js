@@ -495,11 +495,11 @@
         var tries = 0;
         im.onload = step;
         im.onerror = function () {
-          // 首次失败很可能是缓存里存了一张坏的响应，换一个 query 再试一次
-          if (tries++ < 1) { im.src = it[1] + '?v=1205f&r=' + tries; return; }
+          // 首次失败很可能是缓存里存了一张坏的响应，换一个参数再试一次
+          if (tries++ < 1) { im.src = it[1] + (it[1].indexOf('?') >= 0 ? '&' : '?') + 'r=' + tries; return; }
           step();
         };
-        im.src = it[1] + '?v=1205f';
+        im.src = it[1];
         IMG[it[0]] = im;
       });
       setTimeout(function () { if (!done) { done = true; resolve(); } }, 12000);
