@@ -5,7 +5,7 @@
     var t = 0, breath = 0, phase = 'idle', cycles = 0, done = false, result = null;
     var inStart = 0, outStart = 0, inhaleT = 0, exhaleT = 0, scoreSum = 0, scoreN = 0;
     var thought = '', thoughtT = 0, warmth = 0, motes = [], crab = null, bird = null;
-    var skipBtn = { x: 1120 - 0, y: 84, w: 116, h: 40 };
+    var skipBtn = { x: 1020, y: 68, w: 200, h: 54 };
     var THOUGHTS = ['你听见自己的心跳。', '远处的船开过去了。', '你想起小时候的夏天。', '什么都没做。'];
     var canSkip = false, elapsed = 0;
     var night = !!(opts && opts.slot === 'evening');
@@ -60,13 +60,14 @@
           breath = Math.min(1, breath + dt / 12);
         } else if (phase === 'exhale') {
           breath = Math.max(0, breath - dt / 5.6);
-          if (breath <= 0.02 && inhaleT > 1.0) {
-            phase = 'idle';
-            var si = 1 - Math.min(1, Math.abs(inhaleT - 3.8) / 3.2);
-            var se = 1 - Math.min(1, Math.abs(exhaleT - 5.6) / 4.2);
-            scoreSum += (si + se) / 2; scoreN++;
-            cycleDone();
-            inhaleT = 0; exhaleT = 0; breath = 0;
+          if (breath <= 0.02) {
+            if (inhaleT > 1.0) {
+              var si = 1 - Math.min(1, Math.abs(inhaleT - 3.8) / 3.2);
+              var se = 1 - Math.min(1, Math.abs(exhaleT - 5.6) / 4.2);
+              scoreSum += (si + se) / 2; scoreN++;
+              cycleDone();
+            }
+            phase = 'idle'; inhaleT = 0; exhaleT = 0; breath = 0;
           }
         }
         if (phase === 'exhale') exhaleT += dt;
@@ -85,8 +86,11 @@
       },
 
       onDown: function (x, y) {
-        if (canSkip && G.inRect(skipBtn, x, y)) { finish(); return; }
-        if (phase === 'exhale') return;
+        var skx = skipBtn.x - (G.insetR || 0);
+        if (x >= skx && x <= skx + skipBtn.w && y >= skipBtn.y && y <= skipBtn.y + skipBtn.h) {
+          A.sfx('click'); finish(); return;
+        }
+        if (phase === 'inhale' || phase === 'holding') return;
         phase = 'inhale'; inStart = t; breath = Math.max(breath, .02);
       },
 
@@ -117,21 +121,21 @@
           });
           c.globalAlpha = 1;
           // 月亮
-          var mg = c.createRadialGradient(1042, 126, 10, 1042, 126, 130);
+          var mg = c.createRadialGradient(940, 150, 10, 940, 150, 130);
           mg.addColorStop(0, 'rgba(255,246,214,.5)');
           mg.addColorStop(1, 'rgba(255,246,214,0)');
-          c.fillStyle = mg; c.fillRect(900, 0, 300, 300);
+          c.fillStyle = mg; c.fillRect(800, 0, 300, 320);
           c.fillStyle = '#fbf2d2';
-          c.beginPath(); c.arc(1042, 126, 34, 0, U.TAU); c.fill();
+          c.beginPath(); c.arc(940, 150, 34, 0, U.TAU); c.fill();
           c.fillStyle = 'rgba(210,200,170,.45)';
-          c.beginPath(); c.arc(1032, 116, 7, 0, U.TAU); c.fill();
-          c.beginPath(); c.arc(1052, 138, 4.5, 0, U.TAU); c.fill();
-          c.beginPath(); c.arc(1038, 142, 3, 0, U.TAU); c.fill();
+          c.beginPath(); c.arc(930, 140, 7, 0, U.TAU); c.fill();
+          c.beginPath(); c.arc(950, 162, 4.5, 0, U.TAU); c.fill();
+          c.beginPath(); c.arc(936, 166, 3, 0, U.TAU); c.fill();
           // 海面月光
           c.save(); c.globalAlpha = .16;
           for (var mi = 0; mi < 16; mi++) {
             c.fillStyle = '#fff3c8';
-            c.fillRect(1010 + Math.sin(t * .7 + mi) * 10, 350 + mi * 12, 22 + (mi % 4) * 10, 2.5);
+            c.fillRect(900 + Math.sin(t * .7 + mi) * 10, 350 + mi * 12, 22 + (mi % 4) * 10, 2.5);
           }
           c.restore();
         }
@@ -225,13 +229,11 @@
         G.text(night ? '发呆 · 夜' : '发呆', 64 + (G.insetL || 0), 104, { size: 26, color: 'rgba(255,248,232,.95)', serif: true, ls: 8, shadow: 'rgba(0,30,40,.4)' });
         G.text('DO NOTHING', 66 + (G.insetL || 0), 132, { size: 9, color: 'rgba(255,248,232,.6)', ls: 4 });
 
-        if (canSkip) {
-          var skx = skipBtn.x - (G.insetR || 0);
-          G.rr(skx, skipBtn.y, skipBtn.w, skipBtn.h, 20);
-          c.fillStyle = 'rgba(6,38,45,.55)'; c.fill();
-          c.strokeStyle = 'rgba(255,248,232,.5)'; c.lineWidth = 1.2; c.stroke();
-          G.text('够了', skx + skipBtn.w / 2, skipBtn.y + 25, { size: 13, color: 'rgba(255,248,232,.95)', align: 'center', ls: 3 });
-        }
+        var skx = skipBtn.x - (G.insetR || 0);
+        G.rr(skx, skipBtn.y, skipBtn.w, skipBtn.h, 27);
+        c.fillStyle = 'rgba(6,38,45,.6)'; c.fill();
+        c.strokeStyle = 'rgba(255,248,232,.55)'; c.lineWidth = 1.5; c.stroke();
+        G.text('结束发呆', skx + skipBtn.w / 2, skipBtn.y + 34, { size: 16, color: 'rgba(255,248,232,.95)', align: 'center', ls: 2 });
         G.vignette(.35);
       },
 

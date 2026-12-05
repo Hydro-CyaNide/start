@@ -19,7 +19,8 @@
   --serif:"Songti SC","STSong","Noto Serif SC","Source Han Serif SC",Georgia,"Times New Roman",serif;
   --sans:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",system-ui,-apple-system,sans-serif;
 }
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}
 html,body{margin:0;height:100%;width:100%;background:#062b33;overflow:hidden;
   overscroll-behavior:none;font-family:var(--sans);color:var(--ink);-webkit-font-smoothing:antialiased}
 #cv{position:fixed;left:0;top:0;width:100%;height:100%;display:block;z-index:0;touch-action:none;background:#062b33}

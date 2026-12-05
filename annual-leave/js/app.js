@@ -162,7 +162,7 @@
         '<button class="btn primary" id="startBtn">' + primary + ' <span class="k">' + (hasSave ? '继续' : '5 天') + '</span></button>' +
         second +
         '</div></div>' +
-        '<div class="credit">ART · SEEDREAM　　SOUND · WEB AUDIO　　A FAN TRIBUTE　　BUILD 1205C</div>' +
+        '<div class="credit">ART · SEEDREAM　　SOUND · WEB AUDIO　　A FAN TRIBUTE　　BUILD 1205D</div>' +
         tipHTML +
         '</div>'
       );
@@ -792,7 +792,9 @@
   };
 
   function boot() {
-    console.log('annual-leave BUILD 1205C');
+    console.log('annual-leave BUILD 1205D');
+    document.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+    document.addEventListener('selectstart', function (e) { e.preventDefault(); });
     App.ui = document.getElementById('ui');
     G.init(document.getElementById('cv'));
     Input.init();

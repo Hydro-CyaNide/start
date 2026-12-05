@@ -485,10 +485,10 @@
         im.onload = step;
         im.onerror = function () {
           // 首次失败很可能是缓存里存了一张坏的响应，换一个 query 再试一次
-          if (tries++ < 1) { im.src = it[1] + '?v=1205c&r=' + tries; return; }
+          if (tries++ < 1) { im.src = it[1] + '?v=1205d&r=' + tries; return; }
           step();
         };
-        im.src = it[1] + '?v=1205c';
+        im.src = it[1] + '?v=1205d';
         IMG[it[0]] = im;
       });
       setTimeout(function () { if (!done) { done = true; resolve(); } }, 12000);

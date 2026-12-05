@@ -102,11 +102,7 @@
 
         // input velocity
         var ax = 0, ay = 0;
-        if (drag.on) {
-          ax = drag.dx; ay = drag.dy;
-          var m = Math.hypot(ax, ay);
-          if (m > 1) { ax /= m; ay /= m; }
-        }
+        if (drag.on) { ax = drag.dx; ay = drag.dy; }
         if (Input.key('a') || Input.key('arrowleft')) ax -= 1;
         if (Input.key('d') || Input.key('arrowright')) ax += 1;
         if (Input.key('w') || Input.key('arrowup')) ay -= 1;
@@ -114,8 +110,8 @@
         var sp = 320;
         vx = U.damp(vx, ax * sp, 9, dt);
         vy = U.damp(vy, ay * sp, 9, dt);
-        px = U.clamp(px + vx * dt, 60, WW - 60);
-        py = U.clamp(py + vy * dt, 40, WH - 60);
+        px = U.clamp(px + vx * dt, 80, WW - 80);
+        py = U.clamp(py + vy * dt, 80, WH - 80);
 
         // breath
         if (py < 100) { breath = Math.min(100, breath + 26 * dt); }
@@ -158,11 +154,9 @@
       onMove: function (x, y) {
         if (!drag.on) return;
         var dx = x - drag.ox, dy = y - drag.oy;
+        drag.dx = U.clamp(dx / 48, -1, 1);
+        drag.dy = U.clamp(dy / 48, -1, 1);
         var m = Math.hypot(dx, dy);
-        var k = Math.min(1, m / 48);
-        drag.dx = m > 0 ? dx / m * k : 0;
-        drag.dy = m > 0 ? dy / m * k : 0;
-        // 摇杆头位置（画出来用），限制在 56px 内
         var km = Math.min(1, m / 56);
         drag.kx = drag.ox + (m > 0 ? dx / m * km * 56 : 0);
         drag.ky = drag.oy + (m > 0 ? dy / m * km * 56 : 0);
