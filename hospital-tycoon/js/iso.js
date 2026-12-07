@@ -70,8 +70,8 @@
       const sceneW = (MAP + MAP) * HW;
       const sceneH = (MAP + MAP) * HH;
       const pad = 10;
-      this.scale = Math.min((r.width - pad) / sceneW * 1.3, (r.height - 30) / (sceneH + 150));
-      this.ox = r.width / 2 - 12;
+      this.scale = Math.min((r.width - pad) / sceneW * 1.2, (r.height - 30) / (sceneH + 150));
+      this.ox = r.width / 2 - 6;
       const mapH = sceneH * this.scale;
       const maxH = 3.2 * 38 * this.scale;
       this.oy = Math.max(maxH + 10, (r.height - (mapH + maxH)) / 2 + maxH);

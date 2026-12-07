@@ -1,4 +1,4 @@
-/* =========================================================
+﻿/* =========================================================
    仁心与 KPI — UI 层
    ========================================================= */
 (function (global) {
@@ -88,7 +88,6 @@
       $('.hud-money').classList.toggle('neg', s.money < 0);
       const chips = [
         '<span class="chip grade">国考 ' + s.grade + '</span>',
-        '<span class="chip"><i>声誉</i><b>' + Math.round(s.rep) + '</b></span>',
         '<span class="chip ' + (s.staffSat < 55 ? 'warn' : 'ok') + '"><i>员工</i><b>' + Math.round(s.staffSat) + '</b></span>',
         '<span class="chip ' + (s.patSat < 72 ? 'warn' : 'ok') + '"><i>患者</i><b>' + Math.round(s.patSat) + '</b></span>',
         '<span class="chip ' + (s.four < 15 ? 'warn' : '') + '"><i>四级</i><b>' + s.four.toFixed(1) + '%</b></span>',
