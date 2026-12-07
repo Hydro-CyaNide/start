@@ -278,8 +278,13 @@
         '<div class="metric"><div class="mh"><span>员工满意度</span><b class="' + (s.staffSat < 55 ? 'bad' : 'good') + '">' + Math.round(s.staffSat) + '</b></div><div class="bar"><i style="width:' + s.staffSat + '%;background:' + (s.staffSat < 55 ? 'var(--red)' : 'var(--green)') + '"></i></div></div>' +
         '<div class="small muted mt8">夜班、绩效、医患关系、食堂、停车位。降得容易，涨得难。</div>' +
         '</div>' +
+        '<div class="card mt12">' +
+        '<div class="split"><span style="font-size:13px;font-weight:700">专家池</span><b>' + E.expertFree(s) + ' / ' + E.expertTotal(s) + ' 空闲</b></div>' +
+        '<div class="small muted mt8">医疗集团输出、科研项目、重点专科申报都要占用高年资专家。同时做不了太多。</div>' +
+        '<div class="bar mt8"><i style="width:' + Math.round(E.expertUsed(s) / Math.max(1, E.expertTotal(s)) * 100) + '%;background:var(--orange)"></i></div>' +
+        '</div>' +
         '<div class="section-title">招聘</div>' +
-        '<button class="btn line block" onclick="HK_UI.openHire(\'doc\',10)">招聘 10 名医生 · 200 万</button>' +
+        '<button class="btn line block" onclick="HK_UI.openHire(\'doc\',10)">招聘 10 名医生 · 180 万</button>' +
         '<button class="btn line block mt8" onclick="HK_UI.hire(\'nurse\',20)">招聘 20 名护士 · 160 万</button>' +
         '<div class="section-title">薪酬与激励</div>' +
         '<div class="card"><div class="split"><div><div style="font-size:13px;font-weight:700">绩效总量上调</div><div class="small muted mt8">当前 +' + ((s.flags.salaryRaise || 0) * 5) + '%。「两个允许」下，钱从结余里出。</div></div>' +
@@ -730,7 +735,7 @@
       }).join('');
       this.openSheet('<span class="kicker green">科研</span>' +
         '<div class="sheet-title mt8">科研分 ' + score + ' / 100</div>' +
-        '<div class="sheet-sub">科研分影响学科评分和国考「持续发展」，每年衰减 10%。</div>' + rows);
+        '<div class="sheet-sub">科研分影响学科评分和国考「持续发展」，每年衰减 10%。每个项目占 2 名专家，当前空闲 ' + E.expertFree(s) + ' / ' + E.expertTotal(s) + '。</div>' + rows);
     },
 
     doResearch(id) {
@@ -742,15 +747,18 @@
     openGroup() {
       const s = this.state;
       const cur = E.groupTier(s);
+      const free = E.expertFree(s);
       const rows = C.GROUP.map(g => {
         const on = g.tier === cur;
-        return '<button class="optbtn ' + (on ? 'sel' : '') + '" onclick="HK_UI.setGroup(' + g.tier + ')">' +
+        const need = E.GROUP_EXPERTS[g.tier] || 0;
+        const can = on || g.tier < cur || free >= need;
+        return '<button class="optbtn ' + (on ? 'sel' : '') + '" style="' + (can ? '' : 'opacity:.5') + '" onclick="HK_UI.setGroup(' + g.tier + ')">' +
           '<div class="t"><span>' + g.name + '</span><span class="fx">' + (g.flow ? '+' + Math.round(g.flow * 100) + '% 客流 · -' + Math.round(g.out * 100) + '% 产出' : '无加成') + '</span></div>' +
-          '<div class="d">' + g.desc + '</div></button>';
+          '<div class="d">' + g.desc + (need ? ' · 专家 ' + need + ' 名' : '') + '</div></button>';
       }).join('');
       this.openSheet('<span class="kicker orange">紧密型城市医疗集团</span>' +
         '<div class="sheet-title mt8">资源输出：' + C.GROUP[cur].name + '</div>' +
-        '<div class="sheet-sub">向成员单位输出专家与技术，换回下转患者和门诊量。输出越多，本院人力越紧。</div>' +
+        '<div class="sheet-sub">向成员单位输出专家与技术，换回下转患者和门诊量。输出越多，本院人力越紧。当前空闲专家 ' + free + ' / ' + E.expertTotal(s) + '。</div>' +
         rows + '<div class="small muted mt8">集团由市政府主导组建，签约与经费由财政统筹，医院只负责资源输出。</div>');
     },
 
@@ -775,7 +783,7 @@
       }).join('');
       this.openSheet('<span class="kicker blue">重点专科</span>' +
         '<div class="sheet-title mt8">' + d.name + ' · 学科评分 ' + score + '</div>' +
-        '<div class="sheet-sub">CMI ' + parts.cmi + ' · 四级 ' + parts.four + ' · 科研 ' + parts.research + ' · 人才 ' + parts.talent + ' · 合计 ' + parts.total + '</div>' + rows);
+        '<div class="sheet-sub">CMI ' + parts.cmi + ' · 四级 ' + parts.four + ' · 科研 ' + parts.research + ' · 人才 ' + parts.talent + ' · 合计 ' + parts.total + '。申报占 3 名专家，当前空闲 ' + E.expertFree(s) + '。</div>' + rows);
     },
 
     doSpecialty(id, level) {

@@ -754,6 +754,7 @@
     const score = subjectScore(s, d);
     if (score < spec.score) return { ok: false, msg: '学科评分 ' + score + '，需 ' + spec.score };
     if (s.money < spec.cost) return { ok: false, msg: '资金不足' };
+    if (expertFree(s) < 3) return { ok: false, msg: '专家不足：申报需要 3 名，当前空闲 ' + expertFree(s) };
     s.money -= spec.cost;
     s.apps.push({ deptId: id, level, weeks: 8, score });
     return { ok: true, msg: '已提交' + spec.name + '申报，8 周后出结果' };
@@ -765,15 +766,41 @@
     if (!s.research) s.research = { score: 0, projects: [] };
     if (s.research.projects.some(p => p.id === projectId)) return { ok: false, msg: '该项目进行中' };
     if (s.money < proj.cost) return { ok: false, msg: '资金不足' };
+    if (expertFree(s) < 2) return { ok: false, msg: '专家不足：项目需要 2 名，当前空闲 ' + expertFree(s) };
     s.money -= proj.cost;
     s.research.projects.push({ id: projectId, weeks: proj.weeks });
     return { ok: true, msg: '已启动：' + proj.name };
   }
 
+  /* ---------- 专家池 ---------- */
+  const GROUP_EXPERTS = [0, 1, 3, 6, 9];
+  function expertTotal(s) {
+    let t = 0;
+    DATA().DEPTS.forEach(d => {
+      if (d.cat === '平台') return;
+      const st = s.depts[d.id];
+      if (!st) return;
+      t += Math.floor(st.docs / 12) + Math.max(0, st.level - 1);
+    });
+    return t;
+  }
+  function expertUsed(s) {
+    let u = GROUP_EXPERTS[(s.group && s.group.tier) || 0] || 0;
+    u += ((s.research && s.research.projects) || []).length * 2;
+    u += (s.apps || []).length * 3;
+    return u;
+  }
+  function expertFree(s) { return Math.max(0, expertTotal(s) - expertUsed(s)); }
+
   function setGroupTier(s, tier) {
     const t = clamp(Math.round(tier), 0, 3);
     if (!s.group) s.group = { tier: 0 };
+    const old = s.group.tier;
     s.group.tier = t;
+    if (expertUsed(s) > expertTotal(s)) {
+      s.group.tier = old;
+      return { ok: false, msg: '专家不足：需要 ' + GROUP_EXPERTS[t] + ' 名，当前空闲 ' + expertFree(s) + ' 名' };
+    }
     const g = CONTENT().GROUP[t];
     return { ok: true, msg: '医疗集团资源输出调整为：' + g.name };
   }
@@ -805,7 +832,7 @@
     materialControl, raiseSalary, toggleFocus, calcScore, gradeOf, snapshot,
     serialize, deserialize, encode, decode, checkAchievements, genCases,
     quarterCheck, autoPick, caseLoad,
-    subjectScore, subjectParts, applySpecialty, startResearch, setGroupTier, groupTier,
+    subjectScore, subjectParts, applySpecialty, startResearch, setGroupTier, groupTier, expertTotal, expertUsed, expertFree, GROUP_EXPERTS,
     DEPT_UPGRADE, clamp, round
   };
 })(typeof window !== 'undefined' ? window : globalThis);
