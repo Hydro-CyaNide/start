@@ -488,7 +488,7 @@
 
     drawAmbulance(gx, gy) {
       const ctx = this.ctx, s = this.scale;
-      const w = 1.75, d = 0.52, h = 0.38;
+      const w = 1.3, d = 0.52, h = 0.38;
       const A = this.iso(gx, gy), B = this.iso(gx + w, gy), C = this.iso(gx + w, gy + d), D = this.iso(gx, gy + d);
       const bh = h * 28 * s;
       const A2 = this.up(A, bh), B2 = this.up(B, bh), C2 = this.up(C, bh), D2 = this.up(D, bh);
