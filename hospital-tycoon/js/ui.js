@@ -1,4 +1,4 @@
-/* =========================================================
+﻿/* =========================================================
    仁心与 KPI — UI 层
    ========================================================= */
 (function (global) {
@@ -873,7 +873,7 @@
 
     /* ---------------- 开场 ---------------- */
     showIntro() {
-      this.openModal('<div class="center"><span class="kicker orange">2026 年 1 月 · 申州</span></div>' +
+      this.openModal('<div class="center"><span class="kicker orange">2027 年 1 月 · 申州</span></div>' +
         '<div class="ending-title" style="font-size:21px;margin-top:10px">你被任命为院长</div>' +
         '<div class="ending-text" style="text-align:left;font-size:12.5px">' +
         '桌上三样东西：一份 327 页的三甲复评标准、一份比上年少 4% 的医保总额预算、一张 51 分的职工满意度调查——评语第一条是「食堂」。<br><br>' +
