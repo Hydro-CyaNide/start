@@ -27,6 +27,13 @@
     /* ---------------- 启动 ---------------- */
     init() {
       let s = this.load();
+      try {
+        if (sessionStorage.getItem('hkpi_reset')) {
+          sessionStorage.removeItem('hkpi_reset');
+          localStorage.removeItem(KEY);
+          s = null;
+        }
+      } catch (e) { }
       const isNew = !s;
       if (!s) { s = E.newState(); E.genCases(s); }
       this.state = s;
@@ -610,7 +617,9 @@
     },
 
     restart() {
-      localStorage.removeItem(KEY);
+      this._restarting = true;
+      try { localStorage.removeItem(KEY); } catch (e) { }
+      try { sessionStorage.setItem('hkpi_reset', '1'); } catch (e) { }
       location.reload();
     },
 
@@ -810,6 +819,7 @@
 
     /* ---------------- 存档 ---------------- */
     save() {
+      if (this._restarting) return;
       try { localStorage.setItem(KEY, E.serialize(this.state)); } catch (e) { }
     },
     load() {
