@@ -730,5 +730,15 @@
     { id: 'national', name: '国家临床重点专科', score: 82, cost: 800, rev: 0.20, rep: 6 }
   ];
 
+  // 新事件的正面效果打七折，避免后期赚钱过易
+  EVENTS.slice(47).forEach(e => {
+    e.options.forEach(o => {
+      if (!o.eff) return;
+      ['money', 'rep', 'pat', 'staff', 'comp', 'four', 'cmi'].forEach(k => {
+        if (typeof o.eff[k] === 'number' && o.eff[k] > 0) o.eff[k] = Math.round(o.eff[k] * 0.7 * 10) / 10;
+      });
+    });
+  });
+
   global.HK_CONTENT = { EVENTS, POLICIES, ACHIEVEMENTS, QUOTES, RESEARCH, GROUP, SPECIALTY };
 })(typeof window !== 'undefined' ? window : globalThis);

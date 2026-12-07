@@ -268,9 +268,10 @@
     // 冲量策略的隐性代价：床位超负荷
     if (strat === 'volume') {
       if (rnd(s) < 0.1) {
-        s.money -= 45; s.rep -= 3; s.comp -= 3; s.patSat -= 2;
+        s.money -= 45; s.rep -= 3; s.comp -= 4; s.patSat -= 2;
         report.msgs.push('床位使用率超 98%，发生一起院内感染 / 患者跌倒纠纷，赔付 45 万。');
       }
+      s.comp = clamp(s.comp - 0.8, 10, 99);
       s.patSat = clamp(s.patSat - 0.4, 20, 97);
       s.staffSat = clamp(s.staffSat - 0.3, 20, 99);
     }
@@ -534,7 +535,7 @@
   /* ---------- 病例 ---------- */
   function genCases(s) {
     s.cases = [];
-    const pool = CONTENT().CASES ? CONTENT().CASES : DATA().CASES;
+    const pool = DATA().CASES.filter(c => !c.req || s.buildings[c.req]);
     const used = {};
     for (let i = 0; i < 2; i++) {
       let idx = Math.floor(rnd(s) * pool.length) % pool.length;

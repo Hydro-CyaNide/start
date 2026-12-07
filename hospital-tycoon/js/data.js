@@ -331,7 +331,7 @@
         { k:'ref', label:'转诊', desc:'建议转 ICU 更强的医院', rev:0, cost:0, risk:0, rep:-5, sat:-6 }
       ] },
 
-    { id:'egfr', dept:'onco', dx:'晚期肺腺癌（EGFR 19 外显子缺失）', drg:'肿瘤 · 靶向治疗', weight:1.8, cost:2.2, rev:3.2, los:5, risk:0.04, four:false,
+    { id:'egfr', req:'cancer', dept:'onco', dx:'晚期肺腺癌（EGFR 19 外显子缺失）', drg:'肿瘤 · 靶向治疗', weight:1.8, cost:2.2, rev:3.2, los:5, risk:0.04, four:false,
       note:'62 岁女性，确诊时已骨转移，基因检测提示 EGFR 敏感突变。',
       options:[
         { k:'g1', label:'一代靶向药 + 定期复查', desc:'便宜，但耐药后要换', rev:3.2, cost:2.2, risk:0.04, cmi:0.02, sat:1 },
@@ -355,7 +355,7 @@
         { k:'ref', label:'转诊', desc:'建议转有老年骨科中心的医院', rev:0, cost:0, risk:0, rep:-5, sat:-6 }
       ] },
 
-    { id:'placenta', dept:'obgyn', dx:'凶险性前置胎盘', drg:'妊娠 · 剖宫产伴大出血', weight:3.2, cost:7.2, rev:8.6, los:9, risk:0.13, four:true,
+    { id:'placenta', req:'maternal', dept:'obgyn', dx:'凶险性前置胎盘', drg:'妊娠 · 剖宫产伴大出血', weight:3.2, cost:7.2, rev:8.6, los:9, risk:0.13, four:true,
       note:'34 岁经产妇，瘢痕子宫，MRI 提示胎盘植入，孕 36 周。',
       options:[
         { k:'plan', label:'择期剖宫产 + 备血 + 血管介入待命', desc:'多学科保障', rev:8.6, cost:7.2, risk:0.13, cmi:0.10, sat:2 },
@@ -363,7 +363,7 @@
         { k:'emg', label:'急诊剖宫产', desc:'发生产后出血再处理', rev:7.4, cost:6.4, risk:0.20, cmi:0.06, sat:-1 }
       ] },
 
-    { id:'nrds', dept:'obgyn', dx:'新生儿呼吸窘迫综合征', drg:'新生儿 · 早产儿呼吸支持', weight:2.2, cost:5.2, rev:6.4, los:18, risk:0.08, four:false,
+    { id:'nrds', req:'maternal', dept:'obgyn', dx:'新生儿呼吸窘迫综合征', drg:'新生儿 · 早产儿呼吸支持', weight:2.2, cost:5.2, rev:6.4, los:18, risk:0.08, four:false,
       note:'孕 31 周早产，出生体重 1.4kg，生后 2 小时出现呻吟、发绀。',
       options:[
         { k:'ps', label:'肺表面活性物质 + 无创通气', desc:'新生儿科团队', rev:6.4, cost:5.2, risk:0.08, cmi:0.06, sat:2 },
@@ -411,7 +411,7 @@
         { k:'icu', label:'转 ICU 监护', desc:'过度治疗，占 ICU 床', rev:4.3, cost:3.8, risk:0.02, cmi:0.05, sat:-1 }
       ] },
 
-    { id:'gastricca', dept:'onco', dx:'晚期胃癌（腹膜转移）', drg:'肿瘤 · 胃癌化疗', weight:1.9, cost:3.6, rev:4.6, los:6, risk:0.05, four:false,
+    { id:'gastricca', req:'cancer', dept:'onco', dx:'晚期胃癌（腹膜转移）', drg:'肿瘤 · 胃癌化疗', weight:1.9, cost:3.6, rev:4.6, los:6, risk:0.05, four:false,
       note:'64 岁男性，胃癌术后 2 年复发，腹膜转移，腹水。',
       options:[
         { k:'chemo', label:'化疗 + 腹腔灌注', desc:'积极，副作用大', rev:4.6, cost:3.6, risk:0.05, cmi:0.05, sat:1 },
@@ -443,7 +443,7 @@
         { k:'ref', label:'转诊', desc:'建议转皮肤专科', rev:0, cost:0, risk:0, rep:-3, sat:-4 }
       ] },
 
-    { id:'strokerehab', dept:'rehab', dx:'脑卒中后康复（黄金期）', drg:'康复 · 脑卒中康复', weight:1.2, cost:2.8, rev:3.6, los:28, risk:0.02, four:false,
+    { id:'strokerehab', req:'rehab', dept:'rehab', dx:'脑卒中后康复（黄金期）', drg:'康复 · 脑卒中康复', weight:1.2, cost:2.8, rev:3.6, los:28, risk:0.02, four:false,
       note:'63 岁男性，脑梗后左侧偏瘫，发病 3 周，肌力 2 级。',
       options:[
         { k:'robot', label:'早期强化康复 + 机器人辅助', desc:'效果好，占床位久', rev:4.0, cost:3.0, risk:0.02, cmi:0.03, sat:2 },
@@ -451,7 +451,7 @@
         { k:'community', label:'转社区康复', desc:'分级诊疗，但患者不放心', rev:1.0, cost:0.6, risk:0.01, cmi:0, sat:-3 }
       ] },
 
-    { id:'sci', dept:'rehab', dx:'脊髓损伤（胸腰段）康复', drg:'康复 · 脊髓损伤康复', weight:1.5, cost:3.8, rev:4.8, los:35, risk:0.03, four:false,
+    { id:'sci', req:'rehab', dept:'rehab', dx:'脊髓损伤（胸腰段）康复', drg:'康复 · 脊髓损伤康复', weight:1.5, cost:3.8, rev:4.8, los:35, risk:0.03, four:false,
       note:'38 岁男性，高处坠落致 T12 骨折脱位，术后双下肢截瘫。',
       options:[
         { k:'inp', label:'住院强化康复 2 个月', desc:'压疮、泌尿系感染风险高', rev:5.2, cost:4.0, risk:0.03, cmi:0.04, sat:1 },
@@ -507,7 +507,7 @@
         { k:'ref', label:'转诊', desc:'建议转肿瘤中心', rev:0, cost:0, risk:0, rep:-5, sat:-6 }
       ] },
 
-    { id:'prostate', dept:'uro', dx:'前列腺癌根治（机器人辅助）', drg:'泌尿系统 · 前列腺癌根治', weight:2.6, cost:9.2, rev:10.2, los:7, risk:0.04, four:true,
+    { id:'prostate', req:'robot', dept:'uro', dx:'前列腺癌根治（机器人辅助）', drg:'泌尿系统 · 前列腺癌根治', weight:2.6, cost:9.2, rev:10.2, los:7, risk:0.04, four:true,
       note:'66 岁男性，PSA 18，穿刺确诊前列腺癌，Gleason 7 分。',
       options:[
         { k:'robot', label:'机器人辅助根治', desc:'出血少，但机器人开机费高', rev:10.2, cost:9.2, risk:0.04, cmi:0.10, sat:2 },
