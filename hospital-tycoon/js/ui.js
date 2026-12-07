@@ -116,12 +116,11 @@
       $('.hud-money').classList.toggle('neg', s.money < 0);
       const chips = [
         '<span class="chip grade">国考 ' + s.grade + '</span>',
-        '<span class="chip ' + (s.staffSat < 55 ? 'warn' : 'ok') + '"><i>员工</i><b>' + Math.round(s.staffSat) + '</b></span>',
-        '<span class="chip ' + (s.patSat < 72 ? 'warn' : 'ok') + '"><i>患者</i><b>' + Math.round(s.patSat) + '</b></span>',
         '<span class="chip ' + (s.four < 15 ? 'warn' : '') + '"><i>四级</i><b>' + s.four.toFixed(1) + '%</b></span>',
-        '<span class="chip ' + (s.ddd > 40 ? 'warn' : 'ok') + '"><i>DDDs</i><b>' + s.ddd.toFixed(1) + '</b></span>'
+        '<span class="chip ' + (s.cmi < 1.0 ? 'warn' : 'ok') + '"><i>CMI</i><b>' + s.cmi.toFixed(2) + '</b></span>',
+        '<span class="chip ' + (s.ddd > 40 ? 'warn' : 'ok') + '"><i>DDDs</i><b>' + s.ddd.toFixed(1) + '</b></span>',
+        '<span class="chip ' + (s.comp < 40 ? 'warn' : 'ok') + '"><i>合规</i><b>' + Math.round(s.comp) + '</b></span>'
       ];
-      if (s.comp < 40) chips.splice(1, 0, '<span class="chip warn"><i>合规</i><b>' + Math.round(s.comp) + '</b></span>');
       $('#hud-chips').innerHTML = chips.join('');
 
       const alertEl = document.getElementById('hud-alert');
