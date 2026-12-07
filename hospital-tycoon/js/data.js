@@ -305,6 +305,246 @@
         { k:'ward', label:'收治封闭病房', desc:'长期占床，周转慢', rev:1.8, cost:0.9, risk:0.02, cmi:0.01, sat:1 },
         { k:'out', label:'门诊 + 社区随访', desc:'床位紧张，风险自担', rev:0.5, cost:0.2, risk:0.09, cmi:-0.01, sat:-1 },
         { k:'ref', label:'转精神专科医院', desc:'更专业，但家属不理解', rev:0, cost:0, risk:0, rep:-2, sat:-3 }
+      ] },
+
+    { id:'dissection', dept:'vasc', dx:'急性主动脉夹层（Stanford A 型）', drg:'循环系统 · 主动脉替换', weight:4.2, cost:11.2, rev:12.5, los:12, risk:0.14, four:true,
+      note:'56 岁男性，突发撕裂样胸痛 3 小时，CTA 示升主动脉夹层。',
+      options:[
+        { k:'op', label:'急诊孙氏手术', desc:'深低温停循环，8 小时', rev:12.5, cost:11.2, risk:0.14, cmi:0.15, sat:2 },
+        { k:'med', label:'保守治疗，转诊', desc:'24 小时内死亡率 50%', rev:0.7, cost:0.4, risk:0.20, cmi:-0.02, sat:-3 },
+        { k:'ref', label:'转上级医院', desc:'路上可能出事', rev:0, cost:0, risk:0, rep:-5, sat:-6 }
+      ] },
+
+    { id:'sah', dept:'ns', dx:'脑动脉瘤破裂（Hunt-Hess III 级）', drg:'神经系统 · 颅内动脉瘤夹闭', weight:3.6, cost:9.8, rev:11.8, los:18, risk:0.16, four:true,
+      note:'49 岁女性，突发剧烈头痛伴呕吐，CT 示蛛网膜下腔出血。',
+      options:[
+        { k:'clip', label:'急诊开颅夹闭 + 腰大池引流', desc:'神外团队通宵', rev:11.8, cost:9.8, risk:0.16, cmi:0.12, sat:2 },
+        { k:'coil', label:'介入栓塞', desc:'创伤小，但动脉瘤形态不适合', rev:10.5, cost:9.2, risk:0.18, cmi:0.08, sat:1 },
+        { k:'ref', label:'转诊', desc:'神外床位满', rev:0, cost:0, risk:0, rep:-5, sat:-6 }
+      ] },
+
+    { id:'necrotizing', dept:'gastro', dx:'重症急性胰腺炎合并感染性坏死', drg:'消化系统 · 胰腺坏死清除', weight:3.8, cost:12.4, rev:14.0, los:28, risk:0.15, four:true,
+      note:'44 岁男性，暴饮暴食后腹痛 5 天，CT 示胰周大量坏死合并气泡。',
+      options:[
+        { k:'drain', label:'经皮穿刺引流 + 后期坏死清除', desc:'分阶段，住院日长', rev:14.0, cost:12.4, risk:0.15, cmi:0.14, sat:1 },
+        { k:'open', label:'急诊开腹清创', desc:'风险高，但一次解决', rev:12.7, cost:11.8, risk:0.22, cmi:0.10, sat:0 },
+        { k:'ref', label:'转诊', desc:'建议转 ICU 更强的医院', rev:0, cost:0, risk:0, rep:-5, sat:-6 }
+      ] },
+
+    { id:'egfr', dept:'onco', dx:'晚期肺腺癌（EGFR 19 外显子缺失）', drg:'肿瘤 · 靶向治疗', weight:1.8, cost:2.2, rev:3.2, los:5, risk:0.04, four:false,
+      note:'62 岁女性，确诊时已骨转移，基因检测提示 EGFR 敏感突变。',
+      options:[
+        { k:'g1', label:'一代靶向药 + 定期复查', desc:'便宜，但耐药后要换', rev:3.2, cost:2.2, risk:0.04, cmi:0.02, sat:1 },
+        { k:'g3', label:'三代靶向药', desc:'贵，但无进展生存期更长', rev:5.3, cost:4.8, risk:0.03, cmi:0.05, sat:2 },
+        { k:'ref', label:'转诊', desc:'建议去肿瘤专科', rev:0, cost:0, risk:0, rep:-4, sat:-5 }
+      ] },
+
+    { id:'allchild', dept:'hema', dx:'儿童急性淋巴细胞白血病（高危）', drg:'血液 · 儿童白血病化疗', weight:2.9, cost:7.4, rev:9.0, los:24, risk:0.09, four:false,
+      note:'7 岁女孩，发热伴骨痛 2 周，骨髓穿刺确诊。',
+      options:[
+        { k:'chemo', label:'标准诱导化疗 + 层流床', desc:'儿科血液组主诊', rev:9.0, cost:7.4, risk:0.09, cmi:0.08, sat:2 },
+        { k:'chemo2', label:'减量化疗', desc:'耐受性好，缓解率低 10%', rev:6.8, cost:5.2, risk:0.06, cmi:0.04, sat:1 },
+        { k:'ref', label:'转诊', desc:'建议去儿童血液中心', rev:0, cost:0, risk:0, rep:-5, sat:-6 }
+      ] },
+
+    { id:'oldhip', dept:'ortho', dx:'高龄髋部骨折合并多病', drg:'肌肉骨骼 · 髋关节置换', weight:2.6, cost:6.4, rev:7.8, los:14, risk:0.11, four:true,
+      note:'89 岁女性，跌倒致股骨颈骨折，合并高血压、糖尿病、房颤，长期服用抗凝药。',
+      options:[
+        { k:'mdt', label:'多学科会诊后 48 小时内手术', desc:'骨科 + 麻醉 + 心内 + 老年科', rev:7.8, cost:6.4, risk:0.11, cmi:0.08, sat:2 },
+        { k:'cons', label:'保守牵引，卧床休养', desc:'不手术，但肺炎、血栓风险高', rev:3.0, cost:1.8, risk:0.20, cmi:0.01, sat:-1 },
+        { k:'ref', label:'转诊', desc:'建议转有老年骨科中心的医院', rev:0, cost:0, risk:0, rep:-5, sat:-6 }
+      ] },
+
+    { id:'placenta', dept:'obgyn', dx:'凶险性前置胎盘', drg:'妊娠 · 剖宫产伴大出血', weight:3.2, cost:7.2, rev:8.6, los:9, risk:0.13, four:true,
+      note:'34 岁经产妇，瘢痕子宫，MRI 提示胎盘植入，孕 36 周。',
+      options:[
+        { k:'plan', label:'择期剖宫产 + 备血 + 血管介入待命', desc:'多学科保障', rev:8.6, cost:7.2, risk:0.13, cmi:0.10, sat:2 },
+        { k:'ref', label:'转诊', desc:'建议转省级危重孕产妇救治中心', rev:0, cost:0, risk:0, rep:-5, sat:-6 },
+        { k:'emg', label:'急诊剖宫产', desc:'发生产后出血再处理', rev:7.4, cost:6.4, risk:0.20, cmi:0.06, sat:-1 }
+      ] },
+
+    { id:'nrds', dept:'obgyn', dx:'新生儿呼吸窘迫综合征', drg:'新生儿 · 早产儿呼吸支持', weight:2.2, cost:5.2, rev:6.4, los:18, risk:0.08, four:false,
+      note:'孕 31 周早产，出生体重 1.4kg，生后 2 小时出现呻吟、发绀。',
+      options:[
+        { k:'ps', label:'肺表面活性物质 + 无创通气', desc:'新生儿科团队', rev:6.4, cost:5.2, risk:0.08, cmi:0.06, sat:2 },
+        { k:'ref', label:'转诊', desc:'建议转新生儿救治中心', rev:0, cost:0, risk:0, rep:-4, sat:-5 },
+        { k:'o2', label:'仅吸氧观察', desc:'条件有限', rev:2.8, cost:1.6, risk:0.18, cmi:0.01, sat:0 }
+      ] },
+
+    { id:'polytrauma', dept:'emergency', dx:'严重多发伤合并失血性休克', drg:'创伤 · 损害控制手术', weight:4.0, cost:13.4, rev:16.2, los:22, risk:0.18, four:true,
+      note:'28 岁男性，车祸伤，脾破裂 + 骨盆骨折 + 失血性休克，入院血压 70/40。',
+      options:[
+        { k:'damage', label:'损害控制手术 + ICU + 二期确定性手术', desc:'先保命', rev:16.2, cost:13.4, risk:0.18, cmi:0.16, sat:2 },
+        { k:'resus', label:'仅保守复苏', desc:'转运风险极高', rev:5.2, cost:3.2, risk:0.26, cmi:0.02, sat:-1 },
+        { k:'ref', label:'转诊', desc:'建议转创伤中心', rev:0, cost:0, risk:0, rep:-6, sat:-6 }
+      ] },
+
+    { id:'schizodka', dept:'psych', dx:'精神分裂症合并糖尿病酮症酸中毒', drg:'精神 · 精神分裂症伴躯体并发症', weight:1.6, cost:3.4, rev:4.8, los:26, risk:0.07, four:false,
+      note:'31 岁男性，停药后病情复发，同时出现恶心、呼吸深快，血糖 28mmol/L。',
+      options:[
+        { k:'endo', label:'内分泌科先纠正酮症，再转精神科', desc:'分工明确', rev:4.8, cost:3.4, risk:0.07, cmi:0.04, sat:1 },
+        { k:'ward', label:'精神科封闭病房 + 内分泌会诊', desc:'精神科压力大', rev:4.4, cost:3.2, risk:0.09, cmi:0.03, sat:0 },
+        { k:'ref', label:'转诊', desc:'建议转精神专科医院', rev:0, cost:0, risk:0, rep:-3, sat:-4 }
+      ] },
+
+    { id:'sle', dept:'rheum', dx:'系统性红斑狼疮（狼疮肾炎 IV 型）', drg:'风湿 · 狼疮性肾炎', weight:2.0, cost:3.8, rev:5.2, los:14, risk:0.06, four:false,
+      note:'28 岁女性，面部蝶形红斑 3 个月，尿蛋白 3.8g/24h，肾穿示 IV 型。',
+      options:[
+        { k:'ctx', label:'激素 + 环磷酰胺冲击', desc:'经典方案，起效慢', rev:5.2, cost:3.8, risk:0.06, cmi:0.05, sat:1 },
+        { k:'bio', label:'激素 + 生物制剂', desc:'贵，但副作用小', rev:8.2, cost:7.4, risk:0.04, cmi:0.08, sat:2 },
+        { k:'ref', label:'转诊', desc:'建议转风湿专科', rev:0, cost:0, risk:0, rep:-4, sat:-5 }
+      ] },
+
+    { id:'ra', dept:'rheum', dx:'类风湿关节炎（难治性）', drg:'风湿 · 类风湿关节炎', weight:1.3, cost:2.8, rev:3.4, los:9, risk:0.03, four:false,
+      note:'52 岁女性，双手小关节肿痛 6 年，甲氨蝶呤无效。',
+      options:[
+        { k:'bio', label:'换生物制剂', desc:'有效，但年费高', rev:4.7, cost:4.2, risk:0.03, cmi:0.04, sat:2 },
+        { k:'jak', label:'加用 JAK 抑制剂', desc:'口服方便，价格中等', rev:3.7, cost:3.0, risk:0.04, cmi:0.02, sat:1 },
+        { k:'ref', label:'转诊', desc:'建议转风湿专科', rev:0, cost:0, risk:0, rep:-3, sat:-4 }
+      ] },
+
+    { id:'delirium', dept:'geri', dx:'高龄患者术后谵妄', drg:'老年 · 谵妄', weight:1.1, cost:2.2, rev:3.0, los:12, risk:0.05, four:false,
+      note:'86 岁男性，髋部骨折术后第 2 天出现谵妄，夜间躁动，家属不理解。',
+      options:[
+        { k:'geri', label:'老年科会诊 + 非药物干预', desc:'慢，但安全', rev:3.0, cost:2.2, risk:0.05, cmi:0.02, sat:2 },
+        { k:'restrain', label:'约束 + 镇静', desc:'快，但会增加跌倒和肺炎风险', rev:2.3, cost:1.4, risk:0.08, cmi:0, sat:-2 },
+        { k:'icu', label:'转 ICU 监护', desc:'过度治疗，占 ICU 床', rev:4.3, cost:3.8, risk:0.02, cmi:0.05, sat:-1 }
+      ] },
+
+    { id:'gastricca', dept:'onco', dx:'晚期胃癌（腹膜转移）', drg:'肿瘤 · 胃癌化疗', weight:1.9, cost:3.6, rev:4.6, los:6, risk:0.05, four:false,
+      note:'64 岁男性，胃癌术后 2 年复发，腹膜转移，腹水。',
+      options:[
+        { k:'chemo', label:'化疗 + 腹腔灌注', desc:'积极，副作用大', rev:4.6, cost:3.6, risk:0.05, cmi:0.05, sat:1 },
+        { k:'support', label:'最佳支持治疗', desc:'舒缓，不延长生存', rev:2.0, cost:1.2, risk:0.03, cmi:0.01, sat:2 },
+        { k:'ref', label:'转诊', desc:'建议转肿瘤专科', rev:0, cost:0, risk:0, rep:-4, sat:-5 }
+      ] },
+
+    { id:'breast', dept:'gs', dx:'乳腺癌（新辅助化疗后）', drg:'乳腺 · 乳腺癌根治', weight:2.2, cost:4.2, rev:5.5, los:8, risk:0.04, four:true,
+      note:'46 岁女性，HER2 阳性，新辅助化疗 6 周期后肿瘤明显缩小。',
+      options:[
+        { k:'bcs', label:'保乳手术 + 前哨淋巴结活检', desc:'微创，需放疗', rev:5.5, cost:4.2, risk:0.04, cmi:0.05, sat:2 },
+        { k:'mast', label:'全乳切除 + 重建', desc:'彻底，创伤大', rev:6.8, cost:5.8, risk:0.05, cmi:0.07, sat:1 },
+        { k:'ref', label:'转诊', desc:'建议转乳腺中心', rev:0, cost:0, risk:0, rep:-4, sat:-5 }
+      ] },
+
+    { id:'sjs', dept:'derm', dx:'重症药疹（Stevens-Johnson 综合征）', drg:'皮肤 · 重症药疹', weight:2.4, cost:5.6, rev:6.8, los:16, risk:0.12, four:false,
+      note:'41 岁男性，服用别嘌醇 2 周后出现全身大疱，口腔黏膜糜烂，体表面积 25%。',
+      options:[
+        { k:'joint', label:'皮肤科 + 烧伤科联合，静脉激素 + 支持', desc:'规范，住院日长', rev:6.8, cost:5.6, risk:0.12, cmi:0.08, sat:2 },
+        { k:'icu', label:'转 ICU', desc:'重症监护，费用高', rev:8.8, cost:7.8, risk:0.08, cmi:0.12, sat:1 },
+        { k:'ref', label:'转诊', desc:'建议转烧伤或皮肤专科', rev:0, cost:0, risk:0, rep:-6, sat:-6 }
+      ] },
+
+    { id:'psoriasis', dept:'derm', dx:'中重度银屑病', drg:'皮肤 · 银屑病', weight:1.0, cost:1.8, rev:2.4, los:7, risk:0.02, four:false,
+      note:'35 岁男性，全身斑块状银屑病 10 年，外用药无效。',
+      options:[
+        { k:'bio', label:'生物制剂 + 光疗', desc:'有效，年费高', rev:3.5, cost:3.2, risk:0.02, cmi:0.03, sat:2 },
+        { k:'sys', label:'传统系统用药', desc:'便宜，起效慢', rev:1.8, cost:1.2, risk:0.03, cmi:0.01, sat:1 },
+        { k:'ref', label:'转诊', desc:'建议转皮肤专科', rev:0, cost:0, risk:0, rep:-3, sat:-4 }
+      ] },
+
+    { id:'strokerehab', dept:'rehab', dx:'脑卒中后康复（黄金期）', drg:'康复 · 脑卒中康复', weight:1.2, cost:2.8, rev:3.6, los:28, risk:0.02, four:false,
+      note:'63 岁男性，脑梗后左侧偏瘫，发病 3 周，肌力 2 级。',
+      options:[
+        { k:'robot', label:'早期强化康复 + 机器人辅助', desc:'效果好，占床位久', rev:4.0, cost:3.0, risk:0.02, cmi:0.03, sat:2 },
+        { k:'routine', label:'常规康复训练', desc:'稳妥，进度慢', rev:2.7, cost:1.8, risk:0.02, cmi:0.01, sat:1 },
+        { k:'community', label:'转社区康复', desc:'分级诊疗，但患者不放心', rev:1.0, cost:0.6, risk:0.01, cmi:0, sat:-3 }
+      ] },
+
+    { id:'sci', dept:'rehab', dx:'脊髓损伤（胸腰段）康复', drg:'康复 · 脊髓损伤康复', weight:1.5, cost:3.8, rev:4.8, los:35, risk:0.03, four:false,
+      note:'38 岁男性，高处坠落致 T12 骨折脱位，术后双下肢截瘫。',
+      options:[
+        { k:'inp', label:'住院强化康复 2 个月', desc:'压疮、泌尿系感染风险高', rev:5.2, cost:4.0, risk:0.03, cmi:0.04, sat:1 },
+        { k:'ref', label:'转康复专科医院', desc:'更专业，但会流失病人', rev:1.5, cost:0.9, risk:0.02, cmi:0.01, sat:-2 },
+        { k:'out', label:'门诊康复 + 家庭指导', desc:'省钱，效果有限', rev:2.0, cost:1.2, risk:0.04, cmi:0, sat:-1 }
+      ] },
+
+    { id:'af', dept:'cardio', dx:'心房颤动（导管消融）', drg:'循环系统 · 射频消融', weight:2.3, cost:5.2, rev:6.5, los:5, risk:0.03, four:true,
+      note:'58 岁男性，阵发性房颤 2 年，药物控制不佳。',
+      options:[
+        { k:'rf', label:'射频消融', desc:'根治性，耗材贵', rev:6.5, cost:5.2, risk:0.03, cmi:0.06, sat:2 },
+        { k:'cryo', label:'冷冻球囊消融', desc:'手术快，耗材更贵', rev:7.2, cost:6.2, risk:0.03, cmi:0.07, sat:1 },
+        { k:'drug', label:'药物控制心率', desc:'保守，需长期服药', rev:2.0, cost:1.0, risk:0.05, cmi:0.01, sat:0 }
+      ] },
+
+    { id:'pe', dept:'resp', dx:'急性肺栓塞（中高危）', drg:'呼吸系统 · 肺栓塞', weight:2.1, cost:3.8, rev:4.8, los:10, risk:0.07, four:false,
+      note:'67 岁女性，髋关节置换术后 5 天，突发胸痛、呼吸困难，CTPA 示双肺动脉栓塞。',
+      options:[
+        { k:'filter', label:'抗凝 + 下腔静脉滤器', desc:'稳妥，需介入', rev:4.8, cost:3.8, risk:0.07, cmi:0.05, sat:1 },
+        { k:'lyse', label:'溶栓治疗', desc:'见效快，出血风险高', rev:4.3, cost:3.2, risk:0.11, cmi:0.04, sat:2 },
+        { k:'ref', label:'转诊', desc:'建议转有介入条件的医院', rev:0, cost:0, risk:0, rep:-5, sat:-6 }
+      ] },
+
+    { id:'varices', dept:'gastro', dx:'肝硬化食管胃底静脉破裂出血', drg:'消化系统 · 肝硬化出血', weight:2.2, cost:3.4, rev:4.4, los:9, risk:0.09, four:false,
+      note:'54 岁男性，乙肝肝硬化，呕血 800ml，血压 90/60。',
+      options:[
+        { k:'evl', label:'急诊内镜下套扎 + 止血', desc:'首选，需 24 小时待命', rev:4.7, cost:3.4, risk:0.09, cmi:0.06, sat:2 },
+        { k:'balloon', label:'药物 + 三腔二囊管', desc:'临时，但止血不彻底', rev:3.2, cost:2.0, risk:0.14, cmi:0.02, sat:1 },
+        { k:'ref', label:'转诊', desc:'建议转有 TIPS 条件的医院', rev:0, cost:0, risk:0, rep:-5, sat:-6 }
+      ] },
+
+    { id:'uc', dept:'gastro', dx:'溃疡性结肠炎（重度）', drg:'消化系统 · 炎症性肠病', weight:1.7, cost:3.6, rev:4.4, los:12, risk:0.05, four:false,
+      note:'29 岁女性，黏液脓血便 10 次/日，发热 38.5℃，激素治疗 5 天无效。',
+      options:[
+        { k:'bio', label:'生物制剂 + 激素', desc:'起效快，价格高', rev:5.7, cost:4.8, risk:0.05, cmi:0.05, sat:2 },
+        { k:'imm', label:'加用免疫抑制剂', desc:'慢，但便宜', rev:3.0, cost:2.0, risk:0.06, cmi:0.02, sat:1 },
+        { k:'ref', label:'转诊', desc:'建议转 IBD 中心', rev:0, cost:0, risk:0, rep:-4, sat:-5 }
+      ] },
+
+    { id:'hiv', dept:'infect', dx:'艾滋病合并肺孢子菌肺炎', drg:'感染 · 艾滋病机会性感染', weight:2.0, cost:4.4, rev:5.5, los:15, risk:0.10, four:false,
+      note:'36 岁男性，确诊 HIV 3 年未治疗，发热、干咳 2 周，CD4 计数 38。',
+      options:[
+        { k:'ward', label:'收治感染科，抗 PCP + 抗病毒', desc:'规范，但要注意职业暴露', rev:5.5, cost:4.4, risk:0.10, cmi:0.06, sat:1 },
+        { k:'ref', label:'转专科医院', desc:'更专业，但会流失病人', rev:0.5, cost:0.3, risk:0, cmi:0, sat:-3 },
+        { k:'out', label:'门诊抗病毒，定期随访', desc:'省床，但病情重', rev:1.7, cost:0.9, risk:0.14, cmi:0.01, sat:0 }
+      ] },
+
+    { id:'gastrectomy', dept:'gs', dx:'胃癌根治（T3N1M0）', drg:'消化系统 · 胃癌根治', weight:2.8, cost:6.4, rev:8.0, los:10, risk:0.06, four:true,
+      note:'59 岁男性，胃窦癌，T3N1M0，无远处转移。',
+      options:[
+        { k:'lap', label:'腹腔镜根治 + D2 清扫', desc:'微创，需腔镜技术', rev:8.0, cost:6.4, risk:0.06, cmi:0.09, sat:2 },
+        { k:'open', label:'开腹根治', desc:'稳妥，创伤大', rev:7.3, cost:5.8, risk:0.05, cmi:0.06, sat:1 },
+        { k:'ref', label:'转诊', desc:'建议转肿瘤中心', rev:0, cost:0, risk:0, rep:-5, sat:-6 }
+      ] },
+
+    { id:'prostate', dept:'uro', dx:'前列腺癌根治（机器人辅助）', drg:'泌尿系统 · 前列腺癌根治', weight:2.6, cost:9.2, rev:10.2, los:7, risk:0.04, four:true,
+      note:'66 岁男性，PSA 18，穿刺确诊前列腺癌，Gleason 7 分。',
+      options:[
+        { k:'robot', label:'机器人辅助根治', desc:'出血少，但机器人开机费高', rev:10.2, cost:9.2, risk:0.04, cmi:0.10, sat:2 },
+        { k:'lap', label:'腹腔镜根治', desc:'便宜，学习曲线长', rev:7.8, cost:6.6, risk:0.05, cmi:0.06, sat:1 },
+        { k:'ref', label:'转诊', desc:'建议转泌尿肿瘤中心', rev:0, cost:0, risk:0, rep:-4, sat:-5 }
+      ] },
+
+    { id:'pituitary', dept:'ns', dx:'垂体腺瘤（经鼻蝶手术）', drg:'神经系统 · 经鼻蝶垂体瘤切除', weight:2.4, cost:5.6, rev:7.0, los:8, risk:0.06, four:true,
+      note:'42 岁女性，闭经泌乳 2 年，MRI 示垂体大腺瘤 2.4cm。',
+      options:[
+        { k:'endo', label:'经鼻蝶内镜手术', desc:'微创，需内镜技术', rev:7.0, cost:5.6, risk:0.06, cmi:0.07, sat:2 },
+        { k:'drug', label:'药物（溴隐亭）治疗', desc:'便宜，肿瘤大时效果有限', rev:1.8, cost:0.8, risk:0.04, cmi:0.01, sat:1 },
+        { k:'ref', label:'转诊', desc:'建议转垂体瘤中心', rev:0, cost:0, risk:0, rep:-4, sat:-5 }
+      ] },
+
+    { id:'cabg', dept:'cts', dx:'冠心病（冠脉搭桥）', drg:'循环系统 · 冠状动脉旁路移植', weight:3.4, cost:10.2, rev:11.5, los:12, risk:0.08, four:true,
+      note:'63 岁男性，三支病变，左主干狭窄 80%，不适合介入。',
+      options:[
+        { k:'onpump', label:'体外循环下搭桥', desc:'经典，创伤大', rev:11.5, cost:10.2, risk:0.08, cmi:0.12, sat:1 },
+        { k:'offpump', label:'非体外循环搭桥', desc:'创伤小，技术要求高', rev:12.2, cost:10.8, risk:0.06, cmi:0.13, sat:2 },
+        { k:'ref', label:'转诊', desc:'建议转心脏中心', rev:0, cost:0, risk:0, rep:-6, sat:-6 }
+      ] },
+
+    { id:'ectopic', dept:'obgyn', dx:'宫外孕（输卵管妊娠破裂）', drg:'妇科 · 异位妊娠手术', weight:1.5, cost:1.8, rev:2.8, los:5, risk:0.05, four:false,
+      note:'27 岁女性，停经 45 天，突发下腹痛，血压 90/60，后穹窿穿刺抽出不凝血。',
+      options:[
+        { k:'lap', label:'急诊腹腔镜手术', desc:'快，需夜间加台', rev:3.0, cost:1.8, risk:0.05, cmi:0.03, sat:2 },
+        { k:'mtx', label:'药物保守（甲氨蝶呤）', desc:'仅适用于未破裂', rev:1.5, cost:0.8, risk:0.09, cmi:0.01, sat:1 },
+        { k:'ref', label:'转诊', desc:'建议转上级医院', rev:0, cost:0, risk:0, rep:-4, sat:-5 }
+      ] },
+
+    { id:'cholecystitis', dept:'gs', dx:'急性结石性胆囊炎', drg:'消化系统 · 腹腔镜胆囊切除', weight:1.4, cost:1.8, rev:2.4, los:4, risk:0.03, four:false,
+      note:'52 岁女性，右上腹痛 2 天，Murphy 征阳性，超声示胆囊壁增厚 5mm。',
+      options:[
+        { k:'lap', label:'腹腔镜胆囊切除', desc:'首选，48 小时内手术', rev:2.4, cost:1.8, risk:0.03, cmi:0.02, sat:2 },
+        { k:'cons', label:'抗感染 + 择期手术', desc:'稳，但可能复发', rev:1.4, cost:0.8, risk:0.05, cmi:0.01, sat:1 },
+        { k:'ref', label:'转诊', desc:'建议转上级医院', rev:0, cost:0, risk:0, rep:-3, sat:-4 }
       ] }
   ];
   // 病例收入上调 20%，让收治亏损从约 6 万降到 3 万以内（仍为负）

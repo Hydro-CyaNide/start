@@ -175,7 +175,7 @@
     // 病例风险
     let riskMsg = null;
     if (rnd(s) < clamp(caseRisk, 0, 0.9)) {
-      s.money -= 28; s.rep -= 2; s.patSat -= 3; s.comp -= 1; s.stats.incidents++;
+      s.money -= 28; s.rep -= 2; s.patSat -= 3; s.comp -= 0.6; s.stats.incidents++;
       riskMsg = '本周发生一起并发症/不良事件，赔付与沟通成本 28 万。';
     }
 
@@ -222,7 +222,7 @@
     s.staffSat = clamp(s.staffSat + (staffTarget - s.staffSat) * 0.1 + t.mul.sat * 0.5, 20, 99);
 
     s.rep = clamp(s.rep + (65 - s.rep) * 0.045 + (s.patSat - 75) * 0.02, 10, 99);
-    s.comp = clamp(s.comp + (68 - s.comp) * 0.015, 10, 99);
+    s.comp = clamp(s.comp + (68 - s.comp) * 0.022, 10, 99);
 
     // 医保累计
     s.insuranceUsed += rev * 0.55;
@@ -268,7 +268,7 @@
     // 冲量策略的隐性代价：床位超负荷
     if (strat === 'volume') {
       if (rnd(s) < 0.1) {
-        s.money -= 45; s.rep -= 3; s.comp -= 2; s.patSat -= 2;
+        s.money -= 45; s.rep -= 3; s.comp -= 3; s.patSat -= 2;
         report.msgs.push('床位使用率超 98%，发生一起院内感染 / 患者跌倒纠纷，赔付 45 万。');
       }
       s.patSat = clamp(s.patSat - 0.4, 20, 97);
@@ -536,7 +536,7 @@
     s.cases = [];
     const pool = CONTENT().CASES ? CONTENT().CASES : DATA().CASES;
     const used = {};
-    for (let i = 0; i < 3; i++) {
+    for (let i = 0; i < 2; i++) {
       let idx = Math.floor(rnd(s) * pool.length) % pool.length;
       let guard = 0;
       while (used[idx] && guard++ < 20) idx = Math.floor(rnd(s) * pool.length) % pool.length;
