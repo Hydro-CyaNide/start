@@ -659,16 +659,21 @@
     return { ok: true, msg: `绩效总量上调 ${lv * 5}%` };
   }
 
-  function fire(s, kind, n) {
+  function fire(s, kind, n, deptId) {
     if (kind === 'doc') {
-      if (s.docs - n < 100) return { ok: false, msg: '医生不能少于 100 人' };
+      if (s.docs - n < 100) return { ok: false, msg: '全院医生不能少于 100 人' };
+      let target = deptId && s.depts[deptId] ? deptId : null;
+      if (target) {
+        if (s.depts[target].docs - n < 2) return { ok: false, msg: '该科室医生不能少于 2 人' };
+      } else {
+        let most = -1;
+        DATA().DEPTS.forEach(d => {
+          const st = s.depts[d.id];
+          if (!st || d.cat === '平台') return;
+          if (st.docs > most) { most = st.docs; target = d.id; }
+        });
+      }
       s.docs -= n;
-      let target = null, most = -1;
-      DATA().DEPTS.forEach(d => {
-        const st = s.depts[d.id];
-        if (!st || d.cat === '平台') return;
-        if (st.docs > most) { most = st.docs; target = d.id; }
-      });
       if (target) s.depts[target].docs = Math.max(2, s.depts[target].docs - n);
       s.staffSat = clamp(s.staffSat - 4, 20, 99);
       return { ok: true, msg: '解聘 ' + n + ' 名医生，员工满意度下降' };

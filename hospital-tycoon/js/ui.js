@@ -1,4 +1,4 @@
-﻿/* =========================================================
+/* =========================================================
    仁心与 KPI — UI 层
    ========================================================= */
 (function (global) {
@@ -75,6 +75,7 @@
         else if (demo === 'build') this.openBuilding('research');
         else if (demo === 'staff') { this.switchView('staff'); }
         else if (demo === 'fire') { this.switchView('staff'); this.openFire(); }
+        else if (demo === 'firedoc') { this.switchView('staff'); this.openFireDept(); }
         else if (demo === 'ending') { this.state.over = { type: 'bankrupt', title: '资金链断裂', text: '工资发不出来了。卫健委工作组进驻，医院进入托管程序。\n\n三个月后，医院被并入申州市中心医院，门口换了块牌子：「申州市中心医院（西院区）」。老周在朋友圈转了这条新闻，配文「早说了」——他确实在第一次院务会上提过这个预算缺口，只是当时大家都觉得，还能再撑撑。' }; this.showEnding(); }
         else if (demo === 'ending_ins') { this.state.over = { type: 'insurance', title: '医保协议中止', text: '因严重违规，医保经办机构中止服务协议。门诊量断崖式下跌。\n\n半年后，门诊楼三层以上全部关闭。导医台只剩一个人，原来排到楼梯口的队伍，现在连个影子都没有。' }; this.showEnding(); }
         else if (demo === 'ending_rep') { this.state.over = { type: 'reputation', title: '信任崩塌', text: '投诉、纠纷、舆情接连不断。你被免职的那天，门口没有一个人送。\n\n新院长上任第一件事，是把大厅那块「厚德精医」的匾摘下来，重新刷了一遍。' }; this.showEnding(); }
@@ -344,7 +345,7 @@
       this.openSheet('<span class="kicker" style="background:var(--red)">解雇</span>' +
         '<div class="sheet-title mt8">裁减人员</div>' +
         '<div class="sheet-sub">解雇会降低员工满意度，且不返还招聘费用。省下的是每周工资。</div>' +
-        '<button class="btn ghost block mt12" onclick="HK_UI.fire(\'doc\',10)">解聘 10 名医生</button>' +
+        '<button class="btn ghost block mt12" onclick="HK_UI.openFireDept()">解聘 10 名医生（选科室）</button>' +
         '<button class="btn ghost block mt8" onclick="HK_UI.fire(\'nurse\',20)">解聘 20 名护士</button>' +
         '<button class="btn ghost block mt8" onclick="HK_UI.fire(\'tech\',5)">解聘 5 名技师</button>' +
         '<button class="btn ghost block mt8" onclick="HK_UI.fire(\'pharm\',5)">解聘 5 名药师</button>');
@@ -354,6 +355,27 @@
       const r = E.fire(this.state, kind, n);
       this.toast(r.msg);
       if (r.ok) { this.afterChange(); this.openFire(); }
+    },
+
+    openFireDept() {
+      const s = this.state;
+      const rows = D.DEPTS.filter(d => d.cat !== '平台').map(d => {
+        const st = s.depts[d.id];
+        if (!st) return '';
+        const can = st.docs - 10 >= 2;
+        return '<button class="optbtn" style="' + (can ? '' : 'opacity:.5') + '" onclick="HK_UI.fireDept(\'' + d.id + '\')">' +
+          '<div class="t"><span>' + d.name + '</span><span class="fx">' + st.docs + ' 人</span></div>' +
+          '<div class="d">' + (can ? '解聘 10 名 → 剩余 ' + (st.docs - 10) + ' 人' : '只有 ' + st.docs + ' 人，不能解聘 10 名') + '</div></button>';
+      }).join('');
+      this.openSheet('<span class="kicker" style="background:var(--red)">解雇</span>' +
+        '<div class="sheet-title mt8">从哪个科室减人？</div>' +
+        '<div class="sheet-sub">减完后该科室产出会下降。全院医生不能少于 100 人。</div>' + rows);
+    },
+
+    fireDept(deptId) {
+      const r = E.fire(this.state, 'doc', 10, deptId);
+      this.toast(r.msg);
+      if (r.ok) { this.afterChange(); this.openFireDept(); }
     },
     antibiotic() { const r = E.antibioticCampaign(this.state); this.toast(r.msg); if (r.ok) this.afterChange(); },
     collect() { const r = E.collectProcurement(this.state); this.toast(r.msg); if (r.ok) this.afterChange(); },
