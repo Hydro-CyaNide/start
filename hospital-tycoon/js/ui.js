@@ -76,6 +76,7 @@
         else if (demo === 'staff') { this.switchView('staff'); }
         else if (demo === 'fire') { this.switchView('staff'); this.openFire(); }
         else if (demo === 'firedoc') { this.switchView('staff'); this.openFireDept(); }
+        else if (demo === 'undo') { this.state._snap = JSON.stringify(this.state); this.undo(); }
         else if (demo === 'ending') { this.state.over = { type: 'bankrupt', title: '资金链断裂', text: '工资发不出来了。卫健委工作组进驻，医院进入托管程序。\n\n三个月后，医院被并入申州市中心医院，门口换了块牌子：「申州市中心医院（西院区）」。老周在朋友圈转了这条新闻，配文「早说了」——他确实在第一次院务会上提过这个预算缺口，只是当时大家都觉得，还能再撑撑。' }; this.showEnding(); }
         else if (demo === 'ending_ins') { this.state.over = { type: 'insurance', title: '医保协议中止', text: '因严重违规，医保经办机构中止服务协议。门诊量断崖式下跌。\n\n半年后，门诊楼三层以上全部关闭。导医台只剩一个人，原来排到楼梯口的队伍，现在连个影子都没有。' }; this.showEnding(); }
         else if (demo === 'ending_rep') { this.state.over = { type: 'reputation', title: '信任崩塌', text: '投诉、纠纷、舆情接连不断。你被免职的那天，门口没有一个人送。\n\n新院长上任第一件事，是把大厅那块「厚德精医」的匾摘下来，重新刷了一遍。' }; this.showEnding(); }
@@ -572,6 +573,15 @@
     },
 
     undo() {
+      if (!this.state._snap) { this.toast('没有可撤销的回合'); return; }
+      this.openModal('<div class="center"><span class="kicker orange">撤销</span></div>' +
+        '<div class="ending-title" style="font-size:20px">重开本回合？</div>' +
+        '<div class="ending-text">本周的所有操作会被撤销，回到本周开始的状态。已经处理过的事件会重新触发。</div>' +
+        '<button class="btn block mt16" onclick="HK_UI.closeModal();HK_UI.doUndo()">确认撤销</button>' +
+        '<button class="btn ghost block mt8" onclick="HK_UI.closeModal()">取消</button>');
+    },
+
+    doUndo() {
       const s = this.state;
       if (!s._snap) { this.toast('没有可撤销的回合'); return; }
       const snap = JSON.parse(s._snap);
