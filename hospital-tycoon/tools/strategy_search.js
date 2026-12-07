@@ -1,4 +1,4 @@
-require('../js/data.js');
+﻿require('../js/data.js');
 require('../js/content.js');
 require('../js/engine.js');
 const E = globalThis.HK_ENGINE;
@@ -94,13 +94,13 @@ const results = [];
 for (let bits = 0; bits < 128; bits++) {
   for (let g = 0; g < 4; g++) {
     const cfg = build(bits, g);
-    const r = score(cfg, [11]);
+    const r = score(cfg, [11, 42, 77]);
     results.push({ bits, g, cfg, ...r });
   }
 }
 results.sort((a, b) => b.grade - a.grade);
 
-console.log('=== 全组合 Top 10（quality + 病例激进，1 seed） ===');
+console.log('=== 全组合 Top 10（quality + 病例激进，3 seeds 平均） ===');
 results.slice(0, 10).forEach((r, i) => {
   const on = FLAGS.filter((f, j) => r.bits & (1 << j)).map(f => NAMES[f]).join('+') || '无';
   console.log(`${i + 1}. ${r.grade.toFixed(1)} 分  资金 ${Math.round(r.money)}  ${on}  集团${r.g}  专科 ${r.specs.toFixed(1)} 个`);
