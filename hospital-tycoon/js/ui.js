@@ -1,4 +1,4 @@
-﻿/* =========================================================
+/* =========================================================
    仁心与 KPI — UI 层
    ========================================================= */
 (function (global) {
@@ -44,6 +44,8 @@
       if (isNew) { if (!this.param('nointro')) setTimeout(() => this.showIntro(), 700); }
       else setTimeout(() => this.checkPending(), 600);
       window.addEventListener('resize', () => global.HK_ISO.resize());
+      window.addEventListener('orientationchange', () => { setTimeout(() => global.HK_ISO.resize(), 120); setTimeout(() => global.HK_ISO.resize(), 500); });
+      if (window.visualViewport) window.visualViewport.addEventListener('resize', () => global.HK_ISO.resize());
       document.addEventListener('visibilitychange', () => { if (document.hidden) this.save(); });
       setTimeout(() => {
         const v = this.param('view');
@@ -53,6 +55,8 @@
         else if (demo === 'advance') this.doAdvance();
         else if (demo === 'event') { this.state.pendingEvent = this.state.pendingEvent || { event: true, id: 'flycheck' }; this.openEvent(); }
         else if (demo === 'save') this.openSave();
+        else if (demo === 'menu') this.openMenu();
+        else if (demo === 'restart') this.confirmRestart();
         else if (demo === 'achievements') this.openAchievements();
         else if (demo === 'dept') this.openDept('cardio');
         else if (demo === 'build') this.openBuilding('research');
@@ -99,7 +103,7 @@
 
     dateLabel() {
       const w = this.state.week;
-      const y = 2026 + Math.floor((w - 1) / 52);
+      const y = 2027 + Math.floor((w - 1) / 52);
       const m = Math.min(12, Math.floor(((w - 1) % 52) / 4.33) + 1);
       return y + ' 年 ' + m + ' 月';
     },
@@ -431,10 +435,27 @@
     renderReportIfOpen() { if (this.view === 'report') this.renderReport(); },
 
     /* ---------------- 事件 ---------------- */
+    avatarFor(ev) {
+      const who = ev.who || '', tag = ev.tag || '';
+      let key = 'p1';
+      if (/高见|医保/.test(who) || tag === '医保') key = 'p5';
+      else if (/赵铁柱|外科|手术/.test(who)) key = 'p2';
+      else if (/孙梅|护理|护士/.test(who)) key = 'p4';
+      else if (/小林|规培/.test(who)) key = 'p3';
+      else if (/王德发|患者/.test(who)) key = 'p6';
+      else if (/院长|院办|宣传|纪检/.test(who)) key = 'p1';
+      else if (tag === '医疗') key = 'p2';
+      else if (tag === '人力') key = 'p4';
+      else if (tag === '舆情') key = 'p1';
+      else if (tag === '政策') key = 'p1';
+      else if (tag === '机遇') key = 'p5';
+      return 'assets/portraits/' + key + '.webp';
+    },
+
     openEvent() {
       const ev = E.getEvent(this.state);
       if (!ev) { this.state.pendingEvent = null; return; }
-      const ava = AVA[ev.tag] || 'assets/portraits/p1.webp';
+      const ava = this.avatarFor(ev);
       const opts = ev.options.map((o, i) => {
         return '<button class="optbtn" onclick="HK_UI.chooseEvent(' + i + ')">' +
           '<div class="t"><span>' + o.label + '</span></div>' +
@@ -492,8 +513,15 @@
       this.openModal(html);
     },
 
+    confirmRestart() {
+      this.openModal('<div class="center"><span class="kicker" style="background:var(--red)">危险操作</span></div>' +
+        '<div class="ending-title" style="font-size:20px">重新开始？</div>' +
+        '<div class="ending-text">当前存档会被清空，无法撤销。建议先在「存档码」里复制一份备份。</div>' +
+        '<button class="btn block mt16" style="background:var(--red)" onclick="HK_UI.restart()">确认清空并重开</button>' +
+        '<button class="btn ghost block mt8" onclick="HK_UI.closeModal()">取消</button>');
+    },
+
     restart() {
-      if (!confirm('重新开始将清空当前存档，确定吗？')) return;
       localStorage.removeItem(KEY);
       location.reload();
     },
@@ -505,6 +533,7 @@
         '<div class="card mt12">' +
         '<button class="menu-item" onclick="HK_UI.openSave()"><span><i class="ic">⇄</i>存档码</span><span>跨设备继承</span></button>' +
         '<button class="menu-item" onclick="HK_UI.openAchievements()"><span><i class="ic">★</i>成就</span><span>' + s.achievements.length + ' / ' + C.ACHIEVEMENTS.length + '</span></button>' +
+        '<button class="menu-item" onclick="HK_UI.confirmRestart()"><span><i class="ic">↺</i>重新开始</span><span>清空当前进度</span></button>' +
         '<button class="menu-item" onclick="HK_UI.openGuide()"><span><i class="ic">?</i>怎么玩</span><span>3 分钟上手</span></button>' +
         '<button class="menu-item" onclick="HK_UI.openAbout()"><span><i class="ic">i</i>关于</span><span>v1.0</span></button>' +
         '</div>');
