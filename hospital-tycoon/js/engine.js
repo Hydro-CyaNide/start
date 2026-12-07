@@ -769,6 +769,7 @@
     copy.log = (s.log || []).slice(0, 12);
     copy.weekReport = null;
     copy.pendingEvent = s.pendingEvent || null;
+    delete copy._snap;
     return JSON.stringify(copy);
   }
   function deserialize(str) {

@@ -1,4 +1,4 @@
-/* =========================================================
+﻿/* =========================================================
    仁心与 KPI — UI 层
    ========================================================= */
 (function (global) {
@@ -571,10 +571,29 @@
         '<button class="btn block mt16" onclick="HK_UI.closeModal()' + (s.over ? ';HK_UI.showEnding()' : '') + '">继续</button>');
     },
 
+    undo() {
+      const s = this.state;
+      if (!s._snap) { this.toast('没有可撤销的回合'); return; }
+      const snap = JSON.parse(s._snap);
+      delete snap._snap;
+      Object.keys(s).forEach(k => { if (!(k in snap)) delete s[k]; });
+      Object.assign(s, snap);
+      s._snap = null;
+      this.closeSheet();
+      this.closeModal();
+      this.toast('已回到本周开始');
+      this.renderHUD();
+      if (this.view === 'dept') this.renderDept();
+      if (this.view === 'staff') this.renderStaff();
+      if (this.view === 'report') this.renderReport();
+      this.save();
+    },
+
     doAdvance() {
       const s = this.state;
       const report = E.advance(s, this.strategy);
       if (!report) { this.showEnding(); return; }
+      s._snap = JSON.stringify(s);
       this.save();
       this.renderHUD();
       if (this.view === 'dept') this.renderDept();
