@@ -72,6 +72,7 @@
         else if (demo === 'restart') this.confirmRestart();
         else if (demo === 'achievements') this.openAchievements();
         else if (demo === 'dept') this.openDept('cardio');
+        else if (demo === 'dept6') { this.state.depts.cardio.tech = 5; this.openDept('cardio'); }
         else if (demo === 'build') this.openBuilding('research');
         else if (demo === 'staff') { this.switchView('staff'); }
         else if (demo === 'fire') { this.switchView('staff'); this.openFire(); }
@@ -227,7 +228,10 @@
       if (!d || !st) return;
       const o = E.deptOutput(s, d);
       const upCost = E.DEPT_UPGRADE[st.level] || 0;
-      const trainCost = 300 + st.level * 120;
+      const trainLv = (st.tech || 0) + 1;
+      const trainCost = 260 + st.level * 100 + (st.tech || 0) * 80;
+      const isRobotTech = trainLv >= 6;
+      const canTrain = !isRobotTech || !!s.buildings.robot;
       const html = '<div class="split"><span class="kicker blue">' + d.cat + '</span><span class="pill">Lv.' + st.level + '</span></div>' +
         '<div class="sheet-title mt8">' + d.name + '</div>' +
         '<div class="sheet-sub">' + d.tech.join(' · ') + '</div>' +
@@ -251,7 +255,11 @@
         '</div>' +
         '<button class="btn block mt12" onclick="HK_UI.upgrade(\'' + id + '\')" ' + (st.level >= 5 ? 'disabled' : '') + '>' +
         (st.level >= 5 ? '已满级' : '升级到 Lv.' + (st.level + 1) + ' · ' + fmt(upCost) + ' 万') + '</button>' +
-        '<button class="btn line block mt8" onclick="HK_UI.train(\'' + id + '\')">引进技术：' + d.next + ' · ' + fmt(trainCost) + ' 万</button>' +
+        '<button class="btn line block mt8" onclick="HK_UI.train(\'' + id + '\')" ' + (canTrain ? '' : 'disabled') + '>' +
+        (isRobotTech
+          ? (canTrain ? '引进机器人辅助手术 · ' + fmt(trainCost) + ' 万' : '机器人辅助手术（需数智手术中心）')
+          : '引进技术：' + d.next + ' · ' + fmt(trainCost) + ' 万') +
+        '</button>' +
         '<button class="btn ghost block mt8" onclick="HK_UI.openSpecialty(\'' + id + '\')">申报重点专科</button>' +
         '<button class="btn ghost block mt8" onclick="HK_UI.focus(\'' + id + '\')">' + (st.focus ? '取消重点发展' : '设为重点发展科室') + '</button>';
       this.openSheet(html);
