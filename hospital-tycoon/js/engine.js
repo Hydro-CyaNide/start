@@ -1,4 +1,4 @@
-﻿/* =========================================================
+/* =========================================================
    仁心与 KPI — 核心引擎（无 DOM 依赖）
    ========================================================= */
 (function (global) {
@@ -631,15 +631,20 @@
     const d = DATA().DEPTS.find(x => x.id === id);
     const st = s.depts[id];
     if (!d || !st) return { ok: false };
-    if ((st.tech || 0) >= 6) return { ok: false, msg: '技术已到顶' };
+    const lv = (st.tech || 0) + 1;
+    if (lv > 6) return { ok: false, msg: '技术已到顶' };
+    if (lv === 6 && !s.buildings.robot) {
+      return { ok: false, msg: '第 6 级是机器人辅助手术，需要先建数智手术中心' };
+    }
     const cost = 260 + st.level * 100 + (st.tech || 0) * 80;
     if (s.money < cost) return { ok: false, msg: '资金不足' };
     s.money -= cost;
-    st.tech = (st.tech || 0) + 1;
+    st.tech = lv;
     s.rep = clamp(s.rep + 2, 0, 99);
     s.comp = clamp(s.comp + 1, 0, 99);
     st.docs += 3; s.docs += 3;
-    return { ok: true, msg: '引进技术：' + d.next + '（技术等级 ' + st.tech + '）' };
+    const name = lv >= 6 ? '机器人辅助手术' : d.next;
+    return { ok: true, msg: '引进技术：' + name + '（技术等级 ' + lv + '/6）' };
   }
 
   function antibioticCampaign(s) {

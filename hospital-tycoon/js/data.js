@@ -40,11 +40,11 @@
     { id:'gs', name:'普通外科', cat:'外科', abbr:'普外', beds:110, docs:32, nurses:58, cmi:1.32, alos:6.5, op:560, out:78, rev:110, four:0.32,
       tech:['腹腔镜','胃癌根治','肝癌切除'], next:'胰十二指肠切除', color:'#4C8C6A' },
     { id:'ortho', name:'骨科', cat:'外科', abbr:'骨科', beds:120, docs:34, nurses:62, cmi:1.45, alos:7.8, op:520, out:72, rev:120, four:0.42,
-      tech:['关节置换','脊柱内固定','关节镜'], next:'椎间孔镜/机器人辅助', color:'#6A8C4C' },
+      tech:['关节置换','脊柱内固定','关节镜'], next:'椎间孔镜', color:'#6A8C4C' },
     { id:'ns', name:'神经外科', cat:'外科', abbr:'神外', beds:60, docs:20, nurses:38, cmi:1.68, alos:10.2, op:240, out:42, rev:70, four:0.55,
       tech:['开颅','动脉瘤夹闭','神经导航'], next:'脑干肿瘤手术', color:'#5C6E9C' },
     { id:'uro', name:'泌尿外科', cat:'外科', abbr:'泌尿', beds:56, docs:18, nurses:30, cmi:1.22, alos:5.8, op:380, out:44, rev:60, four:0.35,
-      tech:['TURP','输尿管软镜','腹腔镜'], next:'机器人辅助前列腺癌根治', color:'#4C9C9C' },
+      tech:['TURP','输尿管软镜','腹腔镜'], next:'腹腔镜前列腺癌根治', color:'#4C9C9C' },
     { id:'cts', name:'心胸外科', cat:'外科', abbr:'胸外', beds:50, docs:16, nurses:32, cmi:1.72, alos:9.5, op:260, out:36, rev:75, four:0.62,
       tech:['胸腔镜','冠脉搭桥','瓣膜置换'], next:'TAVR / 主动脉夹层', color:'#9C5C5C' },
     { id:'vasc', name:'血管外科', cat:'外科', abbr:'血管', beds:30, docs:10, nurses:18, cmi:1.40, alos:7.0, op:220, out:26, rev:45, four:0.40,
@@ -546,6 +546,85 @@
         { k:'lap', label:'腹腔镜胆囊切除', desc:'首选，48 小时内手术', rev:2.4, cost:1.8, risk:0.03, cmi:0.02, sat:2 },
         { k:'cons', label:'抗感染 + 择期手术', desc:'稳，但可能复发', rev:1.4, cost:0.8, risk:0.05, cmi:0.01, sat:1 },
         { k:'ref', label:'转诊', desc:'建议转上级医院', rev:0, cost:0, risk:0, rep:-3, sat:-4 }
+      ] },
+    { id:'robotic_whipple', req:'robot', dept:'gs', dx:'胰头癌（机器人辅助切除）', drg:'消化系统 · 胰十二指肠切除', weight:3.6, cost:11.5, rev:12.8, los:15, risk:0.10, four:true,
+      note:'58 岁男性，胰头占位 3cm，无血管侵犯。',
+      options:[
+        { k:'robot', label:'机器人辅助胰十二指肠切除', desc:'出血少，住院日短', rev:12.8, cost:11.5, risk:0.10, cmi:0.13, sat:2 },
+        { k:'open', label:'开腹手术', desc:'稳妥，创伤大', rev:11.7, cost:10.8, risk:0.12, cmi:0.10, sat:1 },
+        { k:'ref', label:'转诊', desc:'建议转肝胆胰中心', rev:0, cost:0, risk:0, rep:-5, sat:-6 }
+      ] },
+
+    { id:'robotic_lung', req:'robot', dept:'cts', dx:'右肺中叶腺癌（机器人辅助肺叶切除）', drg:'呼吸系统 · 胸腔镜肺叶切除', weight:2.9, cost:8.5, rev:9.8, los:7, risk:0.05, four:true,
+      note:'61 岁男性，体检发现 2.2cm 结节，肺功能可耐受。',
+      options:[
+        { k:'robot', label:'机器人辅助肺叶切除', desc:'淋巴结清扫更精细', rev:9.8, cost:8.5, risk:0.05, cmi:0.10, sat:2 },
+        { k:'vats', label:'胸腔镜肺叶切除', desc:'便宜，视野受限', rev:8.5, cost:7.2, risk:0.06, cmi:0.06, sat:1 },
+        { k:'ref', label:'转诊', desc:'建议转胸外科中心', rev:0, cost:0, risk:0, rep:-5, sat:-6 }
+      ] },
+
+    { id:'robotic_gastric', req:'robot', dept:'gs', dx:'胃癌（机器人辅助根治）', drg:'消化系统 · 胃癌根治', weight:3.0, cost:7.0, rev:8.6, los:9, risk:0.05, four:true,
+      note:'55 岁女性，胃体癌 T2N1M0。',
+      options:[
+        { k:'robot', label:'机器人辅助根治 + D2 清扫', desc:'清扫更彻底', rev:8.6, cost:7.0, risk:0.05, cmi:0.10, sat:2 },
+        { k:'lap', label:'腹腔镜根治', desc:'便宜，学习曲线长', rev:7.4, cost:6.0, risk:0.06, cmi:0.06, sat:1 },
+        { k:'ref', label:'转诊', desc:'建议转胃肠肿瘤中心', rev:0, cost:0, risk:0, rep:-5, sat:-6 }
+      ] },
+
+    { id:'cart', req:'cancer', dept:'hema', dx:'复发难治性弥漫大 B 细胞淋巴瘤（CAR-T）', drg:'血液 · 细胞免疫治疗', weight:4.5, cost:18.0, rev:21.0, los:21, risk:0.12, four:false,
+      note:'42 岁男性，二线化疗失败，符合 CAR-T 适应证。',
+      options:[
+        { k:'cart', label:'CAR-T 细胞治疗', desc:'一次性治愈机会，但细胞因子风暴风险', rev:21.0, cost:18.0, risk:0.12, cmi:0.20, sat:2 },
+        { k:'chemo', label:'挽救化疗', desc:'便宜，缓解率低', rev:9.0, cost:6.5, risk:0.08, cmi:0.05, sat:1 },
+        { k:'ref', label:'转诊', desc:'建议转血液肿瘤中心', rev:0, cost:0, risk:0, rep:-6, sat:-6 }
+      ] },
+
+    { id:'sbrt', req:'cancer', dept:'onco', dx:'肝细胞癌（SBRT 立体定向放疗）', drg:'肿瘤 · 放射治疗', weight:2.6, cost:6.5, rev:8.0, los:14, risk:0.05, four:false,
+      note:'67 岁男性，乙肝背景，单个 3.5cm 病灶，不适合手术。',
+      options:[
+        { k:'sbrt', label:'SBRT 立体定向放疗', desc:'无创，需精准定位', rev:8.0, cost:6.5, risk:0.05, cmi:0.08, sat:2 },
+        { k:'tace', label:'TACE 介入', desc:'常规，需多次', rev:7.2, cost:5.8, risk:0.06, cmi:0.06, sat:1 },
+        { k:'ref', label:'转诊', desc:'建议转肝癌中心', rev:0, cost:0, risk:0, rep:-5, sat:-6 }
+      ] },
+
+    { id:'twins', req:'maternal', dept:'obgyn', dx:'双胎妊娠（32 周早产）', drg:'妊娠 · 双胎剖宫产', weight:2.8, cost:7.5, rev:9.2, los:20, risk:0.10, four:false,
+      note:'31 岁女性，双胎，32 周出现规律宫缩，宫颈管缩短。',
+      options:[
+        { k:'cs', label:'急诊剖宫产 + NICU', desc:'母婴安全，费用高', rev:9.2, cost:7.5, risk:0.10, cmi:0.09, sat:2 },
+        { k:'tocolysis', label:'保胎治疗', desc:'争取孕周，可能失败', rev:4.2, cost:2.8, risk:0.16, cmi:0.02, sat:1 },
+        { k:'ref', label:'转诊', desc:'建议转危重孕产妇中心', rev:0, cost:0, risk:0, rep:-5, sat:-6 }
+      ] },
+
+    { id:'pregheart', req:'maternal', dept:'obgyn', dx:'妊娠合并先天性心脏病', drg:'妊娠 · 高危剖宫产', weight:3.0, cost:8.0, rev:9.6, los:12, risk:0.12, four:true,
+      note:'29 岁女性，孕 34 周，房间隔缺损修补术后，心功能 II 级。',
+      options:[
+        { k:'mdt', label:'心内 + 产科 + 麻醉 MDT 剖宫产', desc:'多学科保障', rev:9.6, cost:8.0, risk:0.12, cmi:0.10, sat:2 },
+        { k:'ref', label:'转诊', desc:'建议转省级危重孕产妇中心', rev:0, cost:0, risk:0, rep:-5, sat:-6 },
+        { k:'cons', label:'继续妊娠，严密监测', desc:'风险高', rev:5.2, cost:3.4, risk:0.18, cmi:0.04, sat:0 }
+      ] },
+
+    { id:'severe_rehab', req:'rehab', dept:'rehab', dx:'重症脑外伤后康复', drg:'康复 · 重症康复', weight:1.8, cost:4.5, rev:5.6, los:40, risk:0.03, four:false,
+      note:'45 岁男性，颅脑外伤术后 2 个月，意识模糊，气管切开状态。',
+      options:[
+        { k:'inp', label:'重症康复病房 2 个月', desc:'需呼吸治疗师、康复治疗师', rev:5.6, cost:4.5, risk:0.03, cmi:0.05, sat:1 },
+        { k:'ref', label:'转康复专科医院', desc:'更专业，但会流失病人', rev:1.8, cost:1.0, risk:0.02, cmi:0.01, sat:-2 },
+        { k:'out', label:'门诊康复 + 家庭护理', desc:'省钱，效果差', rev:2.0, cost:1.2, risk:0.05, cmi:0, sat:-1 }
+      ] },
+
+    { id:'dysphagia', req:'rehab', dept:'rehab', dx:'脑卒中后吞咽障碍', drg:'康复 · 吞咽功能训练', weight:1.1, cost:2.2, rev:3.0, los:20, risk:0.02, four:false,
+      note:'70 岁男性，脑梗后饮水呛咳，洼田饮水试验 3 级。',
+      options:[
+        { k:'train', label:'吞咽功能训练 + 电刺激', desc:'恢复经口进食', rev:3.0, cost:2.2, risk:0.02, cmi:0.02, sat:2 },
+        { k:'tube', label:'留置鼻胃管', desc:'简单，但生活质量差', rev:1.8, cost:1.0, risk:0.03, cmi:0, sat:-1 },
+        { k:'ref', label:'转诊', desc:'建议转康复专科', rev:0, cost:0, risk:0, rep:-3, sat:-4 }
+      ] },
+
+    { id:'vip_surgery', req:'international', dept:'gs', dx:'腹腔镜胆囊切除（特需）', drg:'消化系统 · 腹腔镜胆囊切除', weight:2.4, cost:6.0, rev:12.0, los:6, risk:0.03, four:true,
+      note:'企业高管，胆囊结石反复发作，要求特需病房和指定专家。',
+      options:[
+        { k:'vip', label:'特需病房 + 专家主刀', desc:'自费，不走医保', rev:12.0, cost:6.0, risk:0.03, cmi:0.08, sat:3 },
+        { k:'normal', label:'普通病房', desc:'按医保结算', rev:7.5, cost:5.0, risk:0.03, cmi:0.06, sat:0 },
+        { k:'ref', label:'转诊', desc:'建议去私立医院', rev:0, cost:0, risk:0, rep:-3, sat:-4 }
       ] }
   ];
   // 病例收入上调 20%，让收治亏损从约 6 万降到 3 万以内（仍为负）

@@ -175,7 +175,7 @@
       global.HK_DATA.BUILDINGS.forEach(b => {
         items.push({ d: b.gx + b.gy + b.w + b.d, kind: 'b', b, built: !!s.buildings[b.id] });
       });
-      const trees = [[0.4, 0.4], [1.4, 1.2], [9.5, 0.5], [9.4, 9.4], [0.5, 9.5], [2.6, 9.4], [5.6, 9.4], [9.4, 2.6], [0.6, 6.4]];
+      const trees = [[0.4, 0.4], [1.4, 1.2], [9.5, 0.5], [0.5, 9.5], [2.6, 9.4], [5.6, 9.4], [9.4, 2.6], [0.6, 6.4]];
       trees.forEach(t => items.push({ d: t[0] + t[1] + 0.1, kind: 't', x: t[0], y: t[1] }));
       items.push({ d: 10.4 + 4.8, kind: 'amb', x: 8.85, y: 4.55 });
       this.people.forEach(p => {
