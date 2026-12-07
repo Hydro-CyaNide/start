@@ -357,7 +357,7 @@
       this.doAdvance();
     },
 
-    openCases() {
+    openCases(keep) {
       const s = this.state;
       const cards = s.cases.map(c => {
         const done = c.choice != null;
@@ -390,11 +390,11 @@
         cards +
         '<div class="section-title">本周策略</div><div class="row2" style="flex-wrap:wrap;gap:6px">' + strategies + '</div>' +
         '<button class="btn block orange mt16" onclick="HK_UI.confirmAdvance()" ' + (allDone ? '' : '') + '>' +
-        (allDone ? '推进本周' : '未决策的按转诊处理，推进') + '</button>');
+        (allDone ? '推进本周' : '未决策的按转诊处理，推进') + '</button>', keep);
     },
 
-    setStrategy(k) { this.strategy = k; this.openCases(); },
-    chooseCase(uid, idx) { E.resolveCase(this.state, uid, idx); this.openCases(); },
+    setStrategy(k) { this.strategy = k; this.openCases(true); },
+    chooseCase(uid, idx) { E.resolveCase(this.state, uid, idx); this.openCases(true); },
 
     confirmAdvance() {
       this.closeSheet();
@@ -632,10 +632,12 @@
     },
 
     /* ---------------- 通用 ---------------- */
-    openSheet(html) {
-      $('#sheet').innerHTML = html;
+    openSheet(html, keepScroll) {
+      const el = $('#sheet');
+      const sc = keepScroll ? el.scrollTop : 0;
+      el.innerHTML = html;
+      el.scrollTop = sc;
       $('#sheet-wrap').classList.add('on');
-      $('#sheet').scrollTop = 0;
     },
     closeSheet() { $('#sheet-wrap').classList.remove('on'); },
     openModal(html) {

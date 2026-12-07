@@ -9,7 +9,7 @@
   const H = 32;
 
   const ROADS = [
-    { axis: 'x', at: 2.5 }, { axis: 'x', at: 5.5 }, { axis: 'x', at: 8.5 },
+    { axis: 'x', at: 2.5 }, { axis: 'x', at: 5.6 }, { axis: 'x', at: 8.5 },
     { axis: 'y', at: 2.5 }, { axis: 'y', at: 5.5 }
   ];
 
@@ -93,7 +93,7 @@
       this.ox = r.width / 2 - 18;
       const mapH = sceneH * this.scale;
       const bh = maxH * this.scale;
-      this.oy = Math.max(bh + 12, (r.height - 90 - (mapH + bh)) / 2 + bh + 4);
+      this.oy = Math.max(bh + 8, (r.height - 90 - (mapH + bh)) / 2 + bh - 38);
       this.ready = true;
       this.draw();
     },
@@ -105,14 +105,14 @@
 
     spawnPeople() {
       this.people = [];
-      for (let i = 0; i < 20; i++) this.people.push(this.newPerson());
+      for (let i = 0; i < 30; i++) this.people.push(this.newPerson());
     },
     newPerson() {
       const palette = ['#2E6FD9', '#F08A3C', '#3FA66A', '#D64545', '#8A94A6', '#C9A227', '#6B7FD1'];
       const road = ROADS[Math.floor(Math.random() * ROADS.length)];
       return {
-        road, t: Math.random(),
-        sp: 0.0011 + Math.random() * 0.0012, ph: Math.random() * 6.28,
+        road, t: Math.random(), dir: Math.random() < 0.5 ? 1 : -1,
+        sp: 0.0014 + Math.random() * 0.0014, ph: Math.random() * 6.28,
         c: palette[Math.floor(Math.random() * palette.length)]
       };
     },
@@ -124,9 +124,10 @@
     },
     updatePeople() {
       this.people.forEach(p => {
-        p.t += p.sp;
-        if (p.t > 1.04) p.t = -0.04;
-        p.ph += 0.16;
+        p.t += p.sp * p.dir;
+        if (p.t > 1.02) { p.t = 1.02; p.dir = -1; }
+        if (p.t < -0.02) { p.t = -0.02; p.dir = 1; }
+        p.ph += 0.18;
       });
     },
 
@@ -163,7 +164,7 @@
       });
       const trees = [[0.4, 0.4], [1.4, 1.2], [9.5, 0.5], [9.4, 9.4], [0.5, 9.5], [2.6, 9.4], [5.6, 9.4], [9.4, 2.6], [0.6, 6.4]];
       trees.forEach(t => items.push({ d: t[0] + t[1] + 0.1, kind: 't', x: t[0], y: t[1] }));
-      items.push({ d: 9.6 + 5.4, kind: 'amb', x: 8.35, y: 5.15 });
+      items.push({ d: 10.4 + 4.8, kind: 'amb', x: 8.85, y: 4.55 });
       this.people.forEach(p => {
         const pos = this.personPos(p);
         items.push({ d: pos.x + pos.y + 0.01, kind: 'p', p, pos });
@@ -298,12 +299,13 @@
 
       // 名称
       const label = b.name.replace('楼', '').replace('中心', '');
-      const tc = { x: (A2.x + C2.x) / 2, y: (A2.y + C2.y) / 2 };
+      const tx = A2.x + (C2.x - A2.x) * 0.27;
+      const ty = A2.y + (C2.y - A2.y) * 0.27;
       ctx.save();
-      ctx.font = '600 ' + (10.5 * s) + 'px "Microsoft YaHei", sans-serif';
+      ctx.font = '600 ' + (9.5 * s) + 'px "Microsoft YaHei", sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillStyle = 'rgba(27,42,65,.55)';
-      ctx.fillText(label, tc.x, tc.y - (b.h > 1.8 ? 26 : 8) * s);
+      ctx.fillStyle = 'rgba(27,42,65,.62)';
+      ctx.fillText(label, tx, ty + 3 * s);
       ctx.restore();
 
       const pad = 3;
@@ -391,7 +393,8 @@
 
     roofStuff(b, A2, B2, C2, D2, pal) {
       const ctx = this.ctx, s = this.scale;
-      const cx = (A2.x + C2.x) / 2, cy = (A2.y + C2.y) / 2;
+      const cx = A2.x + (C2.x - A2.x) * 0.62;
+      const cy = A2.y + (C2.y - A2.y) * 0.62;
 
       // 红十字（门诊、急诊、住院）
       if (b.id === 'outpatient' || b.id === 'emergency' || b.id === 'inpatient') {
@@ -472,7 +475,7 @@
 
     drawAmbulance(gx, gy) {
       const ctx = this.ctx, s = this.scale;
-      const w = 1.25, d = 0.6, h = 0.5;
+      const w = 1.15, d = 0.5, h = 0.48;
       const A = this.iso(gx, gy), B = this.iso(gx + w, gy), C = this.iso(gx + w, gy + d), D = this.iso(gx, gy + d);
       const bh = h * 28 * s;
       const A2 = this.up(A, bh), B2 = this.up(B, bh), C2 = this.up(C, bh), D2 = this.up(D, bh);

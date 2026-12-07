@@ -35,6 +35,16 @@
             var s2 = E.decode(code);
             if (s2.week !== UI.state.week) throw new Error('roundtrip week mismatch');
           });
+          step('scrollKeep', function () {
+            UI.openCases();
+            var el = document.getElementById('sheet');
+            el.scrollTop = 260;
+            var before = el.scrollTop;
+            UI.chooseCase(UI.state.cases[0].uid, 0);
+            var after = el.scrollTop;
+            if (Math.abs(after - before) > 6) throw new Error('scroll reset ' + before + ' -> ' + after);
+            UI.closeSheet();
+          });
           step('showWeekReport', function () { UI.showWeekReport(UI.state.weekReport || { week: 1, profit: 0, margin: 0, op: 0, out: 0, surg: 0, rev: 0, cost: 0, four: 0, ddd: 0, cmi: 0, patSat: 0, staffSat: 0, msgs: [] }); UI.closeModal(); });
           UI.switchView('yard');
           var d = document.createElement('div');
