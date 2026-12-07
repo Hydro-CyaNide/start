@@ -22,7 +22,7 @@
   const CONTENT = () => global.HK_CONTENT;
 
   const GRADE_TABLE = [
-    [92, 'A++'], [84, 'A+'], [74, 'A'], [67, 'B+'], [60, 'B'], [52, 'C+'], [0, 'C']
+    [91, 'A++'], [84, 'A+'], [74, 'A'], [67, 'B+'], [60, 'B'], [52, 'C+'], [0, 'C']
   ];
   function gradeOf(score) {
     for (const [min, g] of GRADE_TABLE) if (score >= min) return g;
