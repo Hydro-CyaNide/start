@@ -751,12 +751,15 @@
     else if (s.comp < 20) s.over = { type: 'insurance', title: '医保协议中止', text: '因严重违规，医保经办机构中止服务协议。门诊量断崖式下跌。\n\n半年后，门诊楼三层以上全部关闭。导医台只剩一个人，原来排到楼梯口的队伍，现在连个影子都没有。' };
     else if (s.rep < 15) s.over = { type: 'reputation', title: '信任崩塌', text: '投诉、纠纷、舆情接连不断。你被免职的那天，门口没有一个人送。\n\n新院长上任第一件事，是把大厅那块「厚德精医」的匾摘下来，重新刷了一遍。' };
     else if (s.week > 156) {
-      const hit = (CONTENT().ENDINGS || []).find(e => e.cond(s));
-      if (hit) {
-        s.over = { type: 'finish', title: hit.title, text: hit.text };
-        return;
-      }
       const g = s.gradeScore;
+      // A++ 优先走段位结局，不让特殊结局盖掉顶级评价
+      if (g < 91) {
+        const hit = (CONTENT().ENDINGS || []).find(e => e.cond(s));
+        if (hit) {
+          s.over = { type: 'finish', title: hit.title, text: hit.text };
+          return;
+        }
+      }
       let tail;
       if (g >= 91) tail = '交接那天，市卫健委把「全市公立医院高质量发展示范单位」的牌子钉在了门诊大厅。你在任三年，国考从 C 走到 A++，四级手术占比翻了一倍，CMI 进了全省前十。\n\n新院长是隔壁中心医院调来的，见面第一句话：「这摊子我可不敢乱动。」\n\n老周在食堂碰到你，难得没抱怨，只说：「今天的红烧肉，终于不柴了。」';
       else if (g >= 84) tail = '三年后，申州市第一人民医院在省里的排名从第 18 位挪到了第 9 位。国考 A+，不算顶尖，但在省内拿得出手。\n\n你走那天，人事科的小姑娘抱着纸箱送你到楼下，说：「院长，您下次回来，食堂应该还是那几样。」\n\n你笑了笑，没告诉她，你其实挺想念那碗面。';
