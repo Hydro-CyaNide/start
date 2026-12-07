@@ -758,5 +758,37 @@
     });
   });
 
-  global.HK_CONTENT = { EVENTS, POLICIES, ACHIEVEMENTS, QUOTES, RESEARCH, GROUP, SPECIALTY };
+
+  /* 特殊结局：满足条件时优先于段位结局 */
+  const ENDINGS = [
+    { id:'rich', title:'财大气粗',
+      cond: s => s.money >= 15000,
+      text: '三年的账本最后一次合上：账上躺着一亿五千万。\n\n你走的时候，财务科老吴追出来问：「院长，这钱留着还是花掉？」\n\n你说：「留着，让下一任也睡个安稳觉。」\n\n后来听说，新院长上任第一件事就是把这笔钱划进了基建账户。' },
+
+    { id:'empire', title:'医疗城',
+      cond: s => ['research', 'maternal', 'cancer', 'rehab', 'international', 'robot'].every(k => s.buildings[k]),
+      text: '三年，六栋楼。妇儿中心、肿瘤中心、康复中心、科研楼、国际部、数智手术中心，一栋接一栋从图纸上立起来。\n\n剪彩那天，市领导说了句「这是我市医疗的一张名片」。\n\n你站在人群后面，想起第一年为了批一块地跑的那 17 趟。' },
+
+    { id:'academic', title:'学术高地',
+      cond: s => (((s.research && s.research.score) || 0) >= 100) && Object.keys(s.spec || {}).length >= 5,
+      text: '你走的时候，医院有 5 个省市级重点专科，科研分满分。\n\n心内那个博士的论文曾经被撤稿，后来他重新做了实验，发在了更好的期刊上——新论文的致谢第一行，写给了这家医院。\n\n院里没人知道该怎么评价这件事。你也没说。' },
+
+    { id:'beloved', title:'百姓医院',
+      cond: s => s.rep >= 85 && s.patSat >= 90,
+      text: '三年里，医院没做过一次广告。口碑是门诊大厅里排队的人一个传一个传出来的。\n\n你走那天，门口卖煎饼的大姐问：「院长，听说你不干了？」\n\n你说：「是啊。」\n\n她说：「那以后看病找谁？」' },
+
+    { id:'employer', title:'最佳雇主',
+      cond: s => s.staffSat >= 82,
+      text: '员工满意度 85，是这家医院建院以来最高的。\n\n食堂换了承包商，夜班费涨了 30%，停车位重新划了线。都不是大事，但都是大家念叨了好几年的事。\n\n你走的时候，护士长塞给你一袋橘子。' },
+
+    { id:'hub', title:'区域医疗中心',
+      cond: s => s.group && s.group.tier >= 3,
+      text: '深度托管第三年，集团覆盖了 11 家基层机构。\n\n区里的老百姓不用再往市里跑了——这是你当初签协议时没敢想的事。\n\n签约仪式上，你被安排坐在第三排。' },
+
+    { id:'iron', title:'铁腕院长',
+      cond: s => (s.stats.fired || 0) >= 100,
+      text: '三年，你裁掉了一百多人。\n\n医院的账是平了，但走廊里遇见你，很多人会绕开走。\n\n离任审计那天，人事科递上来一摞材料，最上面那份是劳动仲裁。' }
+  ];
+
+  global.HK_CONTENT = { EVENTS, POLICIES, ACHIEVEMENTS, QUOTES, RESEARCH, GROUP, SPECIALTY, ENDINGS };
 })(typeof window !== 'undefined' ? window : globalThis);
