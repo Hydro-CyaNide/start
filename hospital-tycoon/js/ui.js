@@ -970,9 +970,14 @@
     openSheet(html, keepScroll) {
       const el = $('#sheet');
       const sc = keepScroll ? el.scrollTop : 0;
+      // 先让面板可见，再替换内容，否则隐藏状态下设置 scrollTop 无效
+      $('#sheet-wrap').classList.add('on');
       el.innerHTML = html;
       el.scrollTop = sc;
-      $('#sheet-wrap').classList.add('on');
+      if (!keepScroll) {
+        // 浏览器会做滚动锚定，下一帧再归零一次
+        requestAnimationFrame(() => { el.scrollTop = 0; });
+      }
     },
     closeSheet() { $('#sheet-wrap').classList.remove('on'); },
     openModal(html) {
