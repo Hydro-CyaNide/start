@@ -642,7 +642,7 @@
     const lv = (st.tech || 0) + 1;
     if (lv > 6) return { ok: false, msg: '技术已到顶' };
     if (lv === 6 && !s.buildings.robot && !s.flags.robot) {
-      return { ok: false, msg: '第 6 级是机器人辅助手术，需要先建数智手术中心' };
+      return { ok: false, msg: '第 6 级是机器人辅助手术，需要先引进手术机器人或建成数智手术中心' };
     }
     const cost = 260 + st.level * 100 + (st.tech || 0) * 80;
     if (s.money < cost) return { ok: false, msg: '资金不足' };

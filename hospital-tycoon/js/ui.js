@@ -191,7 +191,7 @@
           '<div class="sheet-title mt8">' + b.name + '</div>' +
           '<div class="sheet-sub">' + b.desc + '</div>' +
           '<div class="card mt12"><div class="split"><span class="small muted">建设投资</span><b>' + fmt(price) + ' 万' + ((id === 'robot' && s.flags.robot) ? '（已有设备，付差价）' : '') + '</b></div>' +
-          '<div class="split mt8"><span class="small muted">建成效果</span><b>' + b.effect + '</b></div></div>' +
+          '<div class="split mt8"><span class="small muted">建成效果</span><b>' + ((id === 'robot' && s.flags.robot) ? '外科收入 +10%' : b.effect) + '</b></div></div>' +
           '<button class="btn block orange mt12" onclick="HK_UI.build(\'' + id + '\')" ' + (can ? '' : 'disabled') + '>' +
           (can ? '开工建设 · ' + fmt(price) + ' 万' : '资金不足') + '</button>';
       }
@@ -260,7 +260,7 @@
         (st.level >= 5 ? '已满级' : '升级到 Lv.' + (st.level + 1) + ' · ' + fmt(upCost) + ' 万') + '</button>' +
         '<button class="btn line block mt8" onclick="HK_UI.train(\'' + id + '\')" ' + (canTrain ? '' : 'disabled') + '>' +
         (isRobotTech
-          ? (canTrain ? '引进机器人辅助手术 · ' + fmt(trainCost) + ' 万' : '机器人辅助手术（需数智手术中心）')
+          ? (canTrain ? '引进机器人辅助手术 · ' + fmt(trainCost) + ' 万' : '机器人辅助手术（需要手术机器人）')
           : '引进技术：' + d.next + ' · ' + fmt(trainCost) + ' 万') +
         '</button>' +
         '<button class="btn ghost block mt8" onclick="HK_UI.openSpecialty(\'' + id + '\')">申报重点专科</button>' +
