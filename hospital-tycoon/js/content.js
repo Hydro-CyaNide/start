@@ -1,4 +1,4 @@
-/* =========================================================
+﻿/* =========================================================
    仁心与 KPI — 内容层：事件 / 政策 / 成就 / 台词
    ========================================================= */
 (function (global) {
@@ -467,6 +467,19 @@
     ['麻醉','病人醒了。'],
     ['赵铁柱','你看。']
   ];
+
+  // 事件效果放大：让事件在 1500 万/周的体量里有分量
+  EVENTS.forEach(e => {
+    (e.options || []).forEach(o => {
+      const f = o.eff;
+      if (!f) return;
+      if (f.money && Math.abs(f.money) <= 120) f.money = Math.round(f.money * 2.5);
+      if (f.staff) f.staff = Math.round(f.staff * 1.8);
+      if (f.pat) f.pat = Math.round(f.pat * 1.8);
+      if (f.comp) f.comp = Math.round(f.comp * 1.5);
+      if (f.rep) f.rep = Math.round(f.rep * 1.5);
+    });
+  });
 
   global.HK_CONTENT = { EVENTS, POLICIES, ACHIEVEMENTS, QUOTES };
 })(typeof window !== 'undefined' ? window : globalThis);

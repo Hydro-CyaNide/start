@@ -1,4 +1,4 @@
-/* Node 数值模拟：跑 156 周，观察曲线 */
+﻿/* Node 数值模拟：跑 156 周，观察曲线 */
 require('../js/data.js');
 require('../js/content.js');
 require('../js/engine.js');
@@ -11,13 +11,15 @@ function play(seed, strategy, autoCase, autoEvent, active) {
   for (let i = 0; i < 160 && !s.over; i++) {
     if (active) {
       if (s.week === 1) { E.collectProcurement(s); E.materialControl(s); }
-      if (s.week % 9 === 0) {
-        const ids = Object.keys(s.depts);
-        for (let k = 0; k < 2; k++) {
-          const id = ids[(Math.floor(s.week / 9) * 3 + k) % ids.length];
-          if (s.money > 900) E.upgradeDept(s, id);
-        }
+      if (s.week % 13 === 0 && s.money > 2500) {
+        const D = global.HK_DATA;
+        const best = Object.keys(s.depts).sort((a, b) => {
+          const da = D.DEPTS.find(d => d.id === a), db = D.DEPTS.find(d => d.id === b);
+          return E.deptOutput(s, db).rev - E.deptOutput(s, da).rev;
+        })[0];
+        E.upgradeDept(s, best);
       }
+      if (s.week % 26 === 0 && s.money > 1500) E.hire(s, 'doc', 10);
       if (s.ddd > 41 && s.money > 100 && s.week % 3 === 0) E.antibioticCampaign(s);
       if (s.week % 20 === 0 && (s.flags.salaryRaise || 0) < 2) E.raiseSalary(s);
     }

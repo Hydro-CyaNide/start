@@ -55,6 +55,7 @@
         else if (demo === 'advance') this.doAdvance();
         else if (demo === 'event') { this.state.pendingEvent = this.state.pendingEvent || { event: true, id: 'flycheck' }; this.openEvent(); }
         else if (demo === 'save') this.openSave();
+        else if (demo === 'fast') this.fastForward(10);
         else if (demo === 'menu') this.openMenu();
         else if (demo === 'restart') this.confirmRestart();
         else if (demo === 'achievements') this.openAchievements();
@@ -205,6 +206,7 @@
         '<div class="card mt12">' +
         '<div class="split"><span class="small muted">开放床位</span><b>' + st.beds + ' 张</b></div>' +
         '<div class="split mt8"><span class="small muted">医生</span><b>' + st.docs + ' 人</b></div>' +
+        '<div class="split mt8"><span class="small muted">技术等级</span><b>' + (st.tech || 0) + ' / 6</b></div>' +
         '<div class="split mt8"><span class="small muted">四级手术能力</span><b>' + (d.four * 100).toFixed(0) + '%</b></div>' +
         '<div class="split mt8"><span class="small muted">平均住院日</span><b>' + d.alos.toFixed(1) + ' 天</b></div>' +
         '<div class="split mt8"><span class="small muted">CMI</span><b>' + d.cmi.toFixed(2) + '</b></div>' +
@@ -247,8 +249,8 @@
         '<div class="small muted mt8">夜班、绩效、医患关系、食堂、停车位。降得容易，涨得难。</div>' +
         '</div>' +
         '<div class="section-title">招聘</div>' +
-        '<button class="btn line block" onclick="HK_UI.hire(\'doc\',10)">招聘 10 名医生 · 120 万</button>' +
-        '<button class="btn line block mt8" onclick="HK_UI.hire(\'nurse\',20)">招聘 20 名护士 · 100 万</button>' +
+        '<button class="btn line block" onclick="HK_UI.openHire(\'doc\',10)">招聘 10 名医生 · 200 万</button>' +
+        '<button class="btn line block mt8" onclick="HK_UI.hire(\'nurse\',20)">招聘 20 名护士 · 160 万</button>' +
         '<div class="section-title">薪酬与激励</div>' +
         '<div class="card"><div class="split"><div><div style="font-size:13px;font-weight:700">绩效总量上调</div><div class="small muted mt8">当前 +' + ((s.flags.salaryRaise || 0) * 5) + '%。「两个允许」下，钱从结余里出。</div></div>' +
         '<button class="btn sm orange" onclick="HK_UI.raise()">上调 5%</button></div></div>' +
@@ -260,6 +262,30 @@
     },
 
     hire(kind, n) { const r = E.hire(this.state, kind, n); this.toast(r.msg); if (r.ok) this.afterChange(); },
+
+    openHire(kind, n) {
+      const s = this.state;
+      const rows = D.DEPTS.filter(d => d.cat !== '平台')
+        .map(d => ({ d, st: s.depts[d.id], ratio: s.depts[d.id].docs / d.docs }))
+        .sort((a, b) => a.ratio - b.ratio)
+        .slice(0, 12)
+        .map(({ d, st }) => {
+          const gap = Math.round(d.docs - st.docs);
+          return '<button class="optbtn" onclick="HK_UI.assignHire(\'doc\',' + n + ',\'' + d.id + '\')">' +
+            '<div class="t"><span>' + d.name + '</span><span class="fx">' + (gap > 0 ? '缺 ' + gap + ' 人' : '超编 ' + Math.abs(gap)) + '</span></div>' +
+            '<div class="d">当前 ' + st.docs + ' 人 / 基准 ' + d.docs + ' 人</div></button>';
+        }).join('');
+      this.openSheet('<span class="kicker blue">招聘 · 医生</span>' +
+        '<div class="sheet-title mt8">' + n + ' 名医生分到哪？</div>' +
+        '<div class="sheet-sub">科室医生越接近基准，边际产出越低。补短板，还是强优势？</div>' + rows);
+    },
+
+    assignHire(kind, n, deptId) {
+      const r = E.hire(this.state, kind, n, deptId);
+      this.toast(r.msg);
+      if (r.ok) { this.afterChange(); this.openDept(deptId); }
+      else this.renderHUD();
+    },
     raise() { const r = E.raiseSalary(this.state); this.toast(r.msg); if (r.ok) this.afterChange(); },
     antibiotic() { const r = E.antibioticCampaign(this.state); this.toast(r.msg); if (r.ok) this.afterChange(); },
     collect() { const r = E.collectProcurement(this.state); this.toast(r.msg); if (r.ok) this.afterChange(); },
@@ -390,7 +416,8 @@
         cards +
         '<div class="section-title">本周策略</div><div class="row2" style="flex-wrap:wrap;gap:6px">' + strategies + '</div>' +
         '<button class="btn block orange mt16" onclick="HK_UI.confirmAdvance()" ' + (allDone ? '' : '') + '>' +
-        (allDone ? '推进本周' : '未决策的按转诊处理，推进') + '</button>', keep);
+        (allDone ? '推进本周' : '未决策的按转诊处理，推进') + '</button>' +
+        '<button class="btn ghost block mt8" onclick="HK_UI.fastForward(10)">以当前策略自动推进 10 周 →</button>', keep);
     },
 
     setStrategy(k) { this.strategy = k; this.openCases(true); },
@@ -399,6 +426,44 @@
     confirmAdvance() {
       this.closeSheet();
       setTimeout(() => this.doAdvance(), 120);
+    },
+
+    fastForward(n) {
+      const s = this.state;
+      const start = { week: s.week, money: s.money, four: s.four, cmi: s.cmi, ddd: s.ddd, score: s.gradeScore, grade: s.grade };
+      let profit = 0, weeks = 0;
+      const events = [];
+      for (let i = 0; i < n && !s.over; i++) {
+        (s.cases || []).forEach(c => E.resolveCase(s, c.uid, E.autoPick(c, this.strategy)));
+        const rep = E.advance(s, this.strategy);
+        if (!rep) break;
+        profit += rep.profit;
+        weeks++;
+        const ev = E.getEvent(s);
+        if (ev) { E.applyEvent(s, 0); events.push(ev.title); }
+      }
+      this.save();
+      this.closeSheet();
+      this.renderHUD();
+      this.showFastSummary(start, weeks, profit, events);
+    },
+
+    showFastSummary(start, weeks, profit, events) {
+      const s = this.state;
+      const d = (a, b) => ((b - a >= 0 ? '+' : '') + (b - a).toFixed(1));
+      this.openModal('<div class="wk-head"><div class="wk-week">自动推进 ' + weeks + ' 周</div>' +
+        '<div class="wk-money" style="color:' + (profit >= 0 ? 'var(--green)' : 'var(--red)') + '">' + (profit >= 0 ? '+' : '') + Math.round(profit) + '<small> 万</small></div>' +
+        '<div class="small muted">第 ' + start.week + ' 周 → 第 ' + s.week + ' 周</div></div>' +
+        '<div class="card mt12">' +
+        '<div class="split"><span class="small muted">资金</span><b>' + fmt(s.money) + ' 万</b></div>' +
+        '<div class="split mt8"><span class="small muted">四级手术</span><b>' + s.four.toFixed(1) + '%（' + d(start.four, s.four) + '）</b></div>' +
+        '<div class="split mt8"><span class="small muted">CMI</span><b>' + s.cmi.toFixed(2) + '（' + d(start.cmi, s.cmi) + '）</b></div>' +
+        '<div class="split mt8"><span class="small muted">DDDs</span><b class="' + (s.ddd > 40 ? 'down' : '') + '">' + s.ddd.toFixed(1) + '（' + d(start.ddd, s.ddd) + '）</b></div>' +
+        '<div class="split mt8"><span class="small muted">国考</span><b>' + s.grade + '（' + d(start.score, s.gradeScore) + '）</b></div>' +
+        '</div>' +
+        (events.length ? '<div class="wk-msgs">' + events.map(e => '<div class="wk-msg">' + e + '</div>').join('') + '</div>' : '') +
+        (s.over ? '<div class="result-box">' + s.over.title + '</div>' : '') +
+        '<button class="btn block mt16" onclick="HK_UI.closeModal()' + (s.over ? ';HK_UI.showEnding()' : '') + '">继续</button>');
     },
 
     doAdvance() {
