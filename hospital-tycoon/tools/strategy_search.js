@@ -20,6 +20,20 @@ function pickCase(c, mode) {
   return best;
 }
 
+function trySpecialty(s) {
+  const cands = D.DEPTS.filter(d => d.cat !== '平台')
+    .map(d => ({ id: d.id, score: E.subjectScore(s, d) }))
+    .filter(x => !(s.spec && s.spec[x.id]) && !(s.apps || []).some(a => a.deptId === x.id))
+    .sort((a, b) => b.score - a.score);
+  for (const c of cands) {
+    const level = c.score >= 82 ? 'national' : c.score >= 68 ? 'province' : c.score >= 52 ? 'city' : null;
+    if (!level) continue;
+    const r = E.applySpecialty(s, c.id, level);
+    if (r.ok) return true;
+  }
+  return false;
+}
+
 function play(cfg, seed) {
   const s = E.newState(seed);
   E.genCases(s);
@@ -30,10 +44,11 @@ function play(cfg, seed) {
   while (!s.over && guard++ < 170) {
     (s.cases || []).forEach(c => E.resolveCase(s, c.uid, pickCase(c, cfg.casePick)));
     if (cfg.research && s.week % 8 === 0) {
-      const running = (s.research.projects || []).map(p => p.id);
+      const running = ((s.research && s.research.projects) || []).map(p => p.id);
       const proj = C.RESEARCH.find(p => running.indexOf(p.id) < 0);
       if (proj) E.startResearch(s, proj.id);
     }
+    if (cfg.specialty && s.week % 6 === 0) trySpecialty(s);
     if (cfg.upgrade && s.week % 13 === 0 && s.money > 900) {
       let best = null, bestRev = -1;
       Object.keys(s.depts).forEach(id => {
@@ -53,65 +68,61 @@ function play(cfg, seed) {
   return s;
 }
 
-const SEEDS = [11, 42, 77];
-function score(cfg) {
-  const out = SEEDS.map(sd => play(cfg, sd));
-  const alive = out.filter(s => s.over && s.over.type === 'finish').length;
-  const grade = out.reduce((a, s) => a + s.gradeScore, 0) / out.length;
-  const money = out.reduce((a, s) => a + s.money, 0) / out.length;
-  const week = out.reduce((a, s) => a + s.week, 0) / out.length;
-  return { grade, money, alive, week };
+function score(cfg, seeds) {
+  const list = (seeds || [11]).map(sd => play(cfg, sd));
+  const alive = list.filter(s => s.over && s.over.type === 'finish').length;
+  return {
+    grade: list.reduce((a, s) => a + s.gradeScore, 0) / list.length,
+    money: list.reduce((a, s) => a + s.money, 0) / list.length,
+    alive, n: list.length,
+    specs: list.reduce((a, s) => a + Object.keys(s.spec || {}).length, 0) / list.length,
+    week: list.reduce((a, s) => a + s.week, 0) / list.length
+  };
 }
 
-const base = { strategy: 'normal', casePick: 'safe', eventPick: 1 };
-const ops = [
-  ['集采', { collect: true }],
-  ['控耗材', { material: true }],
-  ['集团 tier1', { group: 1 }],
-  ['集团 tier2', { group: 2 }],
-  ['集团 tier3', { group: 3 }],
-  ['科研', { research: true }],
-  ['升级科室', { upgrade: true }],
-  ['招聘', { hire: true }],
-  ['加薪', { raise: true }],
-  ['病例选激进', { casePick: 'max' }],
-  ['病例全转诊', { casePick: 'ref' }],
-  ['策略=冲量', { strategy: 'volume' }],
-  ['策略=抓质量', { strategy: 'quality' }],
-  ['策略=控成本', { strategy: 'cost' }]
-];
+const FLAGS = ['collect', 'material', 'research', 'upgrade', 'hire', 'raise', 'specialty'];
+const NAMES = { collect: '集采', material: '控耗材', research: '科研', upgrade: '升级', hire: '招聘', raise: '加薪', specialty: '重点专科' };
 
-const rows = [];
-ops.forEach(([name, patch]) => {
-  const cfg = Object.assign({}, base, patch);
-  const r = score(cfg);
-  rows.push({ name, ...r });
-});
-rows.sort((a, b) => b.grade - a.grade);
-console.log('=== 单操作边际收益（对照：全默认） ===');
-rows.forEach(r => {
-  console.log(`${r.name.padEnd(10)} 国考 ${r.grade.toFixed(1).padStart(5)}  资金 ${Math.round(r.money).toString().padStart(6)}  存活 ${r.alive}/3`);
-});
-
-// 贪心：从默认开始，每步加入提升最大的操作
-let cur = Object.assign({}, base);
-let curScore = score(cur);
-const used = {};
-console.log('\n=== 贪心路径 ===');
-console.log(`起点 国考 ${curScore.grade.toFixed(1)} 资金 ${Math.round(curScore.money)}`);
-for (let step = 0; step < 8; step++) {
-  let best = null, bestGain = 0.3;
-  ops.forEach(([name, patch]) => {
-    if (used[name]) return;
-    const cfg = Object.assign({}, cur, patch);
-    const r = score(cfg);
-    const gain = r.grade - curScore.grade;
-    if (gain > bestGain) { bestGain = gain; best = { name, patch, r, cfg }; }
-  });
-  if (!best) break;
-  used[best.name] = 1;
-  cur = best.cfg;
-  curScore = best.r;
-  console.log(`+ ${best.name.padEnd(10)} → 国考 ${best.r.grade.toFixed(1)} 资金 ${Math.round(best.r.money)} 存活 ${best.r.alive}/3`);
+function build(bits, group, strategy, casePick) {
+  const cfg = { strategy: strategy || 'quality', casePick: casePick || 'max', eventPick: 1, group: group || 0 };
+  FLAGS.forEach((f, i) => { cfg[f] = !!(bits & (1 << i)); });
+  return cfg;
 }
-console.log('\n最终组合:', JSON.stringify(cur));
+
+// 全组合：128 种布尔组合 × 4 档集团
+const results = [];
+for (let bits = 0; bits < 128; bits++) {
+  for (let g = 0; g < 4; g++) {
+    const cfg = build(bits, g);
+    const r = score(cfg, [11]);
+    results.push({ bits, g, cfg, ...r });
+  }
+}
+results.sort((a, b) => b.grade - a.grade);
+
+console.log('=== 全组合 Top 10（quality + 病例激进，1 seed） ===');
+results.slice(0, 10).forEach((r, i) => {
+  const on = FLAGS.filter((f, j) => r.bits & (1 << j)).map(f => NAMES[f]).join('+') || '无';
+  console.log(`${i + 1}. ${r.grade.toFixed(1)} 分  资金 ${Math.round(r.money)}  ${on}  集团${r.g}  专科 ${r.specs.toFixed(1)} 个`);
+});
+
+const top = results[0];
+console.log('\n最优组合 3 seed 验证:', score(top.cfg, [11, 42, 77]));
+
+// 从最优组合里逐项去掉，看损失
+console.log('\n=== 最优组合的逐项去除损失 ===');
+FLAGS.forEach((f, i) => {
+  if (!(top.bits & (1 << i))) return;
+  const cfg = Object.assign({}, top.cfg);
+  cfg[f] = false;
+  const r = score(cfg, [11]);
+  console.log(`去掉 ${NAMES[f].padEnd(5)} → ${r.grade.toFixed(1)} 分（-${(top.grade - r.grade).toFixed(1)}）  资金 ${Math.round(r.money)}`);
+});
+
+// 只换策略
+console.log('\n=== 最优组合换策略 ===');
+['normal', 'quality', 'volume', 'cost'].forEach(st => {
+  const cfg = Object.assign({}, top.cfg, { strategy: st });
+  const r = score(cfg, [11]);
+  console.log(`${st.padEnd(8)} → ${r.grade.toFixed(1)} 分  资金 ${Math.round(r.money)}  存活 ${r.alive}/1`);
+});

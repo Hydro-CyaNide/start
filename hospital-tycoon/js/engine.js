@@ -58,7 +58,7 @@
   function deptOutput(s, d) {
     const st = s.depts[d.id];
     if (!st) return { out: 0, op: 0, rev: 0, surg: 0, fourSurg: 0 };
-    const lv = 1 + 0.2 * (st.level - 1);
+    const lv = 1 + 0.15 * (st.level - 1);
     const dm = clamp(0.55 + 0.45 * Math.pow(st.docs / d.docs, 0.72), 0.5, 1.5);
     const bm = d.beds ? clamp(0.6 + 0.4 * Math.pow(st.beds / d.beds, 0.75), 0.5, 1.6) : 1;
     const repM = clamp(0.78 + s.rep / 300 + s.patSat / 1200, 0.7, 1.35);
