@@ -99,6 +99,9 @@
     const gt = (s.group && s.group.tier) || 0;
     const gcfg = CONTENT().GROUP[gt] || { flow: 0, out: 0 };
     rev = rev * (1 + gcfg.flow) * (1 - gcfg.out);
+    // 轻症下转：出院量下降，留下的病例更复杂
+    out = out * (1 - 0.02 * gt);
+    cmiSum = cmiSum * (1 - 0.02 * gt);
     return { op, out, surg, fourSurg, rev, cmiSum, alosSum, bedSum, mul };
   }
 
@@ -179,7 +182,7 @@
     s.four = clamp(s.four + (targetFour - s.four) * 0.2, 0, 60);
     s.caseBonus.four *= 0.8;
 
-    const baseCmi = t.out > 1 ? (t.cmiSum / t.out) * 0.78 : s.cmi;
+    const baseCmi = (t.out > 1 ? (t.cmiSum / t.out) * 0.78 : s.cmi) * (1 + 0.02 * ((s.group && s.group.tier) || 0));
     const targetCmi = baseCmi + s.caseBonus.cmi * 0.12;
     s.cmi = clamp(s.cmi + (targetCmi - s.cmi) * 0.14, 0.5, 1.8);
     s.caseBonus.cmi *= 0.8;
@@ -754,7 +757,7 @@
     const score = subjectScore(s, d);
     if (score < spec.score) return { ok: false, msg: '学科评分 ' + score + '，需 ' + spec.score };
     if (s.money < spec.cost) return { ok: false, msg: '资金不足' };
-    if (expertFree(s) < 3) return { ok: false, msg: '专家不足：申报需要 3 名，当前空闲 ' + expertFree(s) };
+    if (expertFree(s) < 4) return { ok: false, msg: '专家不足：申报需要 4 名，当前空闲 ' + expertFree(s) };
     s.money -= spec.cost;
     s.apps.push({ deptId: id, level, weeks: 8, score });
     return { ok: true, msg: '已提交' + spec.name + '申报，8 周后出结果' };
@@ -766,28 +769,28 @@
     if (!s.research) s.research = { score: 0, projects: [] };
     if (s.research.projects.some(p => p.id === projectId)) return { ok: false, msg: '该项目进行中' };
     if (s.money < proj.cost) return { ok: false, msg: '资金不足' };
-    if (expertFree(s) < 2) return { ok: false, msg: '专家不足：项目需要 2 名，当前空闲 ' + expertFree(s) };
+    if (expertFree(s) < 3) return { ok: false, msg: '专家不足：项目需要 3 名，当前空闲 ' + expertFree(s) };
     s.money -= proj.cost;
     s.research.projects.push({ id: projectId, weeks: proj.weeks });
     return { ok: true, msg: '已启动：' + proj.name };
   }
 
   /* ---------- 专家池 ---------- */
-  const GROUP_EXPERTS = [0, 1, 3, 6, 9];
+  const GROUP_EXPERTS = [0, 1, 4, 8, 11];
   function expertTotal(s) {
     let t = 0;
     DATA().DEPTS.forEach(d => {
       if (d.cat === '平台') return;
       const st = s.depts[d.id];
       if (!st) return;
-      t += Math.floor(st.docs / 12) + Math.max(0, st.level - 1);
+      t += Math.floor(st.docs / 13) + Math.max(0, st.level - 1);
     });
     return t;
   }
   function expertUsed(s) {
     let u = GROUP_EXPERTS[(s.group && s.group.tier) || 0] || 0;
-    u += ((s.research && s.research.projects) || []).length * 2;
-    u += (s.apps || []).length * 3;
+    u += ((s.research && s.research.projects) || []).length * 3;
+    u += (s.apps || []).length * 4;
     return u;
   }
   function expertFree(s) { return Math.max(0, expertTotal(s) - expertUsed(s)); }
