@@ -1,4 +1,4 @@
-﻿/* =========================================================
+/* =========================================================
    仁心与 KPI — 核心引擎（无 DOM 依赖）
    ========================================================= */
 (function (global) {
@@ -364,6 +364,23 @@
       report.msgs.push('员工满意度低迷，' + lose + ' 名医生离职，部分科室排班告急。');
     }
     if (s.research && s.research.score > 0) s.research.score = Math.round(s.research.score * 0.9);
+    // 资金链预警
+    s.recentProfit = s.recentProfit || [];
+    s.recentProfit.push(profit);
+    if (s.recentProfit.length > 4) s.recentProfit.shift();
+    const avgProfit = s.recentProfit.reduce((a, b) => a + b, 0) / s.recentProfit.length;
+    if (avgProfit < 0) {
+      const weeksToRuin = (s.money + 2000) / (-avgProfit);
+      if (weeksToRuin <= 12) {
+        s.flags.ruinWarn = Math.max(1, Math.ceil(weeksToRuin));
+        report.msgs.push('资金链预警：按最近 4 周的平均亏损（' + Math.round(avgProfit) + ' 万/周），约 ' + s.flags.ruinWarn + ' 周后资金链断裂。');
+      } else {
+        s.flags.ruinWarn = 0;
+      }
+    } else {
+      s.flags.ruinWarn = 0;
+    }
+
     // 国考连续 C：约谈与限制
     if (s.gradeScore < 50) {
       s.cYears = (s.cYears || 0) + 1;

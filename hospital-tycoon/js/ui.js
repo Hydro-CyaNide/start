@@ -1,4 +1,4 @@
-/* =========================================================
+﻿/* =========================================================
    仁心与 KPI — UI 层
    ========================================================= */
 (function (global) {
@@ -64,6 +64,7 @@
         else if (demo === 'save') this.openSave();
         else if (demo === 'fast') this.fastForward(10);
         else if (demo === 'fastconfirm') this.confirmFast();
+        else if (demo === 'ruinwarn') { this.state.money = -680; this.state.flags.ruinWarn = 6; this.renderHUD(); }
         else if (demo === 'research') this.openResearch();
         else if (demo === 'group') this.openGroup();
         else if (demo === 'specialty') this.openSpecialty('cardio');
@@ -110,6 +111,19 @@
       ];
       if (s.comp < 40) chips.splice(1, 0, '<span class="chip warn"><i>合规</i><b>' + Math.round(s.comp) + '</b></span>');
       $('#hud-chips').innerHTML = chips.join('');
+
+      const alertEl = document.getElementById('hud-alert');
+      if (alertEl) {
+        let msg = '';
+        if (s.flags && s.flags.ruinWarn && s.flags.ruinWarn <= 12) {
+          msg = '⚠ 按当前亏损速度，约 ' + s.flags.ruinWarn + ' 周后资金链断裂';
+        } else if (s.money < 0) {
+          msg = '⚠ 资金已为负，注意现金流';
+        }
+        alertEl.textContent = msg;
+        alertEl.classList.toggle('on', !!msg);
+      }
+      $('.hud-money').classList.toggle('danger', s.money < 0 || !!(s.flags && s.flags.ruinWarn));
       $('#btn-advance').classList.toggle('alert', !!(this.state.cases || []).some(c => c.choice == null) || !!this.state.pendingEvent);
       this.renderYardPanel();
     },

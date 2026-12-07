@@ -1,4 +1,4 @@
-:root {
+﻿:root {
   --blue: #2E6FD9;
   --blue-d: #2258AD;
   --ink: #1B2A41;
@@ -77,9 +77,17 @@ input, textarea { font-family: inherit; }
 }
 .hud-money small { font-size: 11px; font-weight: 500; color: var(--muted); margin-left: 2px; letter-spacing: 0; }
 .hud-money.neg { color: var(--red); }
+.hud-money.danger { color: var(--red); animation: alertPulse 1.6s ease-in-out infinite; }
 
 .hud-right { text-align: right; }
 .hud-actions { display: flex; gap: 6px; margin-top: 8px; justify-content: flex-end; }
+.hud-alert {
+  display: none; margin-top: 7px; padding: 5px 10px; border-radius: 8px;
+  background: #FBEAEA; color: var(--red); font-size: 11px; font-weight: 700;
+  letter-spacing: .2px;
+}
+.hud-alert.on { display: block; animation: alertPulse 1.6s ease-in-out infinite; }
+@keyframes alertPulse { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
 .hud-icon {
   width: 30px; height: 30px; border-radius: 50%;
   background: #fff; border: 1px solid var(--line);
