@@ -74,10 +74,10 @@
     const specRev = (s.spec && s.spec[d.id]) || 0;
     let bMul = 1;
     if (d.id === 'onco' && s.buildings.cancer) bMul *= 1.18;
-    if (d.id === 'obgyn' && s.buildings.maternal) bMul *= 1.18;
-    if (d.id === 'rehab' && s.buildings.rehab) bMul *= 1.18;
-    if (d.cat === '外科' && s.buildings.robot) bMul *= 1.10;
-    if (s.buildings.international) bMul *= 1.04;
+    if (d.id === 'obgyn' && s.buildings.maternal) bMul *= 1.22;
+    if (d.id === 'rehab' && s.buildings.rehab) bMul *= 1.25;
+    if (d.cat === '外科' && s.buildings.robot) bMul *= 1.07;
+    if (s.buildings.international) bMul *= 1.025;
     const out = d.out * lv * dm * bm * repM * focusM * bMul;
     const op = d.op * lv * dm * repM * focusM * bMul;
     const rev = d.rev * lv * dm * bm * repM * focusM * (1 + specRev) * bMul;
@@ -210,7 +210,7 @@
     let dddDrift = 0.07 + (s.comp < 60 ? 0.05 : 0);
     dddDrift += (1 - clamp((s.pharm || 90) / 90, 0.4, 3)) * 0.12;
     if (s.flags.antibiotic > 0) { dddDrift -= 0.4; s.flags.antibiotic--; }
-    if (s.buildings.research) s.research.score = Math.min(100, (s.research.score || 0) + 0.5);
+    if (s.buildings.research) s.research.score = Math.min(100, (s.research.score || 0) + 0.8);
     s.ddd = clamp(s.ddd + dddDrift, 24, 62);
 
     // 服务收入占比
