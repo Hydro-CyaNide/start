@@ -1,4 +1,4 @@
-/* =========================================================
+﻿/* =========================================================
    仁心与 KPI — 核心引擎（无 DOM 依赖）
    ========================================================= */
 (function (global) {
@@ -756,7 +756,8 @@
       if (g < 91) {
         const hit = (CONTENT().ENDINGS || []).find(e => e.cond(s));
         if (hit) {
-          s.over = { type: 'finish', title: hit.title, text: hit.text };
+          const txt = typeof hit.text === 'function' ? hit.text(s) : hit.text;
+          s.over = { type: 'finish', title: hit.title, text: txt };
           return;
         }
       }
