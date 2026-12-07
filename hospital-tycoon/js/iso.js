@@ -500,22 +500,22 @@
       this.quad(D, C, C2, D2, '#E9EDF2', 'rgba(27,42,65,.16)');
       this.quad(B, C, C2, B2, '#FFFFFF', 'rgba(27,42,65,.16)');
       this.quad(A2, B2, C2, D2, '#F4F6F9', 'rgba(27,42,65,.16)');
-      // 驾驶室侧窗（车头在 u 小端）
-      this.quadL(B, C, B2, 0.04, 0.26, 0.52, 0.82, '#9CC3E0', null, 1);
+      // 驾驶室侧窗（车头在 u 大端）
+      this.quadL(B, C, B2, 0.74, 0.96, 0.52, 0.82, '#9CC3E0', null, 1);
       // 红十字
-      this.quadL(B, C, B2, 0.55, 0.66, 0.5, 0.82, '#D64545', null, 1);
-      this.quadL(B, C, B2, 0.585, 0.625, 0.56, 0.76, '#FFFFFF', null, 1);
-      this.quadL(B, C, B2, 0.52, 0.69, 0.62, 0.7, '#FFFFFF', null, 1);
+      this.quadL(B, C, B2, 0.34, 0.45, 0.5, 0.82, '#D64545', null, 1);
+      this.quadL(B, C, B2, 0.375, 0.415, 0.56, 0.76, '#FFFFFF', null, 1);
+      this.quadL(B, C, B2, 0.31, 0.48, 0.62, 0.7, '#FFFFFF', null, 1);
       // 车轮
-      const r1 = this.lerp(B, C, B2, 0.16, 0);
-      const r2 = this.lerp(B, C, B2, 0.78, 0);
+      const r1 = this.lerp(B, C, B2, 0.84, 0);
+      const r2 = this.lerp(B, C, B2, 0.22, 0);
       ctx.fillStyle = '#2B3442';
       ctx.beginPath(); ctx.arc(r1.x, r1.y, 2.4 * s, 0, 6.3); ctx.fill();
       ctx.beginPath(); ctx.arc(r2.x, r2.y, 2.4 * s, 0, 6.3); ctx.fill();
       ctx.fillStyle = '#8A94A6';
       ctx.beginPath(); ctx.arc(r1.x, r1.y, 1.1 * s, 0, 6.3); ctx.fill();
       ctx.beginPath(); ctx.arc(r2.x, r2.y, 1.1 * s, 0, 6.3); ctx.fill();
-      const top = this.lerp(B, C, B2, 0.16, 0.95);
+      const top = this.lerp(B, C, B2, 0.84, 0.95);
       ctx.fillStyle = '#2E6FD9';
       ctx.beginPath(); ctx.arc(top.x, top.y, 1.7 * s, 0, 6.3); ctx.fill();
       ctx.restore();
