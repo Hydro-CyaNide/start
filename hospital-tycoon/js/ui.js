@@ -74,6 +74,8 @@
         else if (demo === 'dept') this.openDept('cardio');
         else if (demo === 'dept6') { this.state.depts.cardio.tech = 5; this.openDept('cardio'); }
         else if (demo === 'build') this.openBuilding('research');
+        else if (demo === 'buildrobot') this.openBuilding('robot');
+        else if (demo === 'buildrobotkit') { this.state.flags.robot = 1; this.openBuilding('robot'); }
         else if (demo === 'staff') { this.switchView('staff'); }
         else if (demo === 'fire') { this.switchView('staff'); this.openFire(); }
         else if (demo === 'robotmap') { this.state.buildings.robot = 1; this.scene.state = this.state; this.scene.draw(); }
@@ -183,14 +185,15 @@
           '<div class="split mt8"><span class="small muted">院区床位</span><b>' + s.beds + ' 张</b></div></div>' +
           '<button class="btn block mt12" onclick="HK_UI.closeSheet();HK_UI.switchView(\'dept\')">查看科室</button>';
       } else {
-        const can = s.money >= b.cost;
+        const price = (id === 'robot' && s.flags.robot) ? 1800 : b.cost;
+        const can = s.money >= price;
         html = '<span class="kicker orange">待建</span>' +
           '<div class="sheet-title mt8">' + b.name + '</div>' +
           '<div class="sheet-sub">' + b.desc + '</div>' +
-          '<div class="card mt12"><div class="split"><span class="small muted">建设投资</span><b>' + fmt(b.cost) + ' 万</b></div>' +
+          '<div class="card mt12"><div class="split"><span class="small muted">建设投资</span><b>' + fmt(price) + ' 万' + ((id === 'robot' && s.flags.robot) ? '（已有设备，付差价）' : '') + '</b></div>' +
           '<div class="split mt8"><span class="small muted">建成效果</span><b>' + b.effect + '</b></div></div>' +
           '<button class="btn block orange mt12" onclick="HK_UI.build(\'' + id + '\')" ' + (can ? '' : 'disabled') + '>' +
-          (can ? '开工建设 · ' + fmt(b.cost) + ' 万' : '资金不足') + '</button>';
+          (can ? '开工建设 · ' + fmt(price) + ' 万' : '资金不足') + '</button>';
       }
       this.openSheet(html);
     },

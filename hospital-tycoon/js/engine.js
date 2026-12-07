@@ -1,4 +1,4 @@
-﻿/* =========================================================
+/* =========================================================
    仁心与 KPI — 核心引擎（无 DOM 依赖）
    ========================================================= */
 (function (global) {
@@ -535,7 +535,7 @@
       }
     }
     if (eff.experts) s.extraExperts = (s.extraExperts || 0) + eff.experts;
-    if (eff.robot) s.buildings.robot = 1;
+    if (eff.robotKit) s.flags.robot = 1;
     if (eff.nurses) s.nurses = Math.max(50, s.nurses + eff.nurses);
     if (eff.alos) s.alos = clamp(s.alos + eff.alos, 3, 18);
   }
@@ -543,7 +543,7 @@
   /* ---------- 病例 ---------- */
   function genCases(s) {
     s.cases = [];
-    const pool = DATA().CASES.filter(c => !c.req || s.buildings[c.req]);
+    const pool = DATA().CASES.filter(c => !c.req || s.buildings[c.req] || (c.req === 'robot' && s.flags.robot));
     const used = {};
     for (let i = 0; i < 2; i++) {
       let idx = Math.floor(rnd(s) * pool.length) % pool.length;
@@ -588,8 +588,10 @@
     if (s.flags.bedBan && ['maternal', 'rehab', 'cancer'].includes(id)) {
       return { ok: false, msg: '国考连续 C，新增床位暂停审批' };
     }
-    if (s.money < b.cost) return { ok: false, msg: '资金不足' };
-    s.money -= b.cost;
+    let price = b.cost;
+    if (id === 'robot' && s.flags.robot) price = 1800;
+    if (s.money < price) return { ok: false, msg: '资金不足' };
+    s.money -= price;
     s.buildings[id] = 1;
     if (id === 'maternal') { s.beds += 120; s.depts.obgyn.beds += 80; }
     if (id === 'rehab') { s.beds += 60; s.depts.rehab.beds += 40; }
@@ -634,7 +636,7 @@
     if (!d || !st) return { ok: false };
     const lv = (st.tech || 0) + 1;
     if (lv > 6) return { ok: false, msg: '技术已到顶' };
-    if (lv === 6 && !s.buildings.robot) {
+    if (lv === 6 && !s.buildings.robot && !s.flags.robot) {
       return { ok: false, msg: '第 6 级是机器人辅助手术，需要先建数智手术中心' };
     }
     const cost = 260 + st.level * 100 + (st.tech || 0) * 80;
@@ -774,7 +776,7 @@
     if (s.stats.passed > 0) add('fly_pass');
     if (s.buildings.research) add('research');
     if (s.buildings.maternal) add('maternal');
-    if (s.buildings.robot) add('robot');
+    if (s.buildings.robot || s.flags.robot) add('robot');
     if (s.week >= 52) add('week_52');
     if (s.week >= 104) add('week_104');
     if (s.week >= 156) add('week_156');
