@@ -86,11 +86,11 @@
     { id:'surgery', name:'手术中心', w:2, d:2, h:2.0, gx:0, gy:6, cost:0, fixed:true, desc:'手术间、麻醉、复苏、CSSD', effect:'手术台次' },
     { id:'icu', name:'重症楼', w:2, d:2, h:2.0, gx:0, gy:3, cost:0, fixed:true, desc:'综合 ICU 与专科 ICU', effect:'重症床位' },
     { id:'admin', name:'行政楼', w:2, d:2, h:1.6, gx:3, gy:6, cost:0, fixed:true, desc:'院办、医务处、护理部、医保办', effect:'管理效率' },
-    { id:'research', name:'科研教学楼', w:2, d:2, h:2.4, gx:6, gy:6, cost:2600, fixed:false, desc:'实验室、GCP、住培基地', effect:'科研 + 教学' },
-    { id:'maternal', name:'妇儿中心', w:2, d:2, h:2.6, gx:8, gy:6, cost:3200, fixed:false, desc:'产科、妇科、儿科、NICU', effect:'妇儿床位 + 分娩量' },
-    { id:'cancer', name:'肿瘤中心', w:2, d:2, h:2.2, gx:6, gy:8, cost:2800, fixed:false, desc:'日间化疗、放疗、核医学', effect:'肿瘤收入 + CMI' },
-    { id:'rehab', name:'康复中心', w:2, d:2, h:1.4, gx:0, gy:8, cost:1800, fixed:false, desc:'康复、安宁疗护、医养', effect:'康复床位 + 满意度' },
-    { id:'international', name:'国际医疗部', w:2, d:2, h:1.8, gx:3, gy:8, cost:4200, fixed:false, desc:'特需门诊、VIP 病房', effect:'高收入，低医保依赖' }
+    { id:'research', name:'科研教学楼', w:2, d:2, h:2.4, gx:6, gy:6, cost:2000, fixed:false, desc:'实验室、GCP、住培基地', effect:'科研 + 教学' },
+    { id:'maternal', name:'妇儿中心', w:2, d:2, h:2.6, gx:8, gy:6, cost:2400, fixed:false, desc:'产科、妇科、儿科、NICU', effect:'妇儿床位 + 分娩量' },
+    { id:'cancer', name:'肿瘤中心', w:2, d:2, h:2.2, gx:6, gy:8, cost:2000, fixed:false, desc:'日间化疗、放疗、核医学', effect:'肿瘤收入 + CMI' },
+    { id:'rehab', name:'康复中心', w:2, d:2, h:1.4, gx:0, gy:8, cost:1400, fixed:false, desc:'康复、安宁疗护、医养', effect:'康复床位 + 满意度' },
+    { id:'international', name:'国际医疗部', w:2, d:2, h:1.8, gx:3, gy:8, cost:3000, fixed:false, desc:'特需门诊、VIP 病房', effect:'高收入，低医保依赖' }
   ];
 
   /* 重点病例：每周抽 3 个让玩家决策 */
