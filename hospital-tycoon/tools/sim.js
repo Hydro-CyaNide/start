@@ -10,7 +10,7 @@ function play(seed, strategy, autoCase, autoEvent, active) {
   const rows = [];
   for (let i = 0; i < 160 && !s.over; i++) {
     if (active) {
-      if (s.week === 1) { E.collectProcurement(s); E.materialControl(s); }
+      if (s.week === 1) { E.collectProcurement(s); E.materialControl(s); E.setGroupTier(s, 3); }
       if (s.week % 13 === 0 && s.money > 2500) {
         const D = global.HK_DATA;
         const best = Object.keys(s.depts).sort((a, b) => {

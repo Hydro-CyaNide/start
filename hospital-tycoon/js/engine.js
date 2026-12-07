@@ -93,7 +93,8 @@
       bedSum += s.depts[d.id].beds;
     });
     const gt = (s.group && s.group.tier) || 0;
-    rev = rev * (1 + 0.03 * gt);
+    const gcfg = CONTENT().GROUP[gt] || { flow: 0, out: 0 };
+    rev = rev * (1 + gcfg.flow) * (1 - gcfg.out);
     return { op, out, surg, fourSurg, rev, cmiSum, alosSum, bedSum, mul };
   }
 
@@ -200,7 +201,7 @@
     s.caseBonus.sat *= 0.85;
 
     const staffTarget = clamp(52 + (s.flags.salaryRaise || 0) * 6 + (s.comp - 60) * 0.1 + (10 - s.alos) * 1.2
-      - Math.min(6, s.week / 26) - (s.flags.material ? 5 : 0) - ((s.group && s.group.tier) || 0) * 1.5, 20, 99);
+      - Math.min(6, s.week / 26) - (s.flags.material ? 5 : 0) + (((CONTENT().GROUP[(s.group && s.group.tier) || 0] || {}).staff) || 0), 20, 99);
     s.staffSat = clamp(s.staffSat + (staffTarget - s.staffSat) * 0.1 + t.mul.sat * 0.5, 20, 99);
 
     s.rep = clamp(s.rep + (60 - s.rep) * 0.03 + (s.patSat - 75) * 0.02, 10, 99);

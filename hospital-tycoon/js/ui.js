@@ -63,6 +63,7 @@
         else if (demo === 'event') { this.state.pendingEvent = this.state.pendingEvent || { event: true, id: 'flycheck' }; this.openEvent(); }
         else if (demo === 'save') this.openSave();
         else if (demo === 'fast') this.fastForward(10);
+        else if (demo === 'fastconfirm') this.confirmFast();
         else if (demo === 'research') this.openResearch();
         else if (demo === 'group') this.openGroup();
         else if (demo === 'specialty') this.openSpecialty('cardio');
@@ -433,7 +434,7 @@
         '<div class="section-title">本周策略</div><div class="row2" style="flex-wrap:wrap;gap:6px">' + strategies + '</div>' +
         '<button class="btn block orange mt16" onclick="HK_UI.confirmAdvance()" ' + (allDone ? '' : '') + '>' +
         (allDone ? '推进本周' : '未决策的按转诊处理，推进') + '</button>' +
-        '<button class="btn ghost block mt8" onclick="HK_UI.fastForward(10)">以当前策略自动推进 10 周 →</button>', keep);
+        '<button class="btn ghost block mt8" onclick="HK_UI.confirmFast()">以当前策略自动推进 10 周 →</button>', keep);
     },
 
     setStrategy(k) { this.strategy = k; this.openCases(true); },
@@ -442,6 +443,19 @@
     confirmAdvance() {
       this.closeSheet();
       setTimeout(() => this.doAdvance(), 120);
+    },
+
+    confirmFast() {
+      const s = this.state;
+      const stratName = { normal: '常规', volume: '冲量', quality: '抓质量', cost: '控成本' }[this.strategy] || '常规';
+      const pending = (s.cases || []).filter(c => c.choice == null).length;
+      this.openModal('<div class="center"><span class="kicker orange">自动推进</span></div>' +
+        '<div class="ending-title" style="font-size:20px">快进 10 周？</div>' +
+        '<div class="ending-text" style="text-align:left">将以「' + stratName + '」策略自动处理接下来 10 周的病例和事件。' +
+        (pending ? '<br><br>当前还有 <b>' + pending + '</b> 个病例未决策，会按策略自动选择。' : '') +
+        '<br><br>快进期间不会暂停，可能错过科研结题、专科评审、季度考核等节点。</div>' +
+        '<button class="btn block mt16" onclick="HK_UI.closeModal();HK_UI.fastForward(10)">确认快进 10 周</button>' +
+        '<button class="btn ghost block mt8" onclick="HK_UI.closeModal()">取消</button>');
     },
 
     fastForward(n) {
@@ -716,7 +730,7 @@
       const rows = C.GROUP.map(g => {
         const on = g.tier === cur;
         return '<button class="optbtn ' + (on ? 'sel' : '') + '" onclick="HK_UI.setGroup(' + g.tier + ')">' +
-          '<div class="t"><span>' + g.name + '</span><span class="fx">' + (g.flow ? '+' + Math.round(g.flow * 100) + '% 客流' : '无加成') + '</span></div>' +
+          '<div class="t"><span>' + g.name + '</span><span class="fx">' + (g.flow ? '+' + Math.round(g.flow * 100) + '% 客流 · -' + Math.round(g.out * 100) + '% 产出' : '无加成') + '</span></div>' +
           '<div class="d">' + g.desc + '</div></button>';
       }).join('');
       this.openSheet('<span class="kicker orange">紧密型城市医疗集团</span>' +
