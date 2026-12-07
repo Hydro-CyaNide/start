@@ -22,7 +22,7 @@
   const CONTENT = () => global.HK_CONTENT;
 
   const GRADE_TABLE = [
-    [90, 'A++'], [83, 'A+'], [76, 'A'], [68, 'B+'], [60, 'B'], [50, 'C+'], [0, 'C']
+    [90, 'A++'], [84, 'A+'], [77, 'A'], [69, 'B+'], [61, 'B'], [52, 'C+'], [0, 'C']
   ];
   function gradeOf(score) {
     for (const [min, g] of GRADE_TABLE) if (score >= min) return g;
@@ -345,16 +345,16 @@
 
   function calcScore(s) {
     let sc = 18;
-    sc += clamp((s.four - 5) / 20, 0, 1) * 15;
-    sc += clamp((s.cmi - 0.7) / 0.9, 0, 1) * 15;
-    sc += clamp((48 - s.ddd) / 15, 0, 1) * 12;
-    sc += clamp((s.serviceRatio - 18) / 20, 0, 1) * 10;
-    sc += clamp((s.margin + 0.06) / 0.12, 0, 1) * 10;
+    sc += clamp((s.four - 5) / 15, 0, 1) * 15;
+    sc += clamp((s.cmi - 0.7) / 0.7, 0, 1) * 15;
+    sc += clamp((46 - s.ddd) / 13, 0, 1) * 12;
+    sc += clamp((s.serviceRatio - 18) / 16, 0, 1) * 10;
+    sc += clamp((s.margin + 0.05) / 0.11, 0, 1) * 10;
     sc += clamp((11 - s.alos) / 5, 0, 1) * 6;
-    sc += clamp((s.patSat - 60) / 35, 0, 1) * 10;
-    sc += clamp((s.staffSat - 40) / 45, 0, 1) * 8;
-    sc += clamp((s.comp - 40) / 50, 0, 1) * 7;
-    sc += clamp((s.rep - 40) / 50, 0, 1) * 5;
+    sc += clamp((s.patSat - 62) / 26, 0, 1) * 10;
+    sc += clamp((s.staffSat - 45) / 30, 0, 1) * 8;
+    sc += clamp((s.comp - 50) / 32, 0, 1) * 7;
+    sc += clamp((s.rep - 50) / 30, 0, 1) * 5;
     const specCount = Object.keys(s.spec || {}).length;
     const rScore = (s.research && s.research.score) || 0;
     sc += clamp((specCount * 2 + rScore / 20) / 10, 0, 1) * 5;

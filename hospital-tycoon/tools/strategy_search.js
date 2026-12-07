@@ -70,13 +70,14 @@ function play(cfg, seed) {
 
 function score(cfg, seeds) {
   const list = (seeds || [11]).map(sd => play(cfg, sd));
-  const alive = list.filter(s => s.over && s.over.type === 'finish').length;
+  const finished = list.filter(s => s.over && s.over.type === 'finish');
+  const use = finished.length ? finished : list;
   return {
-    grade: list.reduce((a, s) => a + s.gradeScore, 0) / list.length,
-    money: list.reduce((a, s) => a + s.money, 0) / list.length,
-    alive, n: list.length,
-    specs: list.reduce((a, s) => a + Object.keys(s.spec || {}).length, 0) / list.length,
-    week: list.reduce((a, s) => a + s.week, 0) / list.length
+    grade: use.reduce((a, s) => a + s.gradeScore, 0) / use.length,
+    money: use.reduce((a, s) => a + s.money, 0) / use.length,
+    alive: finished.length, n: list.length,
+    specs: use.reduce((a, s) => a + Object.keys(s.spec || {}).length, 0) / use.length,
+    week: use.reduce((a, s) => a + s.week, 0) / use.length
   };
 }
 
@@ -84,7 +85,7 @@ const FLAGS = ['collect', 'material', 'research', 'upgrade', 'hire', 'raise', 's
 const NAMES = { collect: '集采', material: '控耗材', research: '科研', upgrade: '升级', hire: '招聘', raise: '加薪', specialty: '重点专科' };
 
 function build(bits, group, strategy, casePick) {
-  const cfg = { strategy: strategy || 'quality', casePick: casePick || 'max', eventPick: 1, group: group || 0 };
+  const cfg = { strategy: strategy || 'quality', casePick: casePick || 'max', eventPick: 0, group: group || 0 };
   FLAGS.forEach((f, i) => { cfg[f] = !!(bits & (1 << i)); });
   return cfg;
 }
@@ -98,7 +99,7 @@ for (let bits = 0; bits < 128; bits++) {
     results.push({ bits, g, cfg, ...r });
   }
 }
-results.sort((a, b) => b.grade - a.grade);
+results.sort((a, b) => (b.alive - a.alive) || (b.grade - a.grade));
 
 console.log('=== 全组合 Top 10（quality + 病例激进，3 seeds 平均） ===');
 results.slice(0, 10).forEach((r, i) => {
