@@ -500,15 +500,15 @@
       this.quad(D, C, C2, D2, '#E9EDF2', 'rgba(27,42,65,.16)');
       this.quad(B, C, C2, B2, '#FFFFFF', 'rgba(27,42,65,.16)');
       this.quad(A2, B2, C2, D2, '#F4F6F9', 'rgba(27,42,65,.16)');
-      // 前风挡（车头端面 A-B，靠 B 端）
-      this.quadL(A, B, A2, 0.6, 0.94, 0.42, 0.88, '#9CC3E0', null, 1);
+      // 前风挡（平行面 D-C）
+      this.quadL(D, C, D2, 0.06, 0.4, 0.42, 0.88, '#9CC3E0', null, 1);
       // 红十字
       this.quadL(B, C, B2, 0.34, 0.45, 0.5, 0.82, '#D64545', null, 1);
       this.quadL(B, C, B2, 0.375, 0.415, 0.56, 0.76, '#FFFFFF', null, 1);
       this.quadL(B, C, B2, 0.31, 0.48, 0.62, 0.7, '#FFFFFF', null, 1);
       // 车轮
-      const r1 = this.lerp(A, B, A2, 0.18, 0);
-      const r2 = this.lerp(A, B, A2, 0.82, 0);
+      const r1 = this.lerp(D, C, D2, 0.18, 0);
+      const r2 = this.lerp(D, C, D2, 0.82, 0);
       ctx.fillStyle = '#2B3442';
       ctx.beginPath(); ctx.arc(r1.x, r1.y, 2.4 * s, 0, 6.3); ctx.fill();
       ctx.beginPath(); ctx.arc(r2.x, r2.y, 2.4 * s, 0, 6.3); ctx.fill();
