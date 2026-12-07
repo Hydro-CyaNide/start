@@ -212,6 +212,9 @@
     if (s.flags.antibiotic > 0) { dddDrift -= 0.4; s.flags.antibiotic--; }
     if (s.buildings.research) s.research.score = Math.min(100, (s.research.score || 0) + 0.8);
     s.ddd = clamp(s.ddd + dddDrift, 24, 62);
+    s.dddHist = s.dddHist || [];
+    s.dddHist.push(s.ddd);
+    if (s.dddHist.length > 16) s.dddHist.shift();
 
     // 服务收入占比
     const srTarget = clamp(24 + (0.28 - (s.flags.collect ? 0.235 : 0.28)) * 110 + (s.flags.material ? 2 : 0) + s.four * 0.08, 18, 45);

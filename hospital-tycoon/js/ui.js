@@ -1,4 +1,4 @@
-﻿/* =========================================================
+/* =========================================================
    仁心与 KPI — UI 层
    ========================================================= */
 (function (global) {
@@ -59,6 +59,8 @@
         if (v) this.switchView(v);
         const demo = this.param('demo');
         if (demo === 'cases') this.openCases();
+        else if (demo === 'four') this.openFourDetail();
+        else if (demo === 'ddd') { for (var di = 0; di < 8; di++) E.advance(this.state, 'normal'); this.state.pendingEvent = null; this.openDddTrend(); }
         else if (demo === 'advance') this.doAdvance();
         else if (demo === 'event') { this.state.pendingEvent = this.state.pendingEvent || { event: true, id: 'flycheck' }; this.openEvent(); }
         else if (demo === 'save') this.openSave();
@@ -116,9 +118,9 @@
       $('.hud-money').classList.toggle('neg', s.money < 0);
       const chips = [
         '<span class="chip grade">国考 ' + s.grade + '</span>',
-        '<span class="chip ' + (s.four < 15 ? 'warn' : '') + '"><i>四级</i><b>' + s.four.toFixed(1) + '%</b></span>',
+        '<span class="chip ' + (s.four < 15 ? 'warn' : '') + '" onclick="HK_UI.openFourDetail()" style="cursor:pointer"><i>四级</i><b>' + s.four.toFixed(1) + '%</b></span>',
         '<span class="chip ' + (s.cmi < 1.0 ? 'warn' : 'ok') + '"><i>CMI</i><b>' + s.cmi.toFixed(2) + '</b></span>',
-        '<span class="chip ' + (s.ddd > 40 ? 'warn' : 'ok') + '"><i>DDDs</i><b>' + s.ddd.toFixed(1) + '</b></span>',
+        '<span class="chip ' + (s.ddd > 40 ? 'warn' : 'ok') + '" onclick="HK_UI.openDddTrend()" style="cursor:pointer"><i>DDDs</i><b>' + s.ddd.toFixed(1) + '</b></span>',
         '<span class="chip ' + (s.comp < 40 ? 'warn' : 'ok') + '"><i>合规</i><b>' + Math.round(s.comp) + '</b></span>'
       ];
       $('#hud-chips').innerHTML = chips.join('');
@@ -907,6 +909,41 @@
         return '<div class="ach ' + (on ? 'on' : '') + '"><div class="n">' + a.name + '</div><div class="d">' + a.desc + '</div></div>';
       }).join('');
       this.openSheet('<div class="sheet-title">成就</div><div class="sheet-sub">' + s.achievements.length + ' / ' + C.ACHIEVEMENTS.length + '</div><div class="ach-grid mt12">' + html + '</div>');
+    },
+
+    openFourDetail() {
+      const s = this.state;
+      const rows = D.DEPTS.map(d => {
+        const st = s.depts[d.id];
+        const tech = 1 + 0.18 * ((st && st.tech) || 0);
+        const four = d.four * tech;
+        return { d, four, tech: (st && st.tech) || 0 };
+      }).filter(x => x.d.cat !== '平台').sort((a, b) => b.four - a.four).slice(0, 12);
+      const max = rows[0] ? rows[0].four : 1;
+      const html = '<div class="sheet-title">四级手术分解</div>' +
+        '<div class="sheet-sub">全院 ' + s.four.toFixed(1) + '% · 按科室能力排序</div>' +
+        '<div class="card mt12">' + rows.map(r =>
+          '<div class="split mt8"><span class="small">' + r.d.name + ' <em class="muted">Lv' + r.tech + '</em></span><b>' + (r.four * 100).toFixed(1) + '%</b></div>' +
+          '<div class="bar"><i style="width:' + Math.round(r.four / max * 100) + '%;background:' + r.d.color + '"></i></div>'
+        ).join('') + '</div>' +
+        '<div class="small muted mt12">科室四级能力 = 基础占比 × (1 + 0.18 × 技术等级)。升级科室技术是最直接的提升方式。</div>';
+      this.openSheet(html);
+    },
+
+    openDddTrend() {
+      const s = this.state;
+      const hist = (s.dddHist || []).slice(-16);
+      const max = Math.max(55, ...hist);
+      const min = Math.min(30, ...hist);
+      const bars = hist.map(v => {
+        const hh = Math.max(6, Math.round((v - min) / (max - min) * 90));
+        return '<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:3px"><div style="height:' + hh + 'px;width:100%;background:' + (v > 40 ? '#E05A5A' : '#4A9BD6') + ';border-radius:3px 3px 0 0"></div><span style="font-size:9px;color:#8A94A6">' + v.toFixed(0) + '</span></div>';
+      }).join('');
+      const html = '<div class="sheet-title">DDDs 趋势</div>' +
+        '<div class="sheet-sub">当前 ' + s.ddd.toFixed(1) + ' · 近 ' + hist.length + ' 周</div>' +
+        '<div class="card mt12"><div style="display:flex;align-items:flex-end;gap:3px;height:120px">' + bars + '</div></div>' +
+        '<div class="small muted mt12">红线 40 以上会扣国考分。抗菌药物专项治理能在 4 周内把它压下来，但一次只有 20 万，别等它涨到 50 再治。</div>';
+      this.openSheet(html);
     },
 
     openGuide() {
