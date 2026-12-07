@@ -90,7 +90,8 @@
     { id:'maternal', name:'妇儿中心', w:2, d:2, h:2.6, gx:8, gy:6, cost:2400, fixed:false, desc:'产科、妇科、儿科、NICU', effect:'妇儿床位 + 分娩量' },
     { id:'cancer', name:'肿瘤中心', w:2, d:2, h:2.2, gx:6, gy:8, cost:2000, fixed:false, desc:'日间化疗、放疗、核医学', effect:'肿瘤收入 + CMI' },
     { id:'rehab', name:'康复中心', w:2, d:2, h:1.4, gx:0, gy:8, cost:1400, fixed:false, desc:'康复、安宁疗护、医养', effect:'康复床位 + 满意度' },
-    { id:'international', name:'国际医疗部', w:2, d:2, h:1.8, gx:3, gy:8, cost:3000, fixed:false, desc:'特需门诊、VIP 病房', effect:'高收入，低医保依赖' }
+    { id:'international', name:'国际医疗部', w:2, d:2, h:1.8, gx:3, gy:8, cost:3000, fixed:false, desc:'特需门诊、VIP 病房', effect:'高收入，低医保依赖' },
+    { id:'robot', name:'数智手术中心', w:2, d:2, h:2.0, gx:8, gy:8, cost:3600, fixed:false, desc:'手术机器人、杂交手术室、5G 远程', effect:'外科收入 +10%，解锁机器人手术' }
   ];
 
   /* 重点病例：每周抽 3 个让玩家决策 */
