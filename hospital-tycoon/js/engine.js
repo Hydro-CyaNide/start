@@ -535,6 +535,7 @@
       }
     }
     if (eff.experts) s.extraExperts = (s.extraExperts || 0) + eff.experts;
+    if (eff.robot) s.buildings.robot = 1;
     if (eff.nurses) s.nurses = Math.max(50, s.nurses + eff.nurses);
     if (eff.alos) s.alos = clamp(s.alos + eff.alos, 3, 18);
   }
@@ -773,6 +774,7 @@
     if (s.stats.passed > 0) add('fly_pass');
     if (s.buildings.research) add('research');
     if (s.buildings.maternal) add('maternal');
+    if (s.buildings.robot) add('robot');
     if (s.week >= 52) add('week_52');
     if (s.week >= 104) add('week_104');
     if (s.week >= 156) add('week_156');

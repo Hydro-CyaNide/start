@@ -361,7 +361,7 @@
       text:'厂商提供三个月试用，之后买断 1800 万，或按台付费。泌尿外科眼睛都亮了。',
       who:'设备科 · 老冯',
       options:[
-        { label:'买断', desc:'大投入，四级手术与声誉双升', eff:{ money:-1800, four:2, rep:5, cmi:0.04 } },
+        { label:'买断', desc:'大投入，四级手术与声誉双升', eff:{ money:-1800, four:2, rep:5, cmi:0.04, robot:1 } },
         { label:'按台付费', desc:'灵活，单台成本高', eff:{ money:-60, four:1, rep:2 } },
         { label:'不买', desc:'先把现有设备用好', eff:{ staff:-1 } }
       ] },
