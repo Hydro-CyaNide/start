@@ -1,4 +1,4 @@
-/* =========================================================
+﻿/* =========================================================
    仁心与 KPI — UI 层
    ========================================================= */
 (function (global) {
@@ -74,7 +74,7 @@
         else if (demo === 'dept') this.openDept('cardio');
         else if (demo === 'build') this.openBuilding('research');
         else if (demo === 'staff') { this.switchView('staff'); }
-        else if (demo === 'ending') { this.state.over = { type: 'bankrupt', title: '资金链断裂', text: '工资发不出来了。卫健委工作组进驻，医院进入托管程序。\n\n三个月后，医院被并入区人民医院，门口换了块牌子：「江州市第一人民医院（西院区）」。老周在朋友圈转了这条新闻，配文只有三个字：「早说了。」' }; this.showEnding(); }
+        else if (demo === 'ending') { this.state.over = { type: 'bankrupt', title: '资金链断裂', text: '工资发不出来了。卫健委工作组进驻，医院进入托管程序。\n\n三个月后，医院被并入江州市人民医院，门口换了块牌子：「江州市人民医院（西院区）」。老周在朋友圈转了这条新闻，配文只有三个字：「早说了。」' }; this.showEnding(); }
       }, 500);
     },
 
