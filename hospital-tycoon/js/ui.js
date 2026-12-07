@@ -1,0 +1,654 @@
+/* =========================================================
+   仁心与 KPI — UI 层
+   ========================================================= */
+(function (global) {
+  'use strict';
+  const E = global.HK_ENGINE, D = global.HK_DATA, C = global.HK_CONTENT;
+  const KEY = 'hkpi_save_v1';
+  const $ = (s, r) => (r || document).querySelector(s);
+  const $$ = (s, r) => Array.prototype.slice.call((r || document).querySelectorAll(s));
+  const fmt = n => Math.round(n).toLocaleString('en-US');
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+  const AVA = {
+    '医保': 'assets/portraits/p5.webp',
+    '医疗': 'assets/portraits/p2.webp',
+    '人力': 'assets/portraits/p4.webp',
+    '舆情': 'assets/portraits/p1.webp',
+    '政策': 'assets/portraits/p1.webp',
+    '机遇': 'assets/portraits/p5.webp'
+  };
+
+  const UI = {
+    state: null, view: 'yard', strategy: 'normal', sortBy: 'rev', booted: false,
+
+    param(k) { try { return new URLSearchParams(location.search).get(k); } catch (e) { return null; } },
+
+    /* ---------------- 启动 ---------------- */
+    init() {
+      let s = this.load();
+      const isNew = !s;
+      if (!s) { s = E.newState(); E.genCases(s); }
+      this.state = s;
+      this.bind();
+      this.renderHUD();
+      this.switchView('yard');
+      global.HK_ISO.init($('#scene'), s);
+      global.HK_ISO.onPick = (spot) => this.openBuilding(spot.id);
+      setTimeout(() => global.HK_ISO.resize(), 120);
+      setTimeout(() => {
+        $('#boot').classList.add('hide');
+        $('#app').classList.add('on');
+        setTimeout(() => { $('#boot').style.display = 'none'; }, 500);
+      }, 380);
+      if (isNew) { if (!this.param('nointro')) setTimeout(() => this.showIntro(), 700); }
+      else setTimeout(() => this.checkPending(), 600);
+      window.addEventListener('resize', () => global.HK_ISO.resize());
+      document.addEventListener('visibilitychange', () => { if (document.hidden) this.save(); });
+      setTimeout(() => {
+        const v = this.param('view');
+        if (v) this.switchView(v);
+        const demo = this.param('demo');
+        if (demo === 'cases') this.openCases();
+        else if (demo === 'advance') this.doAdvance();
+        else if (demo === 'event') { this.state.pendingEvent = this.state.pendingEvent || { event: true, id: 'flycheck' }; this.openEvent(); }
+        else if (demo === 'save') this.openSave();
+        else if (demo === 'achievements') this.openAchievements();
+        else if (demo === 'dept') this.openDept('cardio');
+        else if (demo === 'build') this.openBuilding('research');
+        else if (demo === 'staff') { this.switchView('staff'); }
+        else if (demo === 'ending') { this.state.over = { type: 'finish', title: '三年任期结束', text: '你交出了这家医院。它比三年前好了一点，也可能没有。' }; this.showEnding(); }
+      }, 500);
+    },
+
+    bind() {
+      $$('.navbtn').forEach(b => b.addEventListener('click', () => this.switchView(b.dataset.view)));
+      $('#btn-advance').addEventListener('click', () => this.advanceFlow());
+      $('#btn-more').addEventListener('click', () => this.openMenu());
+      $('#sheet-wrap').addEventListener('click', e => { if (e.target.id === 'sheet-wrap') this.closeSheet(); });
+      $('#modal-wrap').addEventListener('click', e => { if (e.target.id === 'modal-wrap') this.closeModal(); });
+      $('#dept-sort').addEventListener('click', () => {
+        this.sortBy = this.sortBy === 'rev' ? 'cmi' : this.sortBy === 'cmi' ? 'name' : 'rev';
+        $('#dept-sort').textContent = this.sortBy === 'rev' ? '按收入' : this.sortBy === 'cmi' ? '按 CMI' : '按拼音';
+        this.renderDept();
+      });
+    },
+
+    checkPending() {
+      if (this.state.over) { this.showEnding(); return; }
+      if (this.state.pendingEvent) this.openEvent();
+    },
+
+    /* ---------------- HUD ---------------- */
+    renderHUD() {
+      const s = this.state;
+      $('#hud-week').textContent = '第 ' + s.week + ' 周';
+      $('#hud-date').textContent = this.dateLabel();
+      $('#hud-money').textContent = fmt(s.money);
+      $('.hud-money').classList.toggle('neg', s.money < 0);
+      const chips = [
+        '<span class="chip grade">国考 ' + s.grade + '</span>',
+        '<span class="chip"><i>声誉</i><b>' + Math.round(s.rep) + '</b></span>',
+        '<span class="chip ' + (s.staffSat < 55 ? 'warn' : 'ok') + '"><i>员工</i><b>' + Math.round(s.staffSat) + '</b></span>',
+        '<span class="chip ' + (s.patSat < 72 ? 'warn' : 'ok') + '"><i>患者</i><b>' + Math.round(s.patSat) + '</b></span>',
+        '<span class="chip ' + (s.four < 15 ? 'warn' : '') + '"><i>四级</i><b>' + s.four.toFixed(1) + '%</b></span>',
+        '<span class="chip ' + (s.ddd > 40 ? 'warn' : 'ok') + '"><i>DDDs</i><b>' + s.ddd.toFixed(1) + '</b></span>'
+      ];
+      $('#hud-chips').innerHTML = chips.join('');
+      $('#btn-advance').classList.toggle('alert', !!(this.state.cases || []).some(c => c.choice == null) || !!this.state.pendingEvent);
+    },
+
+    dateLabel() {
+      const w = this.state.week;
+      const y = 2026 + Math.floor((w - 1) / 52);
+      const m = Math.min(12, Math.floor(((w - 1) % 52) / 4.33) + 1);
+      return y + ' 年 ' + m + ' 月';
+    },
+
+    switchView(v) {
+      this.view = v;
+      $$('.view').forEach(el => el.classList.toggle('on', el.id === 'view-' + v));
+      $$('.navbtn').forEach(b => b.classList.toggle('on', b.dataset.view === v));
+      $('#btn-more').classList.toggle('on', v === 'yard');
+      if (v === 'dept') this.renderDept();
+      if (v === 'staff') this.renderStaff();
+      if (v === 'report') this.renderReport();
+      if (v === 'yard') setTimeout(() => global.HK_ISO.resize(), 40);
+    },
+
+    /* ---------------- 院区 ---------------- */
+    openBuilding(id) {
+      const s = this.state;
+      const b = D.BUILDINGS.find(x => x.id === id);
+      if (!b) return;
+      const built = !!s.buildings[id];
+      let html = '';
+      if (built) {
+        html = '<span class="kicker green">已投入使用</span>' +
+          '<div class="sheet-title mt8">' + b.name + '</div>' +
+          '<div class="sheet-sub">' + b.desc + '</div>' +
+          '<div class="card mt12"><div class="split"><span class="small muted">建筑效果</span><b>' + b.effect + '</b></div>' +
+          '<div class="split mt8"><span class="small muted">院区床位</span><b>' + s.beds + ' 张</b></div></div>' +
+          '<button class="btn block mt12" onclick="HK_UI.closeSheet();HK_UI.switchView(\'dept\')">查看科室</button>';
+      } else {
+        const can = s.money >= b.cost;
+        html = '<span class="kicker orange">待建</span>' +
+          '<div class="sheet-title mt8">' + b.name + '</div>' +
+          '<div class="sheet-sub">' + b.desc + '</div>' +
+          '<div class="card mt12"><div class="split"><span class="small muted">建设投资</span><b>' + fmt(b.cost) + ' 万</b></div>' +
+          '<div class="split mt8"><span class="small muted">建成效果</span><b>' + b.effect + '</b></div></div>' +
+          '<button class="btn block orange mt12" onclick="HK_UI.build(\'' + id + '\')" ' + (can ? '' : 'disabled') + '>' +
+          (can ? '开工建设 · ' + fmt(b.cost) + ' 万' : '资金不足') + '</button>';
+      }
+      this.openSheet(html);
+    },
+
+    build(id) {
+      const r = E.buildBuilding(this.state, id);
+      this.toast(r.msg);
+      if (r.ok) { this.afterChange(); this.closeSheet(); }
+      else this.renderHUD();
+    },
+
+    /* ---------------- 科室 ---------------- */
+    renderDept() {
+      const s = this.state;
+      const arr = D.DEPTS.map(d => ({ d, st: s.depts[d.id], o: E.deptOutput(s, d) }));
+      if (this.sortBy === 'rev') arr.sort((a, b) => b.o.rev - a.o.rev);
+      else if (this.sortBy === 'cmi') arr.sort((a, b) => b.d.cmi - a.d.cmi);
+      else arr.sort((a, b) => a.d.name.localeCompare(b.d.name, 'zh'));
+      const totalRev = arr.reduce((x, y) => x + y.o.rev, 0);
+      $('#dept-summary').textContent = arr.length + ' 个科室 · 周收入 ' + fmt(totalRev) + ' 万';
+      $('#dept-list').innerHTML = arr.map(({ d, st, o }) => {
+        return '<div class="dept-item" onclick="HK_UI.openDept(\'' + d.id + '\')">' +
+          '<div class="dept-badge" style="background:' + d.color + '">' + d.abbr.slice(0, 3) + '</div>' +
+          '<div class="dept-main"><div class="dept-name">' + d.name +
+          (st.focus ? '<em class="focus">重点</em>' : '') +
+          (st.level >= 3 ? '<em>Lv.' + st.level + '</em>' : '') + '</div>' +
+          '<div class="dept-meta"><span>床 <b>' + st.beds + '</b></span><span>医 <b>' + st.docs + '</b></span>' +
+          '<span>CMI <b>' + d.cmi.toFixed(2) + '</b></span><span>收入 <b>' + fmt(o.rev) + '</b> 万</span></div></div>' +
+          '<div class="dept-lv">Lv<b>' + st.level + '</b></div></div>';
+      }).join('');
+    },
+
+    openDept(id) {
+      const d = D.DEPTS.find(x => x.id === id), s = this.state, st = s.depts[id];
+      if (!d || !st) return;
+      const o = E.deptOutput(s, d);
+      const upCost = E.DEPT_UPGRADE[st.level] || 0;
+      const trainCost = 300 + st.level * 120;
+      const html = '<div class="split"><span class="kicker blue">' + d.cat + '</span><span class="pill">Lv.' + st.level + '</span></div>' +
+        '<div class="sheet-title mt8">' + d.name + '</div>' +
+        '<div class="sheet-sub">' + d.tech.join(' · ') + '</div>' +
+        '<div class="row2 mt12">' +
+        '<div class="card center"><div class="small muted">周出院</div><div style="font-size:19px;font-weight:800">' + Math.round(o.out) + '</div></div>' +
+        '<div class="card center"><div class="small muted">周门诊</div><div style="font-size:19px;font-weight:800">' + Math.round(o.op) + '</div></div>' +
+        '<div class="card center"><div class="small muted">周收入</div><div style="font-size:19px;font-weight:800">' + fmt(o.rev) + '<small style="font-size:9px"> 万</small></div></div>' +
+        '</div>' +
+        '<div class="card mt12">' +
+        '<div class="split"><span class="small muted">开放床位</span><b>' + st.beds + ' 张</b></div>' +
+        '<div class="split mt8"><span class="small muted">医生</span><b>' + st.docs + ' 人</b></div>' +
+        '<div class="split mt8"><span class="small muted">四级手术能力</span><b>' + (d.four * 100).toFixed(0) + '%</b></div>' +
+        '<div class="split mt8"><span class="small muted">平均住院日</span><b>' + d.alos.toFixed(1) + ' 天</b></div>' +
+        '<div class="split mt8"><span class="small muted">CMI</span><b>' + d.cmi.toFixed(2) + '</b></div>' +
+        '</div>' +
+        '<button class="btn block mt12" onclick="HK_UI.upgrade(\'' + id + '\')" ' + (st.level >= 5 ? 'disabled' : '') + '>' +
+        (st.level >= 5 ? '已满级' : '升级到 Lv.' + (st.level + 1) + ' · ' + fmt(upCost) + ' 万') + '</button>' +
+        '<button class="btn line block mt8" onclick="HK_UI.train(\'' + id + '\')">引进技术：' + d.next + ' · ' + fmt(trainCost) + ' 万</button>' +
+        '<button class="btn ghost block mt8" onclick="HK_UI.focus(\'' + id + '\')">' + (st.focus ? '取消重点发展' : '设为重点发展科室') + '</button>';
+      this.openSheet(html);
+    },
+
+    upgrade(id) {
+      const r = E.upgradeDept(this.state, id);
+      this.toast(r.msg);
+      if (r.ok) { this.afterChange(); this.openDept(id); }
+    },
+    train(id) {
+      const r = E.trainDept(this.state, id);
+      this.toast(r.msg);
+      if (r.ok) { this.afterChange(); this.openDept(id); }
+    },
+    focus(id) {
+      E.toggleFocus(this.state, id);
+      this.afterChange();
+      this.openDept(id);
+    },
+
+    /* ---------------- 人才 ---------------- */
+    renderStaff() {
+      const s = this.state;
+      const ratio = (s.nurses / s.docs).toFixed(1);
+      const html =
+        '<div class="card">' +
+        '<div class="stat-row"><div class="k">医生<small>全院执业医师</small></div><div class="v">' + s.docs + '<small> 人</small></div></div>' +
+        '<div class="stat-row"><div class="k">护士<small>医护比 1:' + ratio + '</small></div><div class="v">' + s.nurses + '<small> 人</small></div></div>' +
+        '<div class="stat-row"><div class="k">技师 / 药师<small>检验、影像、病理、药学</small></div><div class="v">' + s.tech + ' / ' + s.pharm + '</div></div>' +
+        '</div>' +
+        '<div class="card mt12">' +
+        '<div class="metric"><div class="mh"><span>员工满意度</span><b class="' + (s.staffSat < 55 ? 'bad' : 'good') + '">' + Math.round(s.staffSat) + '</b></div><div class="bar"><i style="width:' + s.staffSat + '%;background:' + (s.staffSat < 55 ? 'var(--red)' : 'var(--green)') + '"></i></div></div>' +
+        '<div class="small muted mt8">夜班、绩效、医患关系、食堂、停车位。降得容易，涨得难。</div>' +
+        '</div>' +
+        '<div class="section-title">招聘</div>' +
+        '<button class="btn line block" onclick="HK_UI.hire(\'doc\',10)">招聘 10 名医生 · 120 万</button>' +
+        '<button class="btn line block mt8" onclick="HK_UI.hire(\'nurse\',20)">招聘 20 名护士 · 100 万</button>' +
+        '<div class="section-title">薪酬与激励</div>' +
+        '<div class="card"><div class="split"><div><div style="font-size:13px;font-weight:700">绩效总量上调</div><div class="small muted mt8">当前 +' + ((s.flags.salaryRaise || 0) * 5) + '%。「两个允许」下，钱从结余里出。</div></div>' +
+        '<button class="btn sm orange" onclick="HK_UI.raise()">上调 5%</button></div></div>' +
+        '<div class="section-title">专项治理</div>' +
+        '<button class="btn ghost block mt8" onclick="HK_UI.antibiotic()">抗菌药物专项治理 · 20 万（4 周 DDDs 下降）</button>' +
+        '<button class="btn ghost block mt8" onclick="HK_UI.collect()">集采品种全面落地 · 免费（药占比下降）</button>' +
+        '<button class="btn ghost block mt8" onclick="HK_UI.material()">高值耗材专项整治 · 免费（耗占比下降）</button>';
+      $('#staff-body').innerHTML = html;
+    },
+
+    hire(kind, n) { const r = E.hire(this.state, kind, n); this.toast(r.msg); if (r.ok) this.afterChange(); },
+    raise() { const r = E.raiseSalary(this.state); this.toast(r.msg); if (r.ok) this.afterChange(); },
+    antibiotic() { const r = E.antibioticCampaign(this.state); this.toast(r.msg); if (r.ok) this.afterChange(); },
+    collect() { const r = E.collectProcurement(this.state); this.toast(r.msg); if (r.ok) this.afterChange(); },
+    material() { const r = E.materialControl(this.state); this.toast(r.msg); if (r.ok) this.afterChange(); },
+
+    /* ---------------- 报表 ---------------- */
+    renderReport() {
+      const s = this.state;
+      const r = s.weekReport;
+      const score = E.calcScore(s);
+      const vals = this.radarValues(s);
+      const insPct = clamp(s.insuranceUsed / (s.insuranceBudget * Math.max(1, s.week) / 52) * 100, 0, 200);
+      const html =
+        '<div class="kpis">' +
+        '<div class="kpi"><div class="l">本周收入</div><div class="v">' + (r ? fmt(r.rev) : '—') + '<small> 万</small></div><div class="d ' + (r && r.profit >= 0 ? 'up' : 'down') + '">' + (r ? (r.profit >= 0 ? '结余 +' : '结余 ') + r.profit + ' 万' : '等待第一周') + '</div></div>' +
+        '<div class="kpi"><div class="l">门诊 / 出院</div><div class="v">' + (r ? fmt(r.op) : '—') + '</div><div class="d muted">' + (r ? fmt(r.out) + ' 出院' : '') + '</div></div>' +
+        '<div class="kpi"><div class="l">手术台次</div><div class="v">' + (r ? fmt(r.surg) : '—') + '</div><div class="d muted">四级 ' + s.four.toFixed(1) + '%</div></div>' +
+        '</div>' +
+        '<div class="card mt12"><div class="split"><div><div class="small muted">国家三级公立医院绩效考核</div><div style="font-size:26px;font-weight:800;line-height:1.2;margin-top:2px">' + s.grade + '<span style="font-size:12px;color:var(--muted);font-weight:500;margin-left:6px">' + score.toFixed(1) + ' 分</span></div></div>' +
+        '<div class="radar-wrap">' + this.svgRadar(vals) + '</div></div>' +
+        '<div class="small muted mt8">' + this.gradeHint(s) + '</div></div>' +
+        '<div class="card mt12">' +
+        '<div class="section-title" style="margin-top:0">核心指标</div>' +
+        this.metricRow('四级手术占比', s.four.toFixed(1) + '%', s.four / 20 * 100, '≥ 20%', s.four >= 20) +
+        this.metricRow('CMI 病例组合指数', s.cmi.toFixed(2), (s.cmi - 0.6) / 0.9 * 100, '≥ 1.10', s.cmi >= 1.1) +
+        this.metricRow('抗菌药物使用强度', s.ddd.toFixed(1), (60 - s.ddd) / 25 * 100, '≤ 40', s.ddd <= 40, true) +
+        this.metricRow('医疗服务收入占比', s.serviceRatio.toFixed(1) + '%', s.serviceRatio / 40 * 100, '≥ 32%', s.serviceRatio >= 32) +
+        this.metricRow('医疗盈余率', (s.margin * 100).toFixed(1) + '%', (s.margin + 0.08) / 0.12 * 100, '≥ 0%', s.margin >= 0) +
+        this.metricRow('平均住院日', s.alos.toFixed(1) + ' 天', (14 - s.alos) / 8 * 100, '≤ 8 天', s.alos <= 8, true) +
+        this.metricRow('患者满意度', Math.round(s.patSat) + '', s.patSat, '≥ 90', s.patSat >= 90) +
+        this.metricRow('员工满意度', Math.round(s.staffSat) + '', s.staffSat, '≥ 80', s.staffSat >= 80) +
+        '</div>' +
+        '<div class="card mt12"><div class="split"><span class="small muted">医保总额执行</span><b class="' + (insPct > 100 ? 'down' : '') + '">' + insPct.toFixed(0) + '%</b></div>' +
+        '<div class="bar mt8"><i style="width:' + Math.min(100, insPct) + '%;background:' + (insPct > 95 ? 'var(--red)' : insPct > 80 ? 'var(--warn)' : 'var(--green)') + '"></i></div>' +
+        '<div class="small muted mt8">已用 ' + fmt(s.insuranceUsed) + ' 万 / 预算 ' + fmt(s.insuranceBudget) + ' 万（按周进度折算）</div></div>' +
+        '<div class="card mt12"><div class="split"><span style="font-size:13px;font-weight:700">成就</span><span class="pill">' + s.achievements.length + ' / ' + C.ACHIEVEMENTS.length + '</span></div>' +
+        '<div class="small muted mt8">' + (s.achievements.length ? s.achievements.map(id => { const a = C.ACHIEVEMENTS.find(x => x.id === id); return a ? a.name : ''; }).filter(Boolean).join(' · ') : '还没有解锁任何成就') + '</div></div>' +
+        '<div class="section-title">最近动态</div>' +
+        (s.log || []).slice(0, 6).map(l => '<div class="wk-msg">第 ' + l.w + ' 周 · ' + l.t + ' · ' + l.d + '</div>').join('');
+      $('#report-body').innerHTML = html;
+      $('#report-sub').textContent = this.dateLabel() + ' · 累计收入 ' + fmt(s.stats.rev) + ' 万';
+    },
+
+    metricRow(name, val, pct, target, ok, inverse) {
+      const color = ok ? 'var(--green)' : 'var(--red)';
+      return '<div class="metric"><div class="mh"><span>' + name + ' <i style="font-style:normal;opacity:.6">目标 ' + target + '</i></span><b class="' + (ok ? 'good' : 'bad') + '">' + val + '</b></div>' +
+        '<div class="bar"><i style="width:' + clamp(pct, 3, 100) + '%;background:' + color + '"></i></div></div>';
+    },
+
+    radarValues(s) {
+      return [
+        clamp((s.four / 20) * 55 + ((s.cmi - 0.7) / 0.9) * 45, 0, 100),
+        clamp(((s.margin + 0.05) / 0.12) * 55 + ((11 - s.alos) / 5) * 45, 0, 100),
+        clamp(((s.serviceRatio - 18) / 20) * 100, 0, 100),
+        clamp(((s.patSat - 60) / 35) * 50 + ((s.staffSat - 40) / 45) * 50, 0, 100),
+        clamp(((s.comp - 40) / 50) * 100, 0, 100)
+      ];
+    },
+
+    svgRadar(vals) {
+      const cx = 72, cy = 70, R = 52;
+      const ang = i => -Math.PI / 2 + i * Math.PI * 2 / 5;
+      const pt = (i, r) => [cx + Math.cos(ang(i)) * r, cy + Math.sin(ang(i)) * r];
+      let rings = '';
+      [0.33, 0.66, 1].forEach(k => {
+        const p = [0, 1, 2, 3, 4].map(i => pt(i, R * k).join(',')).join(' ');
+        rings += '<polygon points="' + p + '" fill="none" stroke="#E8E3D7" stroke-width="1"/>';
+      });
+      const dp = vals.map((v, i) => pt(i, R * v / 100).join(',')).join(' ');
+      const dots = vals.map((v, i) => { const p = pt(i, R * v / 100); return '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="2.2" fill="#2E6FD9"/>'; }).join('');
+      return '<svg width="144" height="140" viewBox="0 0 144 140">' + rings +
+        '<polygon points="' + dp + '" fill="rgba(46,111,217,.2)" stroke="#2E6FD9" stroke-width="1.8"/>' + dots +
+        '<text x="72" y="8" font-size="8" fill="#8A94A6" text-anchor="middle">质量</text>' +
+        '<text x="138" y="56" font-size="8" fill="#8A94A6" text-anchor="middle">效率</text>' +
+        '<text x="118" y="132" font-size="8" fill="#8A94A6" text-anchor="middle">发展</text>' +
+        '<text x="26" y="132" font-size="8" fill="#8A94A6" text-anchor="middle">满意</text>' +
+        '<text x="6" y="56" font-size="8" fill="#8A94A6" text-anchor="middle">合规</text></svg>';
+    },
+
+    gradeHint(s) {
+      if (s.gradeScore >= 83) return '全国前列。但你比谁都清楚，这分数是拿什么换的。';
+      if (s.gradeScore >= 68) return '市域第一方阵。再往上，拼的是学科和真功夫。';
+      if (s.gradeScore >= 60) return '中游偏上。稳住，别掉。';
+      if (s.gradeScore >= 50) return '中下游。指标之间会互相拉扯，先补最短的那块板。';
+      return '后进。复评的压力，比国考更近。';
+    },
+
+    /* ---------------- 推进 ---------------- */
+    advanceFlow() {
+      const s = this.state;
+      if (s.over) { this.showEnding(); return; }
+      if (s.pendingEvent) { this.openEvent(); return; }
+      const pending = (s.cases || []).filter(c => c.choice == null);
+      if (pending.length) { this.openCases(); return; }
+      this.doAdvance();
+    },
+
+    openCases() {
+      const s = this.state;
+      const cards = s.cases.map(c => {
+        const done = c.choice != null;
+        const opts = c.options.map((o, j) => {
+          const net = (o.rev || 0) - (o.cost || 0);
+          return '<button class="optbtn ' + (c.choice === j ? 'sel' : '') + '" onclick="HK_UI.chooseCase(\'' + c.uid + '\',' + j + ')">' +
+            '<div class="t"><span>' + o.label + '</span><span class="fx">' + (net >= 0 ? '+' : '') + net.toFixed(1) + ' 万</span></div>' +
+            '<div class="d">' + (o.desc || '建议转上级医院') + '</div></button>';
+        }).join('');
+        return '<div class="case-card ' + (done ? 'done' : '') + '">' +
+          '<div class="split"><span class="kicker ' + (c.four ? 'blue' : 'green') + '">' + (c.four ? '四级手术' : '常规病例') + '</span>' +
+          '<span class="pill">权重 ' + c.weight + '</span></div>' +
+          '<div class="case-dx">' + c.dx + '</div>' +
+          '<div class="case-note">' + c.note + '</div>' +
+          '<div class="case-stats"><span>DRG <b>' + c.drg + '</b></span><span>住院 <b>' + c.los + '</b> 天</span><span>风险 <b>' + (c.risk * 100).toFixed(1) + '%</b></span></div>' +
+          opts + '</div>';
+      }).join('');
+
+      const strategies = [
+        ['normal', '常规', '按部就班'],
+        ['volume', '冲量', '收入 +12%，满意度 -3'],
+        ['quality', '抓质量', '四级 +，收入 -4%'],
+        ['cost', '控成本', '省耗材，满意度 -2']
+      ].map(([k, n, d]) => '<button class="optbtn ' + (this.strategy === k ? 'sel' : '') + '" onclick="HK_UI.setStrategy(\'' + k + '\')" style="margin-top:6px"><div class="t"><span>' + n + '</span></div><div class="d">' + d + '</div></button>').join('');
+
+      const allDone = s.cases.every(c => c.choice != null);
+      this.openSheet('<span class="kicker blue">本周待决策</span>' +
+        '<div class="sheet-title mt8">' + (allDone ? '都决定了' : '还有 ' + s.cases.filter(c => c.choice == null).length + ' 个病例等你拍板') + '</div>' +
+        '<div class="sheet-sub">不收，是别人的病人；收了，是你的指标。</div>' +
+        cards +
+        '<div class="section-title">本周策略</div><div class="row2" style="flex-wrap:wrap;gap:6px">' + strategies + '</div>' +
+        '<button class="btn block orange mt16" onclick="HK_UI.confirmAdvance()" ' + (allDone ? '' : '') + '>' +
+        (allDone ? '推进本周' : '未决策的按转诊处理，推进') + '</button>');
+    },
+
+    setStrategy(k) { this.strategy = k; this.openCases(); },
+    chooseCase(uid, idx) { E.resolveCase(this.state, uid, idx); this.openCases(); },
+
+    confirmAdvance() {
+      this.closeSheet();
+      setTimeout(() => this.doAdvance(), 120);
+    },
+
+    doAdvance() {
+      const s = this.state;
+      const report = E.advance(s, this.strategy);
+      if (!report) { this.showEnding(); return; }
+      this.save();
+      this.renderHUD();
+      if (this.view === 'dept') this.renderDept();
+      if (this.view === 'report') this.renderReport();
+      this.showWeekReport(report);
+    },
+
+    showWeekReport(r) {
+      const good = r.profit >= 0;
+      let html = '<div class="wk-head"><div class="wk-week">第 ' + r.week + ' 周 · 结算</div>' +
+        '<div class="wk-money" style="color:' + (good ? 'var(--green)' : 'var(--red)') + '">' + (good ? '+' : '') + r.profit + '<small> 万</small></div>' +
+        '<div class="small muted">医疗盈余率 ' + r.margin + '%</div></div>' +
+        '<div class="kpis"><div class="kpi"><div class="l">门诊</div><div class="v">' + fmt(r.op) + '</div></div>' +
+        '<div class="kpi"><div class="l">出院</div><div class="v">' + fmt(r.out) + '</div></div>' +
+        '<div class="kpi"><div class="l">手术</div><div class="v">' + fmt(r.surg) + '</div></div></div>' +
+        '<div class="card mt12">' +
+        '<div class="split"><span class="small muted">医疗收入</span><b>' + fmt(r.rev) + ' 万</b></div>' +
+        '<div class="split mt8"><span class="small muted">医疗支出</span><b>' + fmt(r.cost) + ' 万</b></div>' +
+        '<div class="split mt8"><span class="small muted">四级手术占比</span><b>' + r.four + '%</b></div>' +
+        '<div class="split mt8"><span class="small muted">DDDs</span><b class="' + (r.ddd > 40 ? 'down' : '') + '">' + r.ddd + '</b></div>' +
+        '<div class="split mt8"><span class="small muted">CMI</span><b>' + r.cmi + '</b></div>' +
+        '<div class="split mt8"><span class="small muted">患者 / 员工满意度</span><b>' + r.patSat + ' / ' + r.staffSat + '</b></div>' +
+        '</div>';
+      if (r.msgs && r.msgs.length) {
+        html += '<div class="wk-msgs">' + r.msgs.map(m => '<div class="wk-msg">' + m + '</div>').join('') + '</div>';
+      }
+      if (r.annual) {
+        html += '<div class="result-box">第 ' + r.annual.year + ' 年结束 · 国考 ' + r.annual.grade + '（' + r.annual.score + ' 分）</div>';
+      }
+      html += '<button class="btn block mt16" onclick="HK_UI.afterReport()">继续</button>';
+      this.openModal(html);
+    },
+
+    afterReport() {
+      this.closeModal();
+      if (this.state.pendingEvent) { setTimeout(() => this.openEvent(), 220); return; }
+      if (this.state.over) { setTimeout(() => this.showEnding(), 260); return; }
+      this.renderHUD();
+      this.renderReportIfOpen();
+    },
+
+    renderReportIfOpen() { if (this.view === 'report') this.renderReport(); },
+
+    /* ---------------- 事件 ---------------- */
+    openEvent() {
+      const ev = E.getEvent(this.state);
+      if (!ev) { this.state.pendingEvent = null; return; }
+      const ava = AVA[ev.tag] || 'assets/portraits/p1.webp';
+      const opts = ev.options.map((o, i) => {
+        return '<button class="optbtn" onclick="HK_UI.chooseEvent(' + i + ')">' +
+          '<div class="t"><span>' + o.label + '</span></div>' +
+          '<div class="d">' + (o.desc || '建议转上级医院') + '</div></button>';
+      }).join('');
+      this.openSheet('<span class="kicker">' + ev.tag + '</span>' +
+        '<div class="event-hero"><img class="event-ava" src="' + ava + '" alt=""><div><div class="sheet-title" style="font-size:17px">' + ev.title + '</div>' +
+        '<div class="event-who">' + (ev.who || '') + '</div></div></div>' +
+        '<div class="event-text">' + ev.text + '</div>' + opts +
+        '<div class="small muted center mt12">有些选择，代价要几周后才到。</div>');
+    },
+
+    chooseEvent(i) {
+      const r = E.applyEvent(this.state, i);
+      this.save();
+      this.renderHUD();
+      if (!r) { this.closeSheet(); return; }
+      const eff = r.option.eff || {};
+      const parts = [];
+      if (eff.money) parts.push('资金 ' + (eff.money > 0 ? '+' : '') + eff.money + ' 万');
+      if (eff.rep) parts.push('声誉 ' + (eff.rep > 0 ? '+' : '') + eff.rep);
+      if (eff.staff) parts.push('员工满意度 ' + (eff.staff > 0 ? '+' : '') + eff.staff);
+      if (eff.pat) parts.push('患者满意度 ' + (eff.pat > 0 ? '+' : '') + eff.pat);
+      if (eff.comp) parts.push('合规 ' + (eff.comp > 0 ? '+' : '') + eff.comp);
+      let html = '<span class="kicker green">已处理</span><div class="sheet-title mt8">' + r.event.title + '</div>' +
+        '<div class="result-box">' + (r.event.result || '事情暂时过去了。') + '</div>';
+      if (parts.length) html += '<div class="small muted mt12">' + parts.join(' · ') + '</div>';
+      html += '<div class="split mt16" style="gap:8px">' +
+        '<button class="btn ghost" style="flex:1" onclick="HK_UI.closeSheet();HK_UI.openReport()">看报表</button>' +
+        '<button class="btn orange" style="flex:1" onclick="HK_UI.closeSheet()">继续</button></div>';
+      this.openSheet(html);
+      this.renderHUD();
+      this.renderDeptIfOpen();
+    },
+
+    renderDeptIfOpen() { if (this.view === 'dept') this.renderDept(); },
+
+    /* ---------------- 结局 ---------------- */
+    showEnding() {
+      const s = this.state;
+      if (!s.over) return;
+      const o = s.over;
+      const html = '<div class="center"><span class="kicker ' + (o.type === 'finish' ? 'green' : '') + '">' +
+        (o.type === 'finish' ? '三年任期结束' : '游戏结束') + '</span></div>' +
+        '<div class="ending-title">' + o.title + '</div>' +
+        '<div class="ending-text">' + o.text + '</div>' +
+        '<div class="ending-stats">' +
+        '<div class="ending-stat"><div class="l">最终国考</div><div class="v">' + s.grade + '</div></div>' +
+        '<div class="ending-stat"><div class="l">资金</div><div class="v">' + fmt(s.money) + ' 万</div></div>' +
+        '<div class="ending-stat"><div class="l">四级手术</div><div class="v">' + s.four.toFixed(1) + '%</div></div>' +
+        '<div class="ending-stat"><div class="l">员工满意度</div><div class="v">' + Math.round(s.staffSat) + '</div></div>' +
+        '</div>' +
+        '<button class="btn block mt8" onclick="HK_UI.restart()">再来一任</button>' +
+        '<button class="btn ghost block mt8" onclick="HK_UI.closeModal()">看看这家医院</button>';
+      this.openModal(html);
+    },
+
+    restart() {
+      if (!confirm('重新开始将清空当前存档，确定吗？')) return;
+      localStorage.removeItem(KEY);
+      location.reload();
+    },
+
+    /* ---------------- 菜单 ---------------- */
+    openMenu() {
+      const s = this.state;
+      this.openSheet('<div class="sheet-title">更多</div>' +
+        '<div class="card mt12">' +
+        '<button class="menu-item" onclick="HK_UI.openSave()"><span><i class="ic">⇄</i>存档码</span><span>跨设备继承</span></button>' +
+        '<button class="menu-item" onclick="HK_UI.openAchievements()"><span><i class="ic">★</i>成就</span><span>' + s.achievements.length + ' / ' + C.ACHIEVEMENTS.length + '</span></button>' +
+        '<button class="menu-item" onclick="HK_UI.openGuide()"><span><i class="ic">?</i>怎么玩</span><span>3 分钟上手</span></button>' +
+        '<button class="menu-item" onclick="HK_UI.openAbout()"><span><i class="ic">i</i>关于</span><span>v1.0</span></button>' +
+        '</div>');
+    },
+
+    openSave() {
+      const s = this.state;
+      const code = E.encode(s);
+      this.openSheet('<div class="sheet-title">存档码</div>' +
+        '<div class="sheet-sub">复制这串码，在另一台设备上粘贴导入。存档包含当前全部进度。</div>' +
+        '<textarea class="code-area mt12" id="code-out" readonly>' + code + '</textarea>' +
+        '<div class="split mt8"><span class="small muted">长度 ' + code.length + ' 字符</span>' +
+        '<button class="btn sm" onclick="HK_UI.copyCode()">复制</button></div>' +
+        '<hr class="sep">' +
+        '<div class="section-title" style="margin-top:4px">导入存档</div>' +
+        '<textarea class="code-area" id="code-in" placeholder="粘贴 HKPI1- 开头的存档码"></textarea>' +
+        '<button class="btn block mt12" onclick="HK_UI.importCode()">导入并覆盖当前进度</button>' +
+        '<div class="code-hint">导入会覆盖当前存档，且无法撤销。建议先复制一份当前存档码备份。</div>');
+    },
+
+    copyCode() {
+      const el = $('#code-out');
+      if (!el) return;
+      el.select();
+      el.setSelectionRange(0, 999999);
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      if (navigator.clipboard && !ok) {
+        navigator.clipboard.writeText(el.value).then(() => this.toast('已复制到剪贴板')).catch(() => this.toast('请长按选中复制'));
+      } else {
+        this.toast(ok ? '已复制到剪贴板' : '请长按选中复制');
+      }
+    },
+
+    importCode() {
+      const el = $('#code-in');
+      if (!el || !el.value.trim()) { this.toast('先粘贴存档码'); return; }
+      if (!confirm('导入将覆盖当前进度，确定吗？')) return;
+      try {
+        const s = E.decode(el.value.trim());
+        this.state = s;
+        this.save();
+        this.closeSheet();
+        this.renderHUD();
+        this.switchView('yard');
+        global.HK_ISO.setState(s);
+        global.HK_ISO.spawnPeople();
+        this.toast('导入成功 · 第 ' + s.week + ' 周');
+        if (s.pendingEvent) setTimeout(() => this.openEvent(), 600);
+      } catch (e) {
+        this.toast('存档码无效：' + (e.message || '解析失败'));
+      }
+    },
+
+    openAchievements() {
+      const s = this.state;
+      const html = C.ACHIEVEMENTS.map(a => {
+        const on = s.achievements.indexOf(a.id) >= 0;
+        return '<div class="ach ' + (on ? 'on' : '') + '"><div class="n">' + a.name + '</div><div class="d">' + a.desc + '</div></div>';
+      }).join('');
+      this.openSheet('<div class="sheet-title">成就</div><div class="sheet-sub">' + s.achievements.length + ' / ' + C.ACHIEVEMENTS.length + '</div><div class="ach-grid mt12">' + html + '</div>');
+    },
+
+    openGuide() {
+      this.openSheet('<div class="sheet-title">怎么玩</div>' +
+        '<div class="card mt12"><div class="small" style="line-height:1.9">' +
+        '<b>1. 每周点「推进」</b>，先处理 3 个重点病例，再结算。<br>' +
+        '<b>2. 六个数字互相拉扯</b>：四级手术、CMI、DDDs、服务收入占比、盈余率、满意度。没有全能解。<br>' +
+        '<b>3. 医保总额是硬约束</b>：超支医院自己扛。集采、控耗材能省，但患者和科室会有意见。<br>' +
+        '<b>4. 事件三选一</b>，代价可能几周后才到。<br>' +
+        '<b>5. 三级甲等复评</b>在第 105 周，国考段位看综合分。<br>' +
+        '<b>6. 存档码</b>在右上角「⋯」里，可跨设备继承。</div></div>');
+    },
+
+    openAbout() {
+      this.openSheet('<div class="sheet-title">仁心与 KPI</div>' +
+        '<div class="sheet-sub">v1.0 · 一个关于公立三甲医院经营的游戏</div>' +
+        '<div class="card mt12"><div class="small" style="line-height:1.9">' +
+        '这里没有反派。医生、患者、医保、监管，每个人都在自己的 KPI 里挣扎。<br><br>' +
+        '所有科室、疾病、手术、药品、政策均参考现实，但不指向任何真实机构或个人。<br><br>' +
+        '如果玩完之后，你下次去医院时多了一点耐心——这游戏就没白做。</div></div>');
+    },
+
+    /* ---------------- 通用 ---------------- */
+    openSheet(html) {
+      $('#sheet').innerHTML = html;
+      $('#sheet-wrap').classList.add('on');
+      $('#sheet').scrollTop = 0;
+    },
+    closeSheet() { $('#sheet-wrap').classList.remove('on'); },
+    openModal(html) {
+      $('#modal').innerHTML = html;
+      $('#modal-wrap').classList.add('on');
+    },
+    closeModal() { $('#modal-wrap').classList.remove('on'); },
+    openReport() { this.switchView('report'); },
+
+    toast(msg) {
+      const t = $('#toast');
+      if (!t) return;
+      t.textContent = msg;
+      t.classList.add('on');
+      clearTimeout(this._tt);
+      this._tt = setTimeout(() => t.classList.remove('on'), 1800);
+    },
+
+    afterChange() {
+      this.save();
+      this.renderHUD();
+      if (this.view === 'dept') this.renderDept();
+      if (this.view === 'staff') this.renderStaff();
+      if (this.view === 'report') this.renderReport();
+    },
+
+    /* ---------------- 存档 ---------------- */
+    save() {
+      try { localStorage.setItem(KEY, E.serialize(this.state)); } catch (e) { }
+    },
+    load() {
+      try {
+        const raw = localStorage.getItem(KEY);
+        if (!raw) return null;
+        return E.deserialize(raw);
+      } catch (e) { return null; }
+    },
+
+    /* ---------------- 开场 ---------------- */
+    showIntro() {
+      this.openModal('<div class="center"><span class="kicker orange">2026 年 1 月 · 江州</span></div>' +
+        '<div class="ending-title" style="font-size:21px;margin-top:10px">你被任命为院长</div>' +
+        '<div class="ending-text" style="text-align:left;font-size:12.5px">' +
+        '桌上三样东西：一份 327 页的三甲复评标准、一份比上年少 4% 的医保总额预算、一张 51 分的职工满意度调查——评语第一条是「食堂」。<br><br>' +
+        '老院长临走前拍了拍你肩膀：「小同志，这医院底子好。」<br><br>' +
+        '你后来才明白，他说的是「底子」，不是「里子」。' +
+        '</div>' +
+        '<button class="btn block orange mt16" onclick="HK_UI.closeModal();HK_UI.tipFirst()">接手这家医院</button>' +
+        '<button class="btn ghost block mt8" onclick="HK_UI.closeModal();HK_UI.openGuide()">先看看怎么玩</button>');
+    },
+
+    tipFirst() {
+      setTimeout(() => this.toast('点「推进」开始第 1 周 · 先在科室里设一个重点科室'), 400);
+    }
+  };
+
+  global.HK_UI = UI;
+})(typeof window !== 'undefined' ? window : globalThis);

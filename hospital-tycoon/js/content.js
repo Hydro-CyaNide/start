@@ -1,0 +1,472 @@
+/* =========================================================
+   仁心与 KPI — 内容层：事件 / 政策 / 成就 / 台词
+   ========================================================= */
+(function (global) {
+  'use strict';
+
+  /* eff 字段：
+     money 万元 | rep 声誉 | staff 员工满意度 | pat 患者满意度 | comp 合规
+     ddd 抗菌药物强度 | four 四级手术占比(百分点) | cmi | ins 医保已用(万元)
+     beds 床位 | docs 医生 | nurses 护士 | risk 后续风险
+  */
+  const EVENTS = [
+    // ---------------- 医保 ----------------
+    { id:'flycheck', tag:'医保', special:'flycheck', title:'飞检组明天上午到',
+      text:'市医保局通知：明早 8 点进驻，抽查近 6 个月病历与收费。高主任说，上次自查发现 37 份病历存在「分解住院」风险。',
+      who:'高见 · 医保办',
+      options:[
+        { label:'通宵自查，主动整改', desc:'医务处 + 医保办 + 病案室全员加班', eff:{ staff:-3, comp:5, money:-20 } },
+        { label:'正常迎检，见招拆招', desc:'赌一把运气，也可能赌出个大新闻', eff:{} },
+        { label:'请老同学「协调一下」', desc:'你想起纪委上周刚发的通知', eff:{ comp:-12, money:-30, rep:-1 } }
+      ] },
+    { id:'split', tag:'医保', title:'智能审核提示「分解住院」',
+      text:'系统抓到 12 例「同一患者 15 天内二次入院」。高见说，有的是真的再入院，有的是为了控次均费用。',
+      who:'高见 · 医保办',
+      options:[
+        { label:'逐例申诉，据理力争', desc:'耗人力，但可能全部驳回', eff:{ staff:-2, comp:2 } },
+        { label:'认罚整改', desc:'扣款 18 万，写整改报告', eff:{ money:-18, comp:3 } },
+        { label:'压下去，别声张', desc:'下次飞检就是它', eff:{ comp:-8, risk:0.3 } }
+      ] },
+    { id:'volume', tag:'医保', title:'第十一批集采报量',
+      text:'省联采办要求 3 天内上报约定采购量。报高了完不成要通报，报低了临床可能断供。',
+      who:'药学部 · 老周',
+      options:[
+        { label:'按去年用量上浮 10%', desc:'稳妥，完成率有保障', eff:{ money:-10, comp:2 } },
+        { label:'冲一把，上浮 30%', desc:'结余留用多，但可能积压', eff:{ money:40, comp:-2, risk:0.25 } },
+        { label:'保守报量，下浮 10%', desc:'库存压力小，可能被点名', eff:{ comp:-4, money:15 } }
+      ] },
+    { id:'original', tag:'医保', title:'患者点名要原研药',
+      text:'「我吃了十年立普妥，你现在给我换集采的，我不放心。」家属举着手机，屏幕上是某健康博主的视频。',
+      who:'心内科 · 门诊',
+      options:[
+        { label:'耐心解释，坚持集采', desc:'省成本，可能丢一个粉丝', eff:{ money:2, pat:-2, comp:2 } },
+        { label:'自费原研，签字知情', desc:'患者满意，药占比上升', eff:{ money:-3, pat:3 } },
+        { label:'让患者自己选', desc:'把皮球踢回去', eff:{ pat:1, staff:-1 } }
+      ] },
+    { id:'drg2', tag:'医保', title:'DRG 2.0 分组方案落地',
+      text:'新版分组器上线，部分病组权重下调。医保办测算：心内、骨科、普外收入将受影响。',
+      who:'高见 · 医保办',
+      options:[
+        { label:'组织全员编码培训', desc:'短期花钱，长期少亏', eff:{ money:-40, comp:4, staff:-2 } },
+        { label:'招两个编码员', desc:'人力成本，但病案质量上台阶', eff:{ money:-60, comp:5, docs:2 } },
+        { label:'先扛一扛', desc:'让科室自己消化', eff:{ money:20, comp:-4, staff:-2 } }
+      ] },
+    { id:'total', tag:'医保', title:'医保总额预警',
+      text:'财务测算：按当前速度，年底将超总额 3200 万。超支部分，医院承担大头。',
+      who:'高见 · 医保办',
+      options:[
+        { label:'压次均费用', desc:'控检查、控耗材，患者可能不满意', eff:{ money:120, pat:-4, comp:2 } },
+        { label:'压收治人次', desc:'轻症往下转，CMI 会好看', eff:{ money:80, rep:-3, pat:-2 } },
+        { label:'冲量，赌年底调整', desc:'赌医保局追加额度', eff:{ money:200, comp:-6, risk:0.4 } }
+      ] },
+    { id:'national', tag:'医保', title:'国谈药进院率被点名',
+      text:'卫健委通报：我院国谈药配备率全市倒数第三。肿瘤科说，有些药进了目录但进不了医院。',
+      who:'药学部 · 老周',
+      options:[
+        { label:'开药事会，应配尽配', desc:'增加药品品种与库存成本', eff:{ money:-50, rep:3, comp:3 } },
+        { label:'双通道处方外配', desc:'不占院内药占比，患者跑腿', eff:{ pat:-3, comp:1 } },
+        { label:'拖一拖', desc:'通报而已，又不是处分', eff:{ comp:-5 } }
+      ] },
+
+    // ---------------- 医疗 ----------------
+    { id:'mass', tag:'医疗', title:'凌晨批量伤员',
+      text:'高速连环车祸，120 送来 9 名伤员，其中 2 名重伤。急诊主任在电话里喊：「院长，绿色通道开不开？」',
+      who:'急诊科 · 老韩',
+      options:[
+        { label:'开通绿色通道，先救治', desc:'垫付费用，占用手术间与 ICU', eff:{ money:-60, rep:5, pat:4, staff:-3 } },
+        { label:'按流程先缴费', desc:'合规，但可能耽误黄金时间', eff:{ rep:-4, pat:-5, comp:2 } },
+        { label:'分流到兄弟医院', desc:'减负，但显得没担当', eff:{ rep:-3, pat:-3, money:20 } }
+      ] },
+    { id:'bleed', tag:'医疗', title:'术中突发大出血',
+      text:'骨科一台脊柱手术，显露时损伤血管，出血 2000ml。主刀是刚独立不久的副主任。',
+      who:'手术室 · 巡回护士',
+      options:[
+        { label:'呼叫上级，启动大量输血', desc:'安全第一，占用血库与人力', eff:{ money:-25, rep:2, staff:-2, comp:3 } },
+        { label:'主刀自行处理', desc:'相信他，但风险不小', eff:{ rep:-4, pat:-3, risk:0.3 } },
+        { label:'中转开腹/开放', desc:'创伤大，但可控', eff:{ money:-10, pat:-1, comp:1 } }
+      ] },
+    { id:'cre', tag:'医疗', title:'ICU 检出 3 例耐碳青霉烯肠杆菌',
+      text:'院感科连夜上报。三例都在同一病区，怀疑是共用纤支镜清洗不彻底。',
+      who:'院感科 · 李医生',
+      options:[
+        { label:'封控病区，全面消杀', desc:'暂停收治，收入损失', eff:{ money:-80, comp:5, rep:2 } },
+        { label:'边查边收，加强监测', desc:'保收入，但可能扩散', eff:{ money:30, comp:-6, risk:0.35 } },
+        { label:'只报两例', desc:'你盯着报告，手有点抖', eff:{ comp:-15, risk:0.5 } }
+      ] },
+    { id:'blood', tag:'医疗', title:'血库告急',
+      text:'O 型红细胞只剩 12 单位。明天有 3 台择期手术，其中一台是主动脉夹层。',
+      who:'输血科 · 老吴',
+      options:[
+        { label:'停择期，保急诊', desc:'安全，但患者和外科都不高兴', eff:{ money:-30, staff:-2, comp:3 } },
+        { label:'动员互助献血', desc:'组织职工献血，士气可嘉', eff:{ rep:3, staff:-2, pat:2 } },
+        { label:'照常手术，赌血站调拨', desc:'赌赢了没事，赌输了是事故', eff:{ risk:0.4, rep:-3 } }
+      ] },
+    { id:'ctdown', tag:'医疗', title:'CT 机球管故障',
+      text:'影像科唯一一台 64 排 CT 停机，工程师说配件要 3 天。急诊卒中绿色通道受影响。',
+      who:'影像科 · 老张',
+      options:[
+        { label:'加钱空运配件', desc:'48 小时恢复，成本高', eff:{ money:-45, comp:2 } },
+        { label:'借兄弟医院 CT', desc:'转运患者，流程麻烦', eff:{ money:-15, pat:-4, rep:-1 } },
+        { label:'等三天', desc:'急诊和门诊都会堵', eff:{ money:-20, pat:-6, rep:-3 } }
+      ] },
+    { id:'his', tag:'医疗', title:'HIS 系统宕机',
+      text:'上午 9 点，挂号、医嘱、收费全部瘫痪。信息中心说，是存储阵列故障。',
+      who:'信息中心 · 小陈',
+      options:[
+        { label:'启动手工应急流程', desc:'纸质处方， slower but safer', eff:{ money:-20, pat:-3, staff:-2, comp:2 } },
+        { label:'限流停诊半天', desc:'少收病人，减少混乱', eff:{ money:-60, pat:-4 } },
+        { label:'先重启试试', desc:'祈祷它自己好', eff:{ risk:0.3, pat:-5 } }
+      ] },
+    { id:'fall', tag:'医疗', title:'住院患者夜间跌倒',
+      text:'82 岁患者起夜跌倒，股骨颈骨折。家属情绪激动，说是「你们护士没看住」。',
+      who:'护理部 · 孙梅',
+      options:[
+        { label:'积极沟通，承担治疗', desc:'减免费用，启动不良事件分析', eff:{ money:-25, pat:2, comp:3, staff:-2 } },
+        { label:'走医疗责任险', desc:'流程长，家属可能闹', eff:{ money:-10, rep:-2, pat:-3 } },
+        { label:'强调患者自身原因', desc:'法理上未必输，舆情上未必赢', eff:{ rep:-4, pat:-5, comp:-2 } }
+      ] },
+    { id:'reop', tag:'医疗', title:'非计划再手术',
+      text:'普外一台胃癌根治术后第 3 天吻合口瘘，二次手术。医务处要求上报不良事件。',
+      who:'医务处 · 秦岚',
+      options:[
+        { label:'如实上报，根因分析', desc:'国考扣分，但制度得分', eff:{ comp:4, rep:-1, staff:-2 } },
+        { label:'归为「不可避免并发症」', desc:'少扣分，但经不起查', eff:{ comp:-5, risk:0.2 } },
+        { label:'内部处理，不声张', desc:'你知道这是在赌', eff:{ comp:-10, risk:0.4 } }
+      ] },
+    { id:'critical', tag:'医疗', title:'危急值电话没人接',
+      text:'检验科报危急值：血钾 6.8。值班医生电话占线 8 分钟，患者已经出现心律失常。',
+      who:'检验科 · 夜班',
+      options:[
+        { label:'整改危急值闭环流程', desc:'上信息系统，花钱但保命', eff:{ money:-35, comp:5, staff:-1 } },
+        { label:'批评当事医生', desc:'简单，但不解决系统问题', eff:{ staff:-3, comp:1 } },
+        { label:'先压下去', desc:'患者救回来了，就当没发生', eff:{ comp:-6, risk:0.3 } }
+      ] },
+
+    // ---------------- 人力 ----------------
+    { id:'poach', tag:'人力', title:'外科主任被民营医院挖角',
+      text:'赵铁柱把一份 offer 放在你桌上：年薪翻倍，不用值夜班，手术随便做。他说：「院长，我不是要挟你。」',
+      who:'赵铁柱 · 外科',
+      options:[
+        { label:'加薪 + 给团队', desc:'留住人，但打破薪酬平衡', eff:{ money:-120, staff:-3, rep:3, docs:0 } },
+        { label:'放人，提拔副主任', desc:'省钱，四级手术能力短期下滑', eff:{ money:20, staff:2, four:-2.5, risk:0.1 } },
+        { label:'打感情牌', desc:'讲情怀，不谈钱', eff:{ staff:-4, rep:-1, risk:0.3 } }
+      ] },
+    { id:'resident', tag:'人力', title:'规培生集体吐槽值班',
+      text:'小林在群里发了一篇《我们不是免费劳动力》，阅读量 10 万+。医务处说，要处理。',
+      who:'规培生 · 小林',
+      options:[
+        { label:'改善值班与补贴', desc:'花钱，但留住年轻人', eff:{ money:-40, staff:5, rep:1 } },
+        { label:'找小林谈话', desc:'让他删帖，别扩大', eff:{ staff:-3, rep:-2, risk:0.2 } },
+        { label:'公开回应，承诺整改', desc:'姿态好，落实难', eff:{ rep:2, staff:2, comp:1 } }
+      ] },
+    { id:'burnout', tag:'人力', title:'心内科医生晕倒在导管室',
+      text:'连续 36 小时，两台急诊 PCI。人救回来了，他自己躺进了 CCU。',
+      who:'护理部 · 孙梅',
+      options:[
+        { label:'强制轮休，限制连台', desc:'手术量下降，但人重要', eff:{ money:-20, staff:4, four:-1.5 } },
+        { label:'发慰问金，口头表扬', desc:'成本低，治标不治本', eff:{ money:-5, staff:1 } },
+        { label:'让他休两周，排班照旧', desc:'其他人顶上', eff:{ staff:-3, four:-0.5 } }
+      ] },
+    { id:'retire', tag:'人力', title:'护士长退休',
+      text:'孙梅递了退休申请。她在临床干了 35 年，科里的年轻护士都是她带出来的。',
+      who:'护理部 · 孙梅',
+      options:[
+        { label:'返聘，带教一年', desc:'花钱，但传帮带', eff:{ money:-30, staff:3, nurses:0 } },
+        { label:'内部提拔新护士长', desc:'给年轻人机会，磨合期有风险', eff:{ staff:1, risk:0.15 } },
+        { label:'外聘', desc:'空降，可能水土不服', eff:{ money:-20, staff:-2 } }
+      ] },
+    { id:'perf', tag:'人力', title:'绩效分配方案被质疑',
+      text:'外科说内科绩效高，内科说外科耗材多，行政说临床不把行政当人。职工群里吵成一锅粥。',
+      who:'财务科 · 老钱',
+      options:[
+        { label:'请第三方做 RBRVS 测算', desc:'专业，但周期长、花钱', eff:{ money:-50, staff:3, comp:2 } },
+        { label:'院领导分头做工作', desc:'和稀泥，先稳住', eff:{ staff:1, risk:0.15 } },
+        { label:'强推新方案', desc:'效率优先，怨气先压着', eff:{ staff:-5, money:20 } }
+      ] },
+    { id:'recruit', tag:'人力', title:'秋季招聘会',
+      text:'摊位上收了 300 份简历，心内、骨科最热，儿科、急诊、病理无人问津。',
+      who:'人事科 · 小周',
+      options:[
+        { label:'紧缺科室给安家费', desc:'花钱抢人，值得', eff:{ money:-80, docs:6, staff:1 } },
+        { label:'统一标准，不搞特殊', desc:'公平，但招不到人', eff:{ docs:3, staff:1 } },
+        { label:'扩招规培生补缺口', desc:'便宜，但远水解不了近渴', eff:{ money:-20, docs:2, staff:-1 } }
+      ] },
+    { id:'title', tag:'人力', title:'职称评审名额之争',
+      text:'今年副高名额 8 个，够条件的有 21 个。有人把材料直接送到了你办公室。',
+      who:'人事科 · 小周',
+      options:[
+        { label:'严格按量化评分', desc:'得罪人，但服众', eff:{ staff:2, comp:2 } },
+        { label:'向临床一线倾斜', desc:'外科高兴，内科不高兴', eff:{ staff:1, four:1 } },
+        { label:'平衡各科，和稀泥', desc:'谁都不得罪，谁都不满意', eff:{ staff:-2 } }
+      ] },
+
+    // ---------------- 舆情 ----------------
+    { id:'douyin', tag:'舆情', title:'候诊 4 小时，患者发了抖音',
+      text:'视频 50 万赞，评论一边倒。画面里，内科候诊区坐满了人，电子屏上写着「当前等待 47 人」。',
+      who:'宣传科 · 小杨',
+      options:[
+        { label:'公开道歉，加开夜间门诊', desc:'花钱，但挽回口碑', eff:{ money:-30, rep:3, pat:4, staff:-2 } },
+        { label:'说明情况，强调医生不足', desc:'实话，但容易被当成借口', eff:{ rep:-2, pat:-2 } },
+        { label:'冷处理，等热度过去', desc:'互联网没有记忆，但有截图', eff:{ rep:-4, pat:-3, risk:0.2 } }
+      ] },
+    { id:'redpacket', tag:'舆情', title:'医生收红包被拍',
+      text:'短视频里，一个信封塞进白大褂口袋。拍摄者说：「这就是你们的三甲。」',
+      who:'纪检 · 老郑',
+      options:[
+        { label:'立即调查，公开处理', desc:'刀刃向内，短期难看', eff:{ rep:2, comp:5, staff:-3 } },
+        { label:'先核实，是不是剪辑', desc:'谨慎，但舆情不等人', eff:{ rep:-2, risk:0.2 } },
+        { label:'压下热搜', desc:'花钱公关', eff:{ money:-40, comp:-3, rep:-1 } }
+      ] },
+    { id:'canteen', tag:'舆情', title:'食堂饭菜上了同城热搜',
+      text:'「15 块钱的套餐，两块肉。」配图是冬瓜炒冬瓜。评论里，本院职工点赞最多。',
+      who:'后勤 · 老周',
+      options:[
+        { label:'换承包商，重新招标', desc:'流程长，但治本', eff:{ money:-30, staff:4, rep:2 } },
+        { label:'补贴食堂，降价提质', desc:'持续投入', eff:{ money:-20, staff:3, pat:1 } },
+        { label:'发个声明，加强管理', desc:'说了等于没说', eff:{ staff:-2, rep:-1 } }
+      ] },
+    { id:'undercover', tag:'舆情', title:'记者暗访「挂号难」',
+      text:'都市报小张打来电话，说想聊聊「专家号为什么一放就没了」。你听出他话里有话。',
+      who:'记者 · 小张',
+      options:[
+        { label:'开放采访，直面问题', desc:'可能上头条，也可能赢尊重', eff:{ rep:2, comp:2, risk:0.2 } },
+        { label:'安排宣传科接待', desc:'打太极，拖过去', eff:{ rep:-1 } },
+        { label:'找关系撤稿', desc:'这次撤了，下次呢', eff:{ money:-20, comp:-3, risk:0.3 } }
+      ] },
+    { id:'influencer', tag:'舆情', title:'网红医生想开直播',
+      text:'皮肤科小周有 80 万粉丝，想每周直播两场。医务处提醒：互联网诊疗有边界。',
+      who:'皮肤科 · 小周',
+      options:[
+        { label:'支持科普，划定红线', desc:'涨声誉，要管住嘴', eff:{ rep:4, pat:2, comp:-1, staff:2 } },
+        { label:'禁止，专心看病', desc:'安全，但人心不服', eff:{ staff:-3, rep:-1 } },
+        { label:'让宣传科统一运营', desc:'规范，但没流量', eff:{ rep:1, comp:2, money:-10 } }
+      ] },
+    { id:'complain', tag:'舆情', title:'一封寄给市长的投诉信',
+      text:'患者家属反映：住院 12 天，做了 3 次 CT、2 次 MRI，「是不是过度检查？」',
+      who:'院办 · 老周',
+      options:[
+        { label:'逐项复核，有则改之', desc:'耗时间，但能说清', eff:{ staff:-3, comp:3, pat:2 } },
+        { label:'让科室写说明', desc:'走流程', eff:{ comp:1, pat:-1 } },
+        { label:'找人打招呼', desc:'压下去', eff:{ comp:-5, money:-15, risk:0.2 } }
+      ] },
+    { id:'violence', tag:'舆情', title:'急诊发生伤医事件',
+      text:'家属因等待时间过长，推搡了分诊护士。保安 3 分钟后到场。护士坐在地上，手在抖。',
+      who:'保卫科 · 老陈',
+      options:[
+        { label:'报警 + 安检升级 + 心理干预', desc:'零容忍，花钱但必要', eff:{ money:-25, staff:4, comp:3, rep:2 } },
+        { label:'调解了事', desc:'多一事不如少一事', eff:{ staff:-5, comp:-3, risk:0.25 } },
+        { label:'发声明谴责', desc:'表态，但没实质改变', eff:{ rep:1, staff:-1 } }
+      ] },
+
+    // ---------------- 政策 ----------------
+    { id:'support', tag:'政策', title:'对口支援县医院',
+      text:'市卫健委要求派 5 名主治以上医师，去县医院驻点一年。名单要下周报。',
+      who:'医务处 · 秦岚',
+      options:[
+        { label:'按要求派，选骨干', desc:'人手紧张，但考核加分', eff:{ staff:-3, comp:4, rep:3, docs:-5 } },
+        { label:'派年轻医生应付', desc:'完成指标，效果打折', eff:{ comp:1, docs:-3 } },
+        { label:'申请减免', desc:'理由是「本院人手不足」', eff:{ comp:-4, rep:-2 } }
+      ] },
+    { id:'costcut', tag:'政策', title:'卫健委要求控费 5%',
+      text:'文件写得很清楚：门诊次均费用、住院次均费用增幅不得超过 5%。财务说，按现在的耗材结构，很难。',
+      who:'财务科 · 老钱',
+      options:[
+        { label:'控耗材，推集采', desc:'患者负担降，科室收入降', eff:{ money:60, pat:3, staff:-2, comp:3 } },
+        { label:'控检查，减少重复', desc:'检验检查收入下降', eff:{ money:40, pat:2, comp:2 } },
+        { label:'调整病种结构', desc:'多收轻症，CMI 下降', eff:{ money:50, cmi:-0.03, comp:1 } }
+      ] },
+    { id:'bedlimit', tag:'政策', title:'床位规模被要求「零增长」',
+      text:'卫健委规划处：到 2027 年，市属医院床位不得新增。可你的床位使用率已经 97%。',
+      who:'院办 · 老周',
+      options:[
+        { label:'挖潜，提高周转', desc:'压平均住院日，得罪科室', eff:{ alos:-0.4, staff:-2, money:30 } },
+        { label:'建日间手术中心', desc:'不增床，增效率', eff:{ money:-80, four:1, pat:2 } },
+        { label:'先加床，再说', desc:'走廊加床，消防和满意度都危险', eff:{ beds:60, pat:-4, comp:-3 } }
+      ] },
+    { id:'mutual', tag:'政策', title:'检查检验结果互认',
+      text:'市里推行互认，外院 7 天内的 CT、检验结果不得重复检查。影像科测算：收入将下降 8%。',
+      who:'影像科 · 老张',
+      options:[
+        { label:'严格执行，方便患者', desc:'收入降，满意度升', eff:{ money:-40, pat:4, comp:3 } },
+        { label:'选择性互认', desc:'挑着认，患者可能投诉', eff:{ money:-15, pat:-1, comp:-2 } },
+        { label:'以「病情变化」为由重查', desc:'收入保住了，口碑没了', eff:{ money:10, pat:-4, comp:-3 } }
+      ] },
+    { id:'threeday', tag:'政策', title:'「一次挂号管三天」',
+      text:'市里要求全面推行：同一患者三日内复诊免挂号费。门诊部说，挂号收入会掉一块。',
+      who:'门诊部 · 老周',
+      options:[
+        { label:'全面推行', desc:'患者叫好，收入小降', eff:{ money:-20, pat:4, comp:3 } },
+        { label:'仅限普通号', desc:'打折执行', eff:{ money:-8, pat:1, comp:-1 } },
+        { label:'暂缓，等细则', desc:'拖字诀', eff:{ comp:-3 } }
+      ] },
+    { id:'daycase', tag:'政策', title:'日间手术推广指标',
+      text:'医保局要求日间手术占择期手术比例达到 15%。眼科、普外有基础，骨科说「我们的病人不行」。',
+      who:'医务处 · 秦岚',
+      options:[
+        { label:'建日间手术中心，统一管理', desc:'投入大，效率高', eff:{ money:-60, four:1.5, pat:2 } },
+        { label:'先推眼科、普外', desc:'稳妥，逐步扩', eff:{ four:0.8, money:20, pat:1 } },
+        { label:'数字上做做文章', desc:'把住院 24 小时算日间', eff:{ four:0.5, comp:-4, risk:0.2 } }
+      ] },
+    { id:'internet', tag:'政策', title:'互联网医院牌照',
+      text:'市卫健委鼓励线上复诊。信息中心说，系统要改造，医生要排班，药要配送。',
+      who:'信息中心 · 小陈',
+      options:[
+        { label:'申请牌照，建线上门诊', desc:'投入，但打开新场景', eff:{ money:-120, rep:3, pat:3, staff:-1 } },
+        { label:'与第三方平台合作', desc:'快，但数据与合规要盯', eff:{ money:-30, rep:2, comp:-1 } },
+        { label:'再等等', desc:'别人先试水', eff:{ comp:-1 } }
+      ] },
+    { id:'salary', tag:'政策', title:'薪酬制度改革试点',
+      text:'「两个允许」落地：医疗服务收入扣除成本后，可用于人员奖励。财务说，账上没那么多「结余」。',
+      who:'财务科 · 老钱',
+      options:[
+        { label:'拿出 60% 改善绩效', desc:'士气大涨，现金流吃紧', eff:{ money:-100, staff:8, rep:2 } },
+        { label:'拿出 30%，留足发展基金', desc:'平衡', eff:{ money:-50, staff:4 } },
+        { label:'先还债', desc:'债主也是人', eff:{ money:-80, staff:-4, comp:2 } }
+      ] },
+    { id:'review', tag:'政策', title:'三甲复评模拟检查',
+      text:'请来的专家看了半天，留下一句话：「病历内涵质量，还差一口气。」',
+      who:'医务处 · 秦岚',
+      options:[
+        { label:'全面整改，逐条销号', desc:'全员加班，但值得', eff:{ staff:-5, comp:6, rep:2 } },
+        { label:'重点补病历', desc:'头痛医头', eff:{ comp:2, staff:-2 } },
+        { label:'请专家「指导指导」', desc:'你懂的', eff:{ money:-30, comp:-2 } }
+      ] },
+    { id:'keylab', tag:'政策', title:'国家临床重点专科申报',
+      text:'心内、骨科都想报。名额只有一个，材料要 300 页，还要现场答辩。',
+      who:'科教处 · 老吴',
+      options:[
+        { label:'集中资源报心内', desc:'胜算大，骨科不高兴', eff:{ money:-80, rep:4, cmi:0.02, staff:-1 } },
+        { label:'两个都报，广撒网', desc:'分散精力', eff:{ money:-100, rep:2 } },
+        { label:'今年不报', desc:'保运营', eff:{ staff:2 } }
+      ] },
+    { id:'nsfc', tag:'政策', title:'国自然申报季',
+      text:'科研处统计：今年申报 42 项，去年中标 6 项。中标率 14%，全院都在等结果。',
+      who:'科教处 · 老吴',
+      options:[
+        { label:'设院内培育基金', desc:'花钱，提高中标率', eff:{ money:-60, rep:2, staff:1 } },
+        { label:'请专家一对一辅导', desc:'针对性更强', eff:{ money:-30, rep:1 } },
+        { label:'顺其自然', desc:'临床都忙不过来', eff:{ staff:1 } }
+      ] },
+    { id:'alliance', tag:'政策', title:'医联体下转患者',
+      text:'社区卫生服务中心说，可以承接康复期患者。但下转意味着本院床位空出来，收入也走了。',
+      who:'医务处 · 秦岚',
+      options:[
+        { label:'建双向转诊通道', desc:'长期看是好事', eff:{ money:-20, rep:3, pat:2, comp:3 } },
+        { label:'只转轻症', desc:'保收入', eff:{ money:10, rep:1 } },
+        { label:'不转，床位就是收入', desc:'短视但现实', eff:{ money:20, rep:-3, comp:-2 } }
+      ] },
+
+    // ---------------- 机遇 ----------------
+    { id:'robot', tag:'机遇', title:'达芬奇机器人试用',
+      text:'厂商提供三个月试用，之后买断 1800 万，或按台付费。泌尿外科眼睛都亮了。',
+      who:'设备科 · 老冯',
+      options:[
+        { label:'买断', desc:'大投入，四级手术与声誉双升', eff:{ money:-1800, four:2, rep:5, cmi:0.04 } },
+        { label:'按台付费', desc:'灵活，单台成本高', eff:{ money:-60, four:1, rep:2 } },
+        { label:'不买', desc:'先把现有设备用好', eff:{ staff:-1 } }
+      ] },
+    { id:'gcp', tag:'机遇', title:'跨国药企的 GCP 项目',
+      text:'一个 III 期肿瘤试验，牵头单位是上海，我们做分中心。合同金额 240 万，但要配专职研究护士。',
+      who:'GCP 机构 · 老吴',
+      options:[
+        { label:'接，配专职团队', desc:'收入 + 学术，占用人力', eff:{ money:200, rep:3, nurses:-2, staff:-1 } },
+        { label:'接，但不配专职', desc:'省钱，质量风险', eff:{ money:220, comp:-3, risk:0.25 } },
+        { label:'不接', desc:'临床太忙', eff:{ staff:1 } }
+      ] },
+    { id:'expert', tag:'机遇', title:'海外华人专家想回国',
+      text:'一位做电生理的教授，在美国待了 15 年，想回来。开价：年薪 150 万 + 实验室 500 万。',
+      who:'人事科 · 小周',
+      options:[
+        { label:'全职引进', desc:'贵，但能点亮一个亚专科', eff:{ money:-650, four:2.5, rep:4, cmi:0.03, docs:3 } },
+        { label:'柔性引进，每年 3 个月', desc:'性价比高', eff:{ money:-150, four:1, rep:2 } },
+        { label:'婉拒', desc:'养不起', eff:{ staff:0 } }
+      ] },
+    { id:'donation', tag:'机遇', title:'企业捐赠一台 3.0T MR',
+      text:'一家企业想捐设备，条件是冠名「XX 楼」。纪检提醒：捐赠要合规，不能有附加条件。',
+      who:'纪检 · 老郑',
+      options:[
+        { label:'接受捐赠，公开透明', desc:'省一大笔钱', eff:{ money:800, rep:2, comp:1 } },
+        { label:'婉拒，避免麻烦', desc:'干净，但可惜', eff:{ comp:1 } },
+        { label:'接受，但谈点别的', desc:'你懂的', eff:{ money:900, comp:-6, risk:0.3 } }
+      ] },
+    { id:'ai', tag:'机遇', title:'AI 辅助诊断系统',
+      text:'一款肺结节 AI，敏感度 96%，但要 80 万/年，还要对接 PACS。影像科态度暧昧。',
+      who:'影像科 · 老张',
+      options:[
+        { label:'采购，先试一年', desc:'效率提升，医生要适应', eff:{ money:-80, rep:2, comp:1, staff:-1 } },
+        { label:'科研合作，免费试用', desc:'省钱，数据归属要谈', eff:{ rep:1, comp:-1 } },
+        { label:'不买', desc:'人眼看也一样', eff:{} }
+      ] }
+  ];
+
+  /* 固定政策事件：按周触发 */
+  const POLICIES = [
+    { week:6, id:'p_drg', title:'DRG 2.0 全面切换', text:'新的分组方案正式执行，医保办连夜升级分组器。部分科室的收入结构要变。', eff:{ comp:-1, money:-20 } },
+    { week:12, id:'p_fly', title:'医保飞检进驻', text:'市医保局飞行检查组进驻，预计停留 5 个工作日。', eff:{} },
+    { week:18, id:'p_price', title:'医疗服务价格调整', text:'技术劳务类项目价格上调，检查检验类下调。', eff:{ money:40, pat:-1 } },
+    { week:26, id:'p_union', title:'紧密型城市医疗集团挂牌', text:'医院牵头组建医疗集团，基层转诊量上升，但专家要下沉。', eff:{ rep:3, docs:-3, money:20 } },
+    { week:34, id:'p_review', title:'三甲复评倒计时 12 个月', text:'全院动员大会。从今天起，每一份病历都算数。', eff:{ staff:-2, comp:2 } },
+    { week:44, id:'p_salary', title:'公立医院薪酬改革', text:'「两个允许」正式落地，绩效总量可以突破。', eff:{ staff:3 } },
+    { week:52, id:'p_annual', title:'年度国考放榜', text:'一年一度的成绩单。', eff:{} }
+  ];
+
+  const ACHIEVEMENTS = [
+    { id:'first_case', name:'第一例', desc:'完成第一例重点病例决策' },
+    { id:'four_10', name:'四级手术破 10%', desc:'四级手术占比达到 10%' },
+    { id:'four_20', name:'四级手术破 20%', desc:'四级手术占比达到 20%' },
+    { id:'ddd_40', name:'DDDs 达标', desc:'抗菌药物使用强度降到 40 以下' },
+    { id:'ddd_35', name:'DDDs 优秀', desc:'抗菌药物使用强度降到 35 以下' },
+    { id:'margin_0', name:'扭亏为盈', desc:'医疗盈余率首次转正' },
+    { id:'money_5000', name:'家底厚了', desc:'资金达到 5000 万' },
+    { id:'rep_80', name:'口碑', desc:'声誉达到 80' },
+    { id:'staff_75', name:'人心', desc:'员工满意度达到 75' },
+    { id:'pat_90', name:'患者满意', desc:'患者满意度达到 90' },
+    { id:'comp_90', name:'合规标杆', desc:'合规度达到 90' },
+    { id:'grade_b', name:'国考 B', desc:'国考段位升到 B' },
+    { id:'grade_a', name:'国考 A', desc:'国考段位升到 A' },
+    { id:'fly_pass', name:'飞检零问题', desc:'一次飞检中零扣款' },
+    { id:'no_complaint', name:'零投诉周', desc:'连续 4 周无新增投诉' },
+    { id:'research', name:'科研楼', desc:'建成科研教学楼' },
+    { id:'maternal', name:'妇儿中心', desc:'建成妇儿中心' },
+    { id:'robot', name:'机器人', desc:'引进手术机器人' },
+    { id:'week_52', name:'一年', desc:'经营满 52 周' },
+    { id:'week_104', name:'两年', desc:'经营满 104 周' },
+    { id:'week_156', name:'三年', desc:'完成三年任期' },
+    { id:'zero_debt', name:'无债一身轻', desc:'资产负债率降到 40% 以下' }
+  ];
+
+  const QUOTES = [
+    ['小林','老师，这个病人百度说自己是罕见病。'],
+    ['沈国栋','百度还说我能活到 120 呢。'],
+    ['赵铁柱','今天八台，明天八台。'],
+    ['小林','主任，后天呢？'],
+    ['赵铁柱','后天我门诊。'],
+    ['高见','这个 DRG 组超支 6000。按道理该医生出，按文件该医院出，按实际……还是医院出。'],
+    ['王德发','上次那个药挺好，这次怎么换了？'],
+    ['医生','集采了，便宜。'],
+    ['王德发','便宜没好货。'],
+    ['医生','那您上次那个是原研，自费。'],
+    ['王德发','……还是集采的吧。'],
+    ['孙梅','夜班费涨了 20。'],
+    ['护士','够买一杯奶茶。'],
+    ['孙梅','大杯。'],
+    ['周德海','消防通道不能堆东西。'],
+    ['后勤','那是待报废的呼吸机。'],
+    ['周德海','那就更得堆了，值钱。'],
+    ['老陈','你们这个病历，主诉写了 300 字。'],
+    ['秦岚','那是患者自己写的。'],
+    ['老陈','那更不能这么写。'],
+    ['小林','院长，我算了算，我每小时的值班费，比医院停车费还低。'],
+    ['高见','建议你把车停外面。'],
+    ['沈国栋','这个病人，我查房查了四十分钟。'],
+    ['小林','主任，您讲了三十五分钟的文献。'],
+    ['沈国栋','那五分钟是精华。'],
+    ['赵铁柱','这台手术，我很有把握。'],
+    ['麻醉','主任，您上次也这么说。'],
+    ['赵铁柱','上次那不是成功了嘛。'],
+    ['麻醉','病人醒了。'],
+    ['赵铁柱','你看。']
+  ];
+
+  global.HK_CONTENT = { EVENTS, POLICIES, ACHIEVEMENTS, QUOTES };
+})(typeof window !== 'undefined' ? window : globalThis);

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#F4F1EA">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>仁心与 KPI · 三甲医院经营手记</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="boot">
+  <div class="boot-logo">仁心<span>与</span>KPI</div>
+  <div class="boot-sub">一家三甲医院的经营手记</div>
+  <div class="boot-bar"><i></i></div>
+</div>
+
+<div id="app" aria-hidden="true">
+  <header id="hud">
+    <div class="hud-row">
+      <div class="hud-title">
+        <div class="hosp-name">江州市第一人民医院</div>
+        <div class="hosp-sub"><span id="hud-week">第 1 周</span><span class="dot">·</span><span id="hud-date">2026 年 1 月</span></div>
+      </div>
+      <div class="hud-money"><span id="hud-money">3,000</span><small>万</small></div>
+    </div>
+    <div class="hud-chips" id="hud-chips"></div>
+  </header>
+
+  <main id="view">
+    <section class="view on" id="view-yard">
+      <canvas id="scene"></canvas>
+      <div class="yard-tip" id="yard-tip">点击楼栋查看 · 空地为待建</div>
+    </section>
+
+    <section class="view" id="view-dept">
+      <div class="view-head">
+        <div><h2>科室</h2><p id="dept-summary"></p></div>
+        <button class="ghost" id="dept-sort">按收入</button>
+      </div>
+      <div class="scroll" id="dept-list"></div>
+    </section>
+
+    <section class="view" id="view-staff">
+      <div class="view-head"><div><h2>人才</h2><p>医生不是资源，是会跑的资源</p></div></div>
+      <div class="scroll" id="staff-body"></div>
+    </section>
+
+    <section class="view" id="view-report">
+      <div class="view-head"><div><h2>报表</h2><p id="report-sub">第 1 周</p></div></div>
+      <div class="scroll" id="report-body"></div>
+    </section>
+  </main>
+
+  <nav id="nav">
+    <button class="navbtn on" data-view="yard"><i>▦</i><span>院区</span></button>
+    <button class="navbtn" data-view="dept"><i>✚</i><span>科室</span></button>
+    <button id="btn-advance" class="go"><i>▶</i><span>推进</span></button>
+    <button class="navbtn" data-view="staff"><i>☺</i><span>人才</span></button>
+    <button class="navbtn" data-view="report"><i>◔</i><span>报表</span></button>
+  </nav>
+
+  <button id="btn-more" aria-label="更多">⋯</button>
+  <div id="sheet-wrap" class="layer"><div id="sheet"></div></div>
+  <div id="modal-wrap" class="layer"><div id="modal"></div></div>
+  <div id="toast"></div>
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/content.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/iso.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

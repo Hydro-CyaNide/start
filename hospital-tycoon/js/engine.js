@@ -1,0 +1,570 @@
+/* =========================================================
+   仁心与 KPI — 核心引擎（无 DOM 依赖）
+   ========================================================= */
+(function (global) {
+  'use strict';
+
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const round = (v, d) => { const p = Math.pow(10, d == null ? 1 : d); return Math.round(v * p) / p; };
+
+  function mulberry32(a) {
+    return function () {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function rnd(s) { s.rngState = (s.rngState * 1664525 + 1013904223) >>> 0; return s.rngState / 4294967296; }
+  function pick(s, arr) { return arr[Math.floor(rnd(s) * arr.length) % arr.length]; }
+
+  const DATA = () => global.HK_DATA;
+  const CONTENT = () => global.HK_CONTENT;
+
+  const GRADE_TABLE = [
+    [90, 'A++'], [83, 'A+'], [76, 'A'], [68, 'B+'], [60, 'B'], [50, 'C+'], [0, 'C']
+  ];
+  function gradeOf(score) {
+    for (const [min, g] of GRADE_TABLE) if (score >= min) return g;
+    return 'C';
+  }
+
+  function newState(seed) {
+    const sd = seed || (Date.now() % 1000000);
+    const s = {
+      v: 1, seed: sd, rngState: sd >>> 0 || 1, year: 1,
+      week: 1, money: 3000, beds: 1380, docs: 420, nurses: 760, tech: 180, pharm: 90, admin: 350,
+      rep: 62, staffSat: 54, patSat: 78, comp: 72,
+      grade: 'C+', gradeScore: 55.6,
+      ddd: 43.1, four: 11.2, cmi: 0.86, alos: 8.9, serviceRatio: 24.1, margin: -0.037,
+      insuranceBudget: 52000, insuranceUsed: 0, debt: 30600,
+      caseBonus: { cmi: 0, four: 0, sat: 0 },
+      buildings: {}, depts: {}, flags: {}, achievements: [], log: [],
+      pendingEvent: null, cases: [], weekReport: null,
+      stats: { out: 0, op: 0, rev: 0, cost: 0, complaints: 0, incidents: 0, flychecks: 0, events: 0 },
+      tutorial: 0, over: null, eventHist: []
+    };
+    DATA().BUILDINGS.forEach(b => { if (b.fixed) s.buildings[b.id] = 1; });
+    DATA().DEPTS.forEach(d => { s.depts[d.id] = { level: 1, beds: d.beds, docs: d.docs, focus: 0 }; });
+    return s;
+  }
+
+  /* ---------- 科室产出 ---------- */
+  function deptOutput(s, d) {
+    const st = s.depts[d.id];
+    if (!st) return { out: 0, op: 0, rev: 0, surg: 0, fourSurg: 0 };
+    const lv = 1 + 0.12 * (st.level - 1);
+    const dm = clamp(0.55 + 0.45 * (st.docs / d.docs), 0.5, 1.45);
+    const bm = d.beds ? clamp(0.6 + 0.4 * (st.beds / d.beds), 0.5, 1.5) : 1;
+    const repM = clamp(0.78 + s.rep / 300 + s.patSat / 1200, 0.7, 1.35);
+    const focusM = st.focus ? 1.06 : 1;
+    const out = d.out * lv * dm * bm * repM * focusM;
+    const op = d.op * lv * dm * repM * focusM;
+    const rev = d.rev * lv * dm * bm * repM * focusM;
+    const sr = d.cat === '外科' ? 0.62 : d.cat === '内科' ? 0.13 : 0;
+    const surg = out * sr;
+    const fourSurg = surg * d.four * 0.35 * (1 + 0.08 * (st.level - 1));
+    return { out, op, rev, surg, fourSurg };
+  }
+
+  function totals(s, strategy) {
+    const mul = {
+      normal:  { rev: 1,    out: 1,    sat: 0,  risk: 1 },
+      volume:  { rev: 1.12, out: 1.08, sat: -3, risk: 1.3 },
+      quality: { rev: 0.96, out: 0.98, sat: 1,  risk: 0.8 },
+      cost:    { rev: 1.0,  out: 1.0,  sat: -2, risk: 1.0 }
+    }[strategy || 'normal'];
+    let op = 0, out = 0, rev = 0, surg = 0, fourSurg = 0, cmiSum = 0, alosSum = 0, bedSum = 0;
+    DATA().DEPTS.forEach(d => {
+      const o = deptOutput(s, d);
+      if (d.cat !== '平台') op += o.op * mul.out;
+      out += o.out * mul.out;
+      rev += o.rev * mul.rev;
+      surg += o.surg * mul.out;
+      fourSurg += o.fourSurg * mul.out;
+      cmiSum += o.out * d.cmi;
+      alosSum += o.out * d.alos;
+      bedSum += s.depts[d.id].beds;
+    });
+    return { op, out, surg, fourSurg, rev, cmiSum, alosSum, bedSum, mul };
+  }
+
+  /* ---------- 成本 ---------- */
+  function costOf(s, rev, mul) {
+    const drugRate = s.flags.collect ? 0.235 : 0.28;
+    const matRate = s.flags.material ? 0.125 : 0.15;
+    const drug = rev * drugRate;
+    const mat = rev * matRate;
+    const dep = rev * 0.08 + Object.keys(s.buildings).length * 1.2;
+    const energy = rev * 0.055 + 3;
+    const other = rev * 0.075;
+    const salary = s.docs * 0.48 + s.nurses * 0.288 + s.tech * 0.346 + s.pharm * 0.346 + s.admin * 0.23;
+    const salaryMul = 1 + (s.flags.salaryRaise || 0) * 0.05;
+    const finance = s.debt * 0.05 / 52;
+    const total = drug + mat + dep + energy + other + salary * salaryMul + finance;
+    return { total, drug, mat, salary: salary * salaryMul, dep, energy, other, finance };
+  }
+
+  /* ---------- 推进一周 ---------- */
+  function advance(s, strategy) {
+    if (s.over) return null;
+    const strat = strategy || 'normal';
+    const t = totals(s, strat);
+
+    // 先结算本周病例（未处理的按转诊）
+    let caseMoney = 0, caseRep = 0, casePat = 0, caseCmi = 0, caseFour = 0, caseRisk = 0;
+    const caseMsgs = [];
+    (s.cases || []).forEach(c => {
+      const sel = c.choice == null ? defaultChoice(c) : c.choice;
+      const o = c.options[sel];
+      if (!o) return;
+      s.stats.cases = (s.stats.cases || 0) + 1;
+      caseMoney += (o.rev || 0) - (o.cost || 0);
+      caseRep += o.rep || 0;
+      casePat += o.sat || 0;
+      caseCmi += o.cmi || 0;
+      if (o.four) caseFour += 0.35;
+      caseRisk += (o.risk || 0);
+    });
+
+    const rev = t.rev + caseMoney;
+    const c = costOf(s, rev, t.mul);
+    const profit = rev - c.total;
+
+    // 病例风险
+    let riskMsg = null;
+    if (rnd(s) < clamp(caseRisk, 0, 0.9)) {
+      s.money -= 28; s.rep -= 2; s.patSat -= 3; s.comp -= 1; s.stats.incidents++;
+      riskMsg = '本周发生一起并发症/不良事件，赔付与沟通成本 28 万。';
+    }
+
+    // 病例带来的指标红利：进入"加成池"，逐周衰减，避免线性膨胀
+    s.caseBonus = s.caseBonus || { cmi: 0, four: 0, sat: 0 };
+    s.caseBonus.cmi += caseCmi;
+    s.caseBonus.four += caseFour;
+    s.caseBonus.sat += casePat;
+
+    // 指标
+    const baseFour = t.surg > 1 ? (t.fourSurg / t.surg) * 100 : s.four;
+    const targetFour = baseFour + s.caseBonus.four * 0.45;
+    s.four = clamp(s.four + (targetFour - s.four) * 0.2, 0, 60);
+    s.caseBonus.four *= 0.8;
+
+    const baseCmi = t.out > 1 ? (t.cmiSum / t.out) * 0.78 : s.cmi;
+    const targetCmi = baseCmi + s.caseBonus.cmi * 0.12;
+    s.cmi = clamp(s.cmi + (targetCmi - s.cmi) * 0.14, 0.5, 1.8);
+    s.caseBonus.cmi *= 0.8;
+
+    const targetAlos = t.out > 1 ? (t.alosSum / t.out) : s.alos;
+    s.alos = clamp(s.alos + (targetAlos - s.alos) * 0.1 - (s.flags.daycase ? 0.08 : 0), 3.5, 16);
+
+    // DDDs
+    let dddDrift = 0.07 + (s.comp < 60 ? 0.05 : 0);
+    if (s.flags.antibiotic > 0) { dddDrift -= 0.4; s.flags.antibiotic--; }
+    s.ddd = clamp(s.ddd + dddDrift, 24, 62);
+
+    // 服务收入占比
+    const srTarget = clamp(24 + (0.28 - (s.flags.collect ? 0.235 : 0.28)) * 110 + (s.flags.material ? 2 : 0) + s.four * 0.08, 18, 45);
+    s.serviceRatio = clamp(s.serviceRatio + (srTarget - s.serviceRatio) * 0.12, 15, 48);
+
+    s.margin = rev > 0 ? profit / rev : 0;
+
+    // 满意度：向目标值回归，而不是单调下滑
+    const patTarget = clamp(74 + s.serviceRatio * 0.3 + (9 - s.alos) * 1.2 + (s.rep - 50) * 0.1 + s.caseBonus.sat * 0.1, 20, 97);
+    s.patSat = clamp(s.patSat + (patTarget - s.patSat) * 0.1 + t.mul.sat * 0.3, 20, 97);
+    s.caseBonus.sat *= 0.85;
+
+    const staffTarget = clamp(52 + (s.flags.salaryRaise || 0) * 6 + (s.comp - 60) * 0.1 + (10 - s.alos) * 1.2 - Math.min(6, s.week / 26), 20, 99);
+    s.staffSat = clamp(s.staffSat + (staffTarget - s.staffSat) * 0.1 + t.mul.sat * 0.5, 20, 99);
+
+    s.rep = clamp(s.rep + (60 - s.rep) * 0.03 + (s.patSat - 75) * 0.02, 10, 99);
+    s.comp = clamp(s.comp + (68 - s.comp) * 0.015, 10, 99);
+
+    // 医保累计
+    s.insuranceUsed += rev * 0.55;
+    s.money += profit;
+
+    // 统计
+    s.stats.out += t.out; s.stats.op += t.op; s.stats.rev += rev; s.stats.cost += c.total;
+
+    // 国考分
+    const raw = calcScore(s);
+    s.gradeScore = s.gradeScore + (raw - s.gradeScore) * 0.25;
+    s.grade = gradeOf(s.gradeScore);
+
+    const report = {
+      week: s.week, op: Math.round(t.op), out: Math.round(t.out), surg: Math.round(t.surg),
+      rev: round(rev, 1), cost: round(c.total, 1), profit: round(profit, 1), margin: round(s.margin * 100, 1),
+      four: round(s.four, 1), ddd: round(s.ddd, 1), cmi: round(s.cmi, 2), alos: round(s.alos, 1),
+      serviceRatio: round(s.serviceRatio, 1), patSat: Math.round(s.patSat), staffSat: Math.round(s.staffSat),
+      grade: s.grade, gradeScore: round(s.gradeScore, 1), rep: Math.round(s.rep), comp: Math.round(s.comp),
+      msgs: []
+    };
+    if (caseMsgs.length) report.msgs.push(...caseMsgs);
+    if (riskMsg) report.msgs.push(riskMsg);
+
+    // 医保预警
+    const weekBudget = s.insuranceBudget / 52;
+    if (s.insuranceUsed > weekBudget * s.week * 1.08 && s.week > 4 && !s.flags.insWarned) {
+      s.flags.insWarned = 1;
+      report.msgs.push('医保总额消耗偏快，年底可能超支。');
+    }
+
+    s.week++;
+    if (s.week % 52 === 1 && s.week > 1) s.year = Math.floor((s.week - 1) / 52) + 1;
+    s.cases = [];
+    s.weekReport = report;
+
+    // 年度结算
+    if (s.week % 52 === 1 && s.week > 1) annualSettle(s, report);
+    // 失败判定
+    checkOver(s);
+    // 成就
+    checkAchievements(s);
+    // 生成下周病例
+    if (!s.over) genCases(s);
+    // 触发事件
+    if (!s.over) triggerEvent(s);
+
+    s.log.unshift({ w: s.week, t: '周报', d: `第 ${report.week} 周结算，结余 ${report.profit} 万` });
+    if (s.log.length > 60) s.log.length = 60;
+    return report;
+  }
+
+  function defaultChoice(c) {
+    const idx = c.options.findIndex(o => o.k === 'ref');
+    return idx >= 0 ? idx : 0;
+  }
+
+  function calcScore(s) {
+    let sc = 20;
+    sc += clamp((s.four - 5) / 20, 0, 1) * 15;
+    sc += clamp((s.cmi - 0.7) / 0.9, 0, 1) * 15;
+    sc += clamp((48 - s.ddd) / 15, 0, 1) * 12;
+    sc += clamp((s.serviceRatio - 18) / 20, 0, 1) * 10;
+    sc += clamp((s.margin + 0.06) / 0.12, 0, 1) * 10;
+    sc += clamp((11 - s.alos) / 5, 0, 1) * 6;
+    sc += clamp((s.patSat - 60) / 35, 0, 1) * 10;
+    sc += clamp((s.staffSat - 40) / 45, 0, 1) * 8;
+    sc += clamp((s.comp - 40) / 50, 0, 1) * 7;
+    sc += clamp((s.rep - 40) / 50, 0, 1) * 5;
+    return clamp(sc, 0, 100);
+  }
+
+  /* ---------- 年度 ---------- */
+  function annualSettle(s, report) {
+    const year = Math.floor((s.week - 1) / 52);
+    const budget = s.insuranceBudget;
+    if (s.insuranceUsed > budget) {
+      const over = s.insuranceUsed - budget;
+      const selfPay = over * 0.3;
+      s.money -= selfPay;
+      report.msgs.push(`年度医保超支 ${Math.round(over)} 万，医院承担 ${Math.round(selfPay)} 万。`);
+    } else {
+      const save = Math.min(2500, Math.max(0, (budget - s.insuranceUsed) * 0.5));
+      s.money += save;
+      report.msgs.push(`年度医保结余留用 ${Math.round(save)} 万。`);
+    }
+    // 债务
+    s.debt = Math.max(0, s.debt - (s.money > 0 ? s.money * 0.15 : 0));
+    s.insuranceUsed = 0;
+    s.insuranceBudget = Math.round(budget * 1.04);
+    s.flags.insWarned = 0;
+    s.flags.daycase = 0;
+    // 复评
+    if (s.week >= 105 && !s.flags.reviewed) {
+      s.flags.reviewed = 1;
+      const pass = s.gradeScore >= 62 && s.comp >= 60 && s.alos < 11;
+      report.msgs.push(pass ? '三甲复评通过。牌子保住了。' : '三甲复评未通过，限期整改。');
+      if (!pass) { s.rep -= 6; s.comp -= 3; s.flags.reviewFail = 1; }
+      else { s.rep += 5; s.staffSat += 3; }
+    }
+    // 年度报告推送
+    report.annual = {
+      year, grade: s.grade, score: round(s.gradeScore, 1),
+      rev: Math.round(s.stats.rev), profit: Math.round(s.money)
+    };
+  }
+
+  /* ---------- 事件 ---------- */
+  function triggerEvent(s) {
+    // 固定政策
+    const pol = CONTENT().POLICIES.find(p => p.week === s.week);
+    if (pol) { s.pendingEvent = { policy: true, id: pol.id, title: pol.title, text: pol.text, eff: pol.eff, tag: '政策' }; return; }
+    if (rnd(s) < 0.22) return;
+    const pool = CONTENT().EVENTS.filter(e => s.eventHist.indexOf(e.id) < 0);
+    if (!pool.length) { s.eventHist = []; return; }
+    const ev = pool[Math.floor(rnd(s) * pool.length) % pool.length];
+    s.eventHist.push(ev.id);
+    if (s.eventHist.length > 14) s.eventHist.shift();
+    s.pendingEvent = { event: true, id: ev.id };
+    s.stats.events++;
+  }
+
+  function getEvent(s) {
+    if (!s.pendingEvent || !s.pendingEvent.event) return null;
+    return CONTENT().EVENTS.find(e => e.id === s.pendingEvent.id) || null;
+  }
+
+  function applyEvent(s, optionIndex) {
+    const pe = s.pendingEvent;
+    if (!pe) return null;
+    let ev = null;
+    if (pe.event) ev = CONTENT().EVENTS.find(e => e.id === pe.id);
+    if (!ev) { s.pendingEvent = null; return null; }
+    const opt = ev.options[optionIndex] || ev.options[0];
+    const before = { money: s.money, rep: s.rep };
+    applyEffect(s, opt.eff);
+
+    // 特殊事件
+    if (ev.special === 'flycheck') {
+      s.stats.flychecks++;
+      const passChance = s.comp / 100;
+      if (optionIndex === 0) { // 自查
+        s.comp = clamp(s.comp + 4, 0, 99);
+        if (rnd(s) < passChance + 0.2) { s.rep += 2; s.stats.passed++; ev.result = '飞检零问题。秦岚在总结会上只说了一句：「继续保持。」'; }
+        else { s.money -= 30; ev.result = '仍被查出 3 个问题，扣款 30 万。但态度分保住了。'; }
+      } else if (optionIndex === 1) {
+        if (rnd(s) < passChance) { s.rep += 1; s.stats.passed++; ev.result = '飞检通过，没有大问题。高见长出一口气。'; }
+        else { s.money -= 80; s.comp -= 10; s.rep -= 3; ev.result = '查出分解住院与超标准收费，扣款 80 万，全市通报。'; }
+      } else {
+        s.comp -= 12; s.rep -= 2;
+        if (rnd(s) < 0.35) { s.money -= 60; s.comp -= 8; ev.result = '「协调」的人被举报了。事情比原来更大。'; }
+        else ev.result = '事情暂时压住了。但你不知道它什么时候会回来。';
+      }
+    }
+
+    // 概率风险
+    if (opt.eff && opt.eff.risk && rnd(s) < opt.eff.risk) {
+      s.money -= 40; s.rep -= 3; s.comp -= 3;
+      ev.result = (ev.result ? ev.result + ' ' : '') + '后续还是出了问题，损失 40 万。';
+    }
+
+    s.pendingEvent = null;
+    s.log.unshift({ w: s.week, t: ev.tag, d: opt.label });
+    if (s.log.length > 60) s.log.length = 60;
+    return { event: ev, option: opt, before, after: { money: s.money, rep: s.rep } };
+  }
+
+  function applyEffect(s, eff) {
+    if (!eff) return;
+    if (eff.money) s.money += eff.money;
+    if (eff.rep) s.rep = clamp(s.rep + eff.rep, 0, 99);
+    if (eff.staff) s.staffSat = clamp(s.staffSat + eff.staff, 0, 99);
+    if (eff.pat) s.patSat = clamp(s.patSat + eff.pat, 0, 99);
+    if (eff.comp) s.comp = clamp(s.comp + eff.comp, 0, 99);
+    if (eff.ddd) s.ddd = clamp(s.ddd + eff.ddd, 20, 70);
+    if (eff.four) s.four = clamp(s.four + eff.four, 0, 60);
+    if (eff.cmi) s.cmi = clamp(s.cmi + eff.cmi, 0.4, 2.8);
+    if (eff.ins) s.insuranceUsed += eff.ins;
+    if (eff.beds) s.beds += eff.beds;
+    if (eff.docs) s.docs = Math.max(50, s.docs + eff.docs);
+    if (eff.nurses) s.nurses = Math.max(50, s.nurses + eff.nurses);
+    if (eff.alos) s.alos = clamp(s.alos + eff.alos, 3, 18);
+  }
+
+  /* ---------- 病例 ---------- */
+  function genCases(s) {
+    s.cases = [];
+    const pool = CONTENT().CASES ? CONTENT().CASES : DATA().CASES;
+    const used = {};
+    for (let i = 0; i < 3; i++) {
+      let idx = Math.floor(rnd(s) * pool.length) % pool.length;
+      let guard = 0;
+      while (used[idx] && guard++ < 20) idx = Math.floor(rnd(s) * pool.length) % pool.length;
+      used[idx] = 1;
+      const c = JSON.parse(JSON.stringify(pool[idx]));
+      c.uid = 'c' + s.week + '_' + i;
+      c.choice = null;
+      s.cases.push(c);
+    }
+  }
+
+  function resolveCase(s, uid, optIndex) {
+    const c = s.cases.find(x => x.uid === uid);
+    if (!c) return null;
+    c.choice = optIndex;
+    return { case: c, option: c.options[optIndex] };
+  }
+
+  /* ---------- 操作 ---------- */
+  const DEPT_UPGRADE = [0, 800, 1800, 3600, 6800];
+  function upgradeDept(s, id) {
+    const st = s.depts[id];
+    if (!st || st.level >= 5) return { ok: false, msg: '已满级' };
+    const cost = DEPT_UPGRADE[st.level];
+    if (s.money < cost) return { ok: false, msg: '资金不足' };
+    s.money -= cost;
+    st.level++;
+    st.docs += Math.round(6 + st.level * 2);
+    s.docs += Math.round(6 + st.level * 2);
+    s.rep = clamp(s.rep + 0.8, 0, 99);
+    return { ok: true, msg: '升级完成' };
+  }
+
+  function buildBuilding(s, id) {
+    const b = DATA().BUILDINGS.find(x => x.id === id);
+    if (!b || b.fixed) return { ok: false, msg: '不可建造' };
+    if (s.buildings[id]) return { ok: false, msg: '已建成' };
+    if (s.money < b.cost) return { ok: false, msg: '资金不足' };
+    s.money -= b.cost;
+    s.buildings[id] = 1;
+    if (id === 'maternal') { s.beds += 120; s.depts.obgyn.beds += 80; }
+    if (id === 'rehab') { s.beds += 60; s.depts.rehab.beds += 40; }
+    if (id === 'cancer') { s.beds += 40; s.depts.onco.beds += 30; }
+    if (id === 'research') s.flags.research = 1;
+    if (id === 'international') s.flags.international = 1;
+    s.rep = clamp(s.rep + 1.5, 0, 99);
+    return { ok: true, msg: '已开工并投入使用' };
+  }
+
+  function hire(s, kind, n) {
+    const cost = kind === 'doc' ? 12 : 5;
+    const total = cost * n;
+    if (s.money < total) return { ok: false, msg: '资金不足' };
+    s.money -= total;
+    if (kind === 'doc') { s.docs += n; } else { s.nurses += n; }
+    return { ok: true, msg: `招聘 ${n} 名${kind === 'doc' ? '医生' : '护士'}` };
+  }
+
+  function trainDept(s, id) {
+    const d = DATA().DEPTS.find(x => x.id === id);
+    const st = s.depts[id];
+    if (!d || !st) return { ok: false };
+    const cost = 300 + st.level * 120;
+    if (s.money < cost) return { ok: false, msg: '资金不足' };
+    s.money -= cost;
+    s.four = clamp(s.four + 1.2, 0, 60);
+    s.cmi = clamp(s.cmi + 0.02, 0.4, 2.8);
+    s.rep = clamp(s.rep + 1.5, 0, 99);
+    st.docs += 2; s.docs += 2;
+    return { ok: true, msg: `引进技术：${d.next}` };
+  }
+
+  function antibioticCampaign(s) {
+    if (s.money < 20) return { ok: false, msg: '资金不足' };
+    s.money -= 20;
+    s.flags.antibiotic = 4;
+    s.comp = clamp(s.comp + 2, 0, 99);
+    return { ok: true, msg: '抗菌药物专项治理启动（4 周）' };
+  }
+
+  function collectProcurement(s) {
+    if (s.flags.collect) return { ok: false, msg: '已在执行集采' };
+    s.flags.collect = 1;
+    s.patSat = clamp(s.patSat - 1, 0, 99);
+    s.comp = clamp(s.comp + 2, 0, 99);
+    return { ok: true, msg: '集采品种全面落地，药占比下降' };
+  }
+
+  function materialControl(s) {
+    if (s.flags.material) return { ok: false, msg: '已在控耗材' };
+    s.flags.material = 1;
+    s.staffSat = clamp(s.staffSat - 2, 0, 99);
+    s.comp = clamp(s.comp + 2, 0, 99);
+    return { ok: true, msg: '高值耗材专项整治启动' };
+  }
+
+  function raiseSalary(s) {
+    const lv = (s.flags.salaryRaise || 0) + 1;
+    if (lv > 3) return { ok: false, msg: '已到上限' };
+    s.flags.salaryRaise = lv;
+    s.staffSat = clamp(s.staffSat + 6, 0, 99);
+    return { ok: true, msg: `绩效总量上调 ${lv * 5}%` };
+  }
+
+  function toggleFocus(s, id) {
+    const st = s.depts[id];
+    if (!st) return;
+    st.focus = st.focus ? 0 : 1;
+  }
+
+  /* ---------- 结局 ---------- */
+  function checkOver(s) {
+    if (s.over) return;
+    if (s.money < -2000) s.over = { type: 'bankrupt', title: '资金链断裂', text: '工资发不出来了。卫健委工作组进驻，医院进入托管程序。' };
+    else if (s.comp < 20) s.over = { type: 'insurance', title: '医保协议中止', text: '因严重违规，医保经办机构中止服务协议。门诊量断崖式下跌。' };
+    else if (s.rep < 15) s.over = { type: 'reputation', title: '信任崩塌', text: '投诉、纠纷、舆情接连不断。你被免职的那天，门口没有一个人送。' };
+    else if (s.week > 156) s.over = { type: 'finish', title: '三年任期结束', text: '你交出了这家医院。它比三年前好了一点，也可能没有。' };
+  }
+
+  /* ---------- 成就 ---------- */
+  function checkAchievements(s) {
+    const A = CONTENT().ACHIEVEMENTS;
+    const has = id => s.achievements.indexOf(id) >= 0;
+    const add = id => { if (!has(id)) s.achievements.push(id); };
+    if ((s.stats.cases || 0) > 0) add('first_case');
+    if (s.four >= 10) add('four_10');
+    if (s.four >= 20) add('four_20');
+    if (s.ddd <= 40) add('ddd_40');
+    if (s.ddd <= 35) add('ddd_35');
+    if (s.margin >= 0) add('margin_0');
+    if (s.money >= 5000) add('money_5000');
+    if (s.rep >= 80) add('rep_80');
+    if (s.staffSat >= 75) add('staff_75');
+    if (s.patSat >= 90) add('pat_90');
+    if (s.comp >= 90) add('comp_90');
+    if (s.gradeScore >= 55) add('grade_b');
+    if (s.gradeScore >= 70) add('grade_a');
+    if (s.stats.passed > 0) add('fly_pass');
+    if (s.buildings.research) add('research');
+    if (s.buildings.maternal) add('maternal');
+    if (s.week >= 52) add('week_52');
+    if (s.week >= 104) add('week_104');
+    if (s.week >= 156) add('week_156');
+    if (s.debt <= 0) add('zero_debt');
+  }
+
+  /* ---------- 存档 ---------- */
+  function serialize(s) {
+    const copy = JSON.parse(JSON.stringify(s));
+    copy.cases = (s.cases || []).map(c => ({ id: c.id, uid: c.uid, choice: c.choice }));
+    copy.log = (s.log || []).slice(0, 12);
+    copy.weekReport = null;
+    copy.pendingEvent = s.pendingEvent || null;
+    return JSON.stringify(copy);
+  }
+  function deserialize(str) {
+    const s = JSON.parse(str);
+    if (!s || !s.depts) throw new Error('存档格式不正确');
+    if (!s.caseBonus) s.caseBonus = { cmi: 0, four: 0, sat: 0 };
+    if (s.cases && s.cases.length && s.cases[0] && !s.cases[0].dx) {
+      const pool = DATA().CASES;
+      s.cases = s.cases.map(x => {
+        const base = pool.find(c => c.id === x.id);
+        if (!base) return null;
+        const c = JSON.parse(JSON.stringify(base));
+        c.uid = x.uid;
+        c.choice = x.choice == null ? null : x.choice;
+        return c;
+      }).filter(Boolean);
+    }
+    return s;
+  }
+  function encode(s) {
+    const json = serialize(s);
+    const b64 = btoa(unescape(encodeURIComponent(json)));
+    return 'HKPI1-' + b64;
+  }
+  function decode(code) {
+    let c = (code || '').trim();
+    if (c.indexOf('HKPI1-') === 0) c = c.slice(6);
+    c = c.replace(/\s+/g, '');
+    const json = decodeURIComponent(escape(atob(c)));
+    return deserialize(json);
+  }
+
+  /* ---------- 汇总 ---------- */
+  function snapshot(s) {
+    const t = totals(s, 'normal');
+    return { beds: s.beds, docs: s.docs, nurses: s.nurses, op: Math.round(t.op), out: Math.round(t.out), surg: Math.round(t.surg), rev: round(t.rev, 1) };
+  }
+
+  global.HK_ENGINE = {
+    newState, totals, deptOutput, advance, getEvent, applyEvent, resolveCase,
+    upgradeDept, buildBuilding, hire, trainDept, antibioticCampaign, collectProcurement,
+    materialControl, raiseSalary, toggleFocus, calcScore, gradeOf, snapshot,
+    serialize, deserialize, encode, decode, checkAchievements, genCases,
+    DEPT_UPGRADE, clamp, round
+  };
+})(typeof window !== 'undefined' ? window : globalThis);
