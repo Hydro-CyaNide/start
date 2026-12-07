@@ -1,4 +1,4 @@
-/* =========================================================
+﻿/* =========================================================
    仁心与 KPI — 核心引擎（无 DOM 依赖）
    ========================================================= */
 (function (global) {
@@ -77,9 +77,9 @@
   function totals(s, strategy) {
     const mul = {
       normal:  { rev: 1,    out: 1,    sat: 0,  risk: 1 },
-      volume:  { rev: 1.12, out: 1.08, sat: -3, risk: 1.3 },
-      quality: { rev: 0.96, out: 0.98, sat: 1,  risk: 0.8 },
-      cost:    { rev: 1.0,  out: 1.0,  sat: -2, risk: 1.0 }
+      volume:  { rev: 1.08, out: 1.05, sat: -3, risk: 1.3 },
+      quality: { rev: 0.98, out: 0.99, sat: 1,  risk: 0.8 },
+      cost:    { rev: 1.0,  out: 1.0,  sat: -1, risk: 1.0 }
     }[strategy || 'normal'];
     let op = 0, out = 0, rev = 0, surg = 0, fourSurg = 0, cmiSum = 0, alosSum = 0, bedSum = 0;
     DATA().DEPTS.forEach(d => {
@@ -93,6 +93,9 @@
       alosSum += o.out * d.alos;
       bedSum += s.depts[d.id].beds;
     });
+    // 集采/控耗材省下的钱，一部分被 DRG 支付标准下调吃掉
+    if (s.flags.collect) rev *= 0.985;
+    if (s.flags.material) rev *= 0.99;
     const gt = (s.group && s.group.tier) || 0;
     const gcfg = CONTENT().GROUP[gt] || { flow: 0, out: 0 };
     rev = rev * (1 + gcfg.flow) * (1 - gcfg.out);
@@ -101,8 +104,8 @@
 
   /* ---------- 成本 ---------- */
   function costOf(s, rev, mul) {
-    const drugRate = s.flags.collect ? 0.233 : 0.278;
-    const matRate = s.flags.material ? 0.122 : 0.147;
+    const drugRate = s.flags.collect ? 0.25 : 0.278;
+    const matRate = s.flags.material ? 0.125 : 0.147;
     const drug = rev * drugRate;
     const mat = rev * matRate;
     const dep = rev * 0.08 + Object.keys(s.buildings).length * 1.2;
@@ -197,12 +200,12 @@
 
     // 满意度：向目标值回归，而不是单调下滑
     const patTarget = clamp(74 + s.serviceRatio * 0.3 + (9 - s.alos) * 1.2 + (s.rep - 50) * 0.1 + s.caseBonus.sat * 0.1
-      - (s.flags.collect ? 4 : 0) - (s.flags.material ? 2 : 0), 20, 97);
+      - (s.flags.collect ? 8 : 0) - (s.flags.material ? 3 : 0), 20, 97);
     s.patSat = clamp(s.patSat + (patTarget - s.patSat) * 0.1 + t.mul.sat * 0.3, 20, 97);
     s.caseBonus.sat *= 0.85;
 
-    const staffTarget = clamp(52 + (s.flags.salaryRaise || 0) * 6 + (s.comp - 60) * 0.1 + (10 - s.alos) * 1.2
-      - Math.min(6, s.week / 26) - (s.flags.material ? 5 : 0) + (((CONTENT().GROUP[(s.group && s.group.tier) || 0] || {}).staff) || 0), 20, 99);
+    const staffTarget = clamp(52 + (s.flags.salaryRaise || 0) * 8 + (s.comp - 60) * 0.1 + (10 - s.alos) * 1.2
+      - Math.min(6, s.week / 26) - (s.flags.material ? 6 : 0) + (((CONTENT().GROUP[(s.group && s.group.tier) || 0] || {}).staff) || 0), 20, 99);
     s.staffSat = clamp(s.staffSat + (staffTarget - s.staffSat) * 0.1 + t.mul.sat * 0.5, 20, 99);
 
     s.rep = clamp(s.rep + (65 - s.rep) * 0.045 + (s.patSat - 75) * 0.02, 10, 99);
@@ -231,6 +234,23 @@
     if (caseMsgs.length) report.msgs.push(...caseMsgs);
     if (riskMsg) report.msgs.push(riskMsg);
     if (loadInfo.length) report.msgs.push('重点病例占用：' + loadInfo.join('、') + '，相应科室本周产出下降');
+
+    // 资金链预警
+    s.recentProfit = s.recentProfit || [];
+    s.recentProfit.push(profit);
+    if (s.recentProfit.length > 4) s.recentProfit.shift();
+    const avgProfit = s.recentProfit.reduce((a, b) => a + b, 0) / s.recentProfit.length;
+    if (avgProfit < 0) {
+      const weeksToRuin = (s.money + 2000) / (-avgProfit);
+      if (weeksToRuin <= 12) {
+        s.flags.ruinWarn = Math.max(1, Math.ceil(weeksToRuin));
+        report.msgs.push('资金链预警：按最近 4 周的平均亏损（' + Math.round(avgProfit) + ' 万/周），约 ' + s.flags.ruinWarn + ' 周后资金链断裂。');
+      } else {
+        s.flags.ruinWarn = 0;
+      }
+    } else {
+      s.flags.ruinWarn = 0;
+    }
 
     // 冲量策略的隐性代价：床位超负荷
     if (strat === 'volume') {
@@ -364,22 +384,6 @@
       report.msgs.push('员工满意度低迷，' + lose + ' 名医生离职，部分科室排班告急。');
     }
     if (s.research && s.research.score > 0) s.research.score = Math.round(s.research.score * 0.9);
-    // 资金链预警
-    s.recentProfit = s.recentProfit || [];
-    s.recentProfit.push(profit);
-    if (s.recentProfit.length > 4) s.recentProfit.shift();
-    const avgProfit = s.recentProfit.reduce((a, b) => a + b, 0) / s.recentProfit.length;
-    if (avgProfit < 0) {
-      const weeksToRuin = (s.money + 2000) / (-avgProfit);
-      if (weeksToRuin <= 12) {
-        s.flags.ruinWarn = Math.max(1, Math.ceil(weeksToRuin));
-        report.msgs.push('资金链预警：按最近 4 周的平均亏损（' + Math.round(avgProfit) + ' 万/周），约 ' + s.flags.ruinWarn + ' 周后资金链断裂。');
-      } else {
-        s.flags.ruinWarn = 0;
-      }
-    } else {
-      s.flags.ruinWarn = 0;
-    }
 
     // 国考连续 C：约谈与限制
     if (s.gradeScore < 50) {
@@ -529,7 +533,7 @@
   }
 
   /* ---------- 操作 ---------- */
-  const DEPT_UPGRADE = [0, 500, 1200, 2400, 4000];
+  const DEPT_UPGRADE = [0, 400, 1000, 2000, 3200];
   function upgradeDept(s, id) {
     const st = s.depts[id];
     if (!st || st.level >= 5) return { ok: false, msg: '已满级' };
@@ -538,7 +542,7 @@
     s.money -= cost;
     st.level++;
     st.tech = Math.min(6, (st.tech || 0) + 1);
-    const add = 8 + st.level * 2;
+    const add = 4 + st.level * 2;
     st.docs += add;
     s.docs += add;
     s.rep = clamp(s.rep + 0.8, 0, 99);
@@ -565,7 +569,7 @@
   }
 
   function hire(s, kind, n, deptId) {
-    const cost = kind === 'doc' ? 20 : 8;
+    const cost = kind === 'doc' ? 18 : 8;
     const total = cost * n;
     if (s.money < total) return { ok: false, msg: '资金不足' };
     s.money -= total;
