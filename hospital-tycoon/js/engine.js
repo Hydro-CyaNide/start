@@ -22,7 +22,7 @@
   const CONTENT = () => global.HK_CONTENT;
 
   const GRADE_TABLE = [
-    [90, 'A++'], [84, 'A+'], [77, 'A'], [69, 'B+'], [61, 'B'], [52, 'C+'], [0, 'C']
+    [88, 'A++'], [84, 'A+'], [77, 'A'], [69, 'B+'], [61, 'B'], [52, 'C+'], [0, 'C']
   ];
   function gradeOf(score) {
     for (const [min, g] of GRADE_TABLE) if (score >= min) return g;
@@ -359,6 +359,7 @@
     const rScore = (s.research && s.research.score) || 0;
     sc += clamp(specCount / 4, 0, 1) * 4;
     sc += clamp(rScore / 120, 0, 1) * 4;
+    if (s.flags && s.flags.reviewPass) sc += 1;
     return clamp(sc, 0, 100);
   }
 
@@ -410,7 +411,7 @@
       const pass = s.gradeScore >= 62 && s.comp >= 60 && s.alos < 11;
       report.msgs.push(pass ? '三甲复评通过。牌子保住了。' : '三甲复评未通过，限期整改。');
       if (!pass) { s.rep -= 6; s.comp -= 3; s.flags.reviewFail = 1; }
-      else { s.rep += 5; s.staffSat += 3; }
+      else { s.rep += 5; s.staffSat += 3; s.flags.reviewPass = 1; }
     }
     // 年度报告推送
     report.annual = {
