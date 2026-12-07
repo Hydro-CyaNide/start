@@ -488,43 +488,36 @@
 
     drawAmbulance(gx, gy) {
       const ctx = this.ctx, s = this.scale;
-      const L = 1.65, W = 0.55, H = 0.4;
-      const A = this.iso(gx, gy), B = this.iso(gx + L, gy), C = this.iso(gx + L, gy + W), D = this.iso(gx, gy + W);
-      const bh = H * 28 * s;
+      const w = 1.75, d = 0.52, h = 0.38;
+      const A = this.iso(gx, gy), B = this.iso(gx + w, gy), C = this.iso(gx + w, gy + d), D = this.iso(gx, gy + d);
+      const bh = h * 28 * s;
       const A2 = this.up(A, bh), B2 = this.up(B, bh), C2 = this.up(C, bh), D2 = this.up(D, bh);
       ctx.save();
-      // 阴影
-      ctx.fillStyle = 'rgba(27,42,65,.10)';
+      ctx.fillStyle = 'rgba(27,42,65,.12)';
       ctx.beginPath();
-      ctx.ellipse((A.x + C.x) / 2, (A.y + C.y) / 2 + 1 * s, 21 * s, 6 * s, 0, 0, 6.3);
+      ctx.ellipse((A.x + C.x) / 2 + 6 * s, (A.y + C.y) / 2 + 2 * s, 22 * s, 6 * s, 0, 0, 6.3);
       ctx.fill();
-      // 车头端面（A-B）
-      this.quad(A, B, B2, A2, '#E9EDF2', 'rgba(27,42,65,.18)');
-      // 右侧面
-      this.quad(B, C, C2, B2, '#FFFFFF', 'rgba(27,42,65,.18)');
-      // 顶面
-      this.quad(A2, B2, C2, D2, '#F7F9FB', 'rgba(27,42,65,.15)');
-      // 前风挡（车头端面）
-      this.quadL(A, B, A2, 0.62, 0.92, 0.45, 0.85, '#9CC3E0', null, 1);
-      // 驾驶室侧窗
-      this.quadL(B, C, B2, 0.08, 0.3, 0.5, 0.82, '#9CC3E0', null, 1);
-      // 红十字（车身中部）
-      this.quadL(B, C, B2, 0.55, 0.68, 0.45, 0.8, '#D64545', null, 1);
-      this.quadL(B, C, B2, 0.6, 0.63, 0.52, 0.73, '#FFFFFF', null, 1);
-      this.quadL(B, C, B2, 0.51, 0.72, 0.58, 0.67, '#FFFFFF', null, 1);
+      this.quad(D, C, C2, D2, '#E9EDF2', 'rgba(27,42,65,.16)');
+      this.quad(B, C, C2, B2, '#FFFFFF', 'rgba(27,42,65,.16)');
+      this.quad(A2, B2, C2, D2, '#F4F6F9', 'rgba(27,42,65,.16)');
+      // 驾驶室侧窗（车头在 u 小端）
+      this.quadL(B, C, B2, 0.04, 0.26, 0.52, 0.82, '#9CC3E0', null, 1);
+      // 红十字
+      this.quadL(B, C, B2, 0.55, 0.66, 0.5, 0.82, '#D64545', null, 1);
+      this.quadL(B, C, B2, 0.585, 0.625, 0.56, 0.76, '#FFFFFF', null, 1);
+      this.quadL(B, C, B2, 0.52, 0.69, 0.62, 0.7, '#FFFFFF', null, 1);
       // 车轮
-      const r1 = this.lerp(B, C, B2, 0.2, 0);
-      const r2 = this.lerp(B, C, B2, 0.82, 0);
+      const r1 = this.lerp(B, C, B2, 0.16, 0);
+      const r2 = this.lerp(B, C, B2, 0.78, 0);
       ctx.fillStyle = '#2B3442';
-      ctx.beginPath(); ctx.arc(r1.x, r1.y, 2.6 * s, 0, 6.3); ctx.fill();
-      ctx.beginPath(); ctx.arc(r2.x, r2.y, 2.6 * s, 0, 6.3); ctx.fill();
-      ctx.fillStyle = '#9AA4B2';
-      ctx.beginPath(); ctx.arc(r1.x, r1.y, 1.2 * s, 0, 6.3); ctx.fill();
-      ctx.beginPath(); ctx.arc(r2.x, r2.y, 1.2 * s, 0, 6.3); ctx.fill();
-      // 顶灯
-      const top = this.lerp(A, B, A2, 0.8, 0.95);
-      ctx.fillStyle = '#D64545';
-      ctx.beginPath(); ctx.arc(top.x, top.y, 1.6 * s, 0, 6.3); ctx.fill();
+      ctx.beginPath(); ctx.arc(r1.x, r1.y, 2.4 * s, 0, 6.3); ctx.fill();
+      ctx.beginPath(); ctx.arc(r2.x, r2.y, 2.4 * s, 0, 6.3); ctx.fill();
+      ctx.fillStyle = '#8A94A6';
+      ctx.beginPath(); ctx.arc(r1.x, r1.y, 1.1 * s, 0, 6.3); ctx.fill();
+      ctx.beginPath(); ctx.arc(r2.x, r2.y, 1.1 * s, 0, 6.3); ctx.fill();
+      const top = this.lerp(B, C, B2, 0.16, 0.95);
+      ctx.fillStyle = '#2E6FD9';
+      ctx.beginPath(); ctx.arc(top.x, top.y, 1.7 * s, 0, 6.3); ctx.fill();
       ctx.restore();
     },
     personAlpha(pos) {
