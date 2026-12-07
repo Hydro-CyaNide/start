@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>仁心与 KPI · 三甲医院经营手记</title>
-<link rel="stylesheet" href="css/style.css?v=3">
+<link rel="stylesheet" href="css/style.css?v=4">
 </head>
 <body>
 <div id="boot">
@@ -31,7 +31,14 @@
   <main id="view">
     <section class="view on" id="view-yard">
       <canvas id="scene"></canvas>
-      <div class="yard-tip" id="yard-tip">点击楼栋查看 · 空地为待建</div>
+      <div class="yard-panel" id="yard-panel" onclick="HK_UI.advanceFlow()">
+        <div class="yp-main">
+          <div class="yp-item"><span>床位使用</span><b id="yp-bed">—</b></div>
+          <div class="yp-item"><span>本周手术</span><b id="yp-op">—</b></div>
+          <div class="yp-item"><span>待决策</span><b id="yp-case">—</b></div>
+        </div>
+        <div class="yp-note" id="yp-note">点击楼栋查看 · 空地为待建</div>
+      </div>
     </section>
 
     <section class="view" id="view-dept">
@@ -67,11 +74,11 @@
   <div id="toast"></div>
 </div>
 
-<script src="js/data.js?v=3"></script>
-<script src="js/content.js?v=3"></script>
-<script src="js/engine.js?v=3"></script>
-<script src="js/iso.js?v=3"></script>
-<script src="js/ui.js?v=3"></script>
-<script src="js/main.js?v=3"></script>
+<script src="js/data.js?v=4"></script>
+<script src="js/content.js?v=4"></script>
+<script src="js/engine.js?v=4"></script>
+<script src="js/iso.js?v=4"></script>
+<script src="js/ui.js?v=4"></script>
+<script src="js/main.js?v=4"></script>
 </body>
 </html>

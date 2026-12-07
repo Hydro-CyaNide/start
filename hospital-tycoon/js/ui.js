@@ -99,6 +99,20 @@
       ];
       $('#hud-chips').innerHTML = chips.join('');
       $('#btn-advance').classList.toggle('alert', !!(this.state.cases || []).some(c => c.choice == null) || !!this.state.pendingEvent);
+      this.renderYardPanel();
+    },
+
+    renderYardPanel() {
+      const s = this.state;
+      const bed = document.getElementById('yp-bed');
+      if (!bed) return;
+      const t = E.totals(s, 'normal');
+      const pending = (s.cases || []).filter(c => c.choice == null).length;
+      bed.textContent = Math.min(99, Math.round(85 + t.out / 150)) + '%';
+      document.getElementById('yp-op').textContent = Math.round(t.surg);
+      document.getElementById('yp-case').textContent = pending;
+      document.getElementById('yp-note').textContent = '第 ' + s.week + ' 周 · 国考 ' + s.grade + ' · ' +
+        (pending ? pending + ' 个病例等你拍板' : '本周已处理完，点这里推进');
     },
 
     dateLabel() {

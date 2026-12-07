@@ -1,10 +1,10 @@
-/* =========================================================
+﻿/* =========================================================
    仁心与 KPI — 等距院区渲染 v2
    ========================================================= */
 (function (global) {
   'use strict';
 
-  const TW = 56, TH = 28, HW = TW / 2, HH = TH / 2;
+  const TW = 56, TH = 36, HW = TW / 2, HH = TH / 2;
   const MAP = 10;
   const H = 32;
 
@@ -89,11 +89,11 @@
       const sceneH = (MAP + MAP) * HH;
       const pad = 8;
       const maxH = 3.6 * H;
-      this.scale = Math.min((r.width - pad) / sceneW * 1.28, (r.height - 36) / (sceneH + maxH + 60));
-      this.ox = r.width / 2 - 4;
+      this.scale = Math.min((r.width - pad) / sceneW * 1.32, (r.height - 120) / (sceneH + maxH + 40));
+      this.ox = r.width / 2 - 18;
       const mapH = sceneH * this.scale;
       const bh = maxH * this.scale;
-      this.oy = Math.max(bh + 12, (r.height - (mapH + bh)) / 2 + bh - 22);
+      this.oy = Math.max(bh + 12, (r.height - 90 - (mapH + bh)) / 2 + bh + 4);
       this.ready = true;
       this.draw();
     },
@@ -105,14 +105,14 @@
 
     spawnPeople() {
       this.people = [];
-      for (let i = 0; i < 40; i++) this.people.push(this.newPerson(i));
+      for (let i = 0; i < 20; i++) this.people.push(this.newPerson());
     },
     newPerson() {
       const palette = ['#2E6FD9', '#F08A3C', '#3FA66A', '#D64545', '#8A94A6', '#C9A227', '#6B7FD1'];
       const road = ROADS[Math.floor(Math.random() * ROADS.length)];
       return {
-        road, t: Math.random(), dir: Math.random() < 0.5 ? 1 : -1,
-        sp: 0.0016 + Math.random() * 0.0016, ph: Math.random() * 6.28,
+        road, t: Math.random(),
+        sp: 0.0011 + Math.random() * 0.0012, ph: Math.random() * 6.28,
         c: palette[Math.floor(Math.random() * palette.length)]
       };
     },
@@ -124,10 +124,9 @@
     },
     updatePeople() {
       this.people.forEach(p => {
-        p.t += p.sp * p.dir;
-        if (p.t > 1.02) { p.t = 1.02; p.dir = -1; }
-        if (p.t < -0.02) { p.t = -0.02; p.dir = 1; }
-        p.ph += 0.2;
+        p.t += p.sp;
+        if (p.t > 1.04) p.t = -0.04;
+        p.ph += 0.16;
       });
     },
 
@@ -164,7 +163,7 @@
       });
       const trees = [[0.4, 0.4], [1.4, 1.2], [9.5, 0.5], [9.4, 9.4], [0.5, 9.5], [2.6, 9.4], [5.6, 9.4], [9.4, 2.6], [0.6, 6.4]];
       trees.forEach(t => items.push({ d: t[0] + t[1] + 0.1, kind: 't', x: t[0], y: t[1] }));
-      items.push({ d: 9.6 + 5.4, kind: 'amb', x: 9.3, y: 5.3 });
+      items.push({ d: 9.6 + 5.4, kind: 'amb', x: 8.35, y: 5.15 });
       this.people.forEach(p => {
         const pos = this.personPos(p);
         items.push({ d: pos.x + pos.y + 0.01, kind: 'p', p, pos });
@@ -473,36 +472,30 @@
 
     drawAmbulance(gx, gy) {
       const ctx = this.ctx, s = this.scale;
-      const p = this.iso(gx, gy);
+      const w = 1.25, d = 0.6, h = 0.5;
+      const A = this.iso(gx, gy), B = this.iso(gx + w, gy), C = this.iso(gx + w, gy + d), D = this.iso(gx, gy + d);
+      const bh = h * 28 * s;
+      const A2 = this.up(A, bh), B2 = this.up(B, bh), C2 = this.up(C, bh), D2 = this.up(D, bh);
       ctx.save();
       ctx.fillStyle = 'rgba(27,42,65,.12)';
-      ctx.beginPath(); ctx.ellipse(p.x, p.y + 2 * s, 13 * s, 4.5 * s, 0, 0, 6.3); ctx.fill();
-      // 车身
-      ctx.fillStyle = '#FFFFFF';
       ctx.beginPath();
-      ctx.moveTo(p.x - 11 * s, p.y - 2 * s);
-      ctx.lineTo(p.x + 3 * s, p.y + 5 * s);
-      ctx.lineTo(p.x + 11 * s, p.y + 1 * s);
-      ctx.lineTo(p.x - 3 * s, p.y - 6 * s);
-      ctx.closePath(); ctx.fill();
-      ctx.strokeStyle = 'rgba(27,42,65,.15)';
-      ctx.lineWidth = 1;
-      ctx.stroke();
-      // 红条
-      ctx.fillStyle = '#D64545';
-      ctx.beginPath();
-      ctx.moveTo(p.x - 4 * s, p.y + 1 * s);
-      ctx.lineTo(p.x + 4 * s, p.y + 5 * s);
-      ctx.lineTo(p.x + 7 * s, p.y + 3.5 * s);
-      ctx.lineTo(p.x - 1 * s, p.y - 0.5 * s);
-      ctx.closePath(); ctx.fill();
-      // 轮子
+      ctx.ellipse((A.x + C.x) / 2 + 4 * s, (A.y + C.y) / 2 + 2 * s, 18 * s, 6 * s, 0, 0, 6.3);
+      ctx.fill();
+      this.quad(D, C, C2, D2, '#E9EDF2', 'rgba(27,42,65,.16)');
+      this.quad(B, C, C2, B2, '#FFFFFF', 'rgba(27,42,65,.16)');
+      this.quad(A2, B2, C2, D2, '#F4F6F9', 'rgba(27,42,65,.16)');
+      this.quadL(B, C, B2, 0.55, 0.8, 0.28, 0.62, '#D64545', null, 1);
+      this.quadL(B, C, B2, 0.63, 0.72, 0.3, 0.6, '#FFFFFF', null, 1);
+      this.quadL(B, C, B2, 0.56, 0.79, 0.42, 0.48, '#FFFFFF', null, 1);
+      this.quadL(B, C, B2, 0.1, 0.42, 0.55, 0.85, '#9CC3E0', null, 1);
+      const r1 = this.lerp(B, C, B2, 0.2, 0);
+      const r2 = this.lerp(B, C, B2, 0.82, 0);
       ctx.fillStyle = '#2B3442';
-      ctx.beginPath(); ctx.arc(p.x - 5 * s, p.y + 2 * s, 2 * s, 0, 6.3); ctx.fill();
-      ctx.beginPath(); ctx.arc(p.x + 5 * s, p.y + 3.6 * s, 2 * s, 0, 6.3); ctx.fill();
-      // 顶灯
+      ctx.beginPath(); ctx.arc(r1.x, r1.y, 2.2 * s, 0, 6.3); ctx.fill();
+      ctx.beginPath(); ctx.arc(r2.x, r2.y, 2.2 * s, 0, 6.3); ctx.fill();
+      const top = this.lerp(B, C, B2, 0.12, 0.95);
       ctx.fillStyle = '#2E6FD9';
-      ctx.fillRect(p.x - 1 * s, p.y - 5 * s, 3 * s, 2 * s);
+      ctx.beginPath(); ctx.arc(top.x, top.y, 1.8 * s, 0, 6.3); ctx.fill();
       ctx.restore();
     },
 
