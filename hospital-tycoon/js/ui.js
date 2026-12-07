@@ -86,7 +86,7 @@
         else if (demo === 'ending_rep') { this.state.over = { type: 'reputation', title: '信任崩塌', text: '投诉、纠纷、舆情接连不断。你被免职的那天，门口没有一个人送。\n\n新院长上任第一件事，是把大厅那块「厚德精医」的匾摘下来，重新刷了一遍。' }; this.showEnding(); }
         else if (demo === 'ending_fin') { this.state.grade = 'A'; this.state.gradeScore = 80; this.state.four = 18.4; this.state.staffSat = 66; this.state.over = { type: 'finish', title: '三年任期结束', text: '你交出了这家医院。它比三年前好了一点，也可能没有。\n\n国考 A，比三年前高了一档。床位使用率、四级手术、CMI 都往上走了一点，财务没崩，人也没跑。\n\n交接材料写了 40 页，最后一句是：「建议下一任继续推进学科建设。」\n\n你后来听说，新院长上任第一个月就砍掉了两个在建项目。你没什么反应，只是把材料从电脑里删了。' }; this.showEnding(); }
         else if (demo === 'endingconfirm') { this.state.over = { type: 'finish', title: '三年任期结束', text: '你交出了这家医院。它比三年前好了一点，也可能没有。' }; this.confirmEndingRestart(); }
-        else if (demo === 'ending_hi') { this.state.grade = 'A++'; this.state.gradeScore = 89; this.state.four = 24.1; this.state.staffSat = 78; this.state.over = { type: 'finish', title: '三年任期结束', text: '你交出了这家医院。它比三年前好了一点，也可能没有。\n\n交接那天，市卫健委把「全市公立医院高质量发展示范单位」的牌子钉在了门诊大厅。你在任三年，国考从 C 走到 A++，四级手术占比翻了一倍，CMI 进了全省前十。\n\n新院长是隔壁中心医院调来的，见面第一句话：「这摊子我可不敢乱动。」\n\n老周在食堂碰到你，难得没抱怨，只说：「今天的红烧肉，终于不柴了。」' }; this.showEnding(); }
+        else if (demo === 'ending_hi') { this.state.grade = 'A++'; this.state.gradeScore = 92; this.state.four = 24.1; this.state.staffSat = 78; this.state.over = { type: 'finish', title: '三年任期结束', text: '你交出了这家医院。它比三年前好了一点，也可能没有。\n\n交接那天，市卫健委把「全市公立医院高质量发展示范单位」的牌子钉在了门诊大厅。你在任三年，国考从 C 走到 A++，四级手术占比翻了一倍，CMI 进了全省前十。\n\n新院长是隔壁中心医院调来的，见面第一句话：「这摊子我可不敢乱动。」\n\n老周在食堂碰到你，难得没抱怨，只说：「今天的红烧肉，终于不柴了。」' }; this.showEnding(); }
       }, 500);
     },
 
@@ -908,8 +908,8 @@
     openGuide() {
       this.openSheet('<div class="sheet-title">怎么玩</div>' +
         '<div class="card mt12"><div class="small" style="line-height:1.9">' +
-        '<b>1. 每周点「推进」</b>，先处理 3 个重点病例，再结算。<br>' +
-        '<b>2. 六个数字互相拉扯</b>：四级手术、CMI、DDDs、服务收入占比、盈余率、满意度。没有全能解。<br>' +
+        '<b>1. 每周点「推进」</b>，先处理 2 个重点病例，再结算。<br>' +
+        '<b>2. 六项核心指标互相拉扯</b>：四级手术、CMI、DDDs、服务收入占比、盈余率、满意度。国考一共 13 项，但这六项占大头，没有全能解。<br>' +
         '<b>3. 医保总额是硬约束</b>：超支医院自己扛。集采、控耗材能省，但患者和科室会有意见。<br>' +
         '<b>4. 事件三选一</b>，代价可能几周后才到。<br>' +
         '<b>5. 三级甲等复评</b>在第 105 周，国考段位看综合分。<br>' +
@@ -918,7 +918,7 @@
 
     openAbout() {
       this.openSheet('<div class="sheet-title">仁心与 KPI</div>' +
-        '<div class="sheet-sub">v1.0 · 一个关于公立三甲医院经营的游戏</div>' +
+        '<div class="sheet-sub">v1.5 · 一个关于公立三甲医院经营的游戏</div>' +
         '<div class="card mt12"><div class="small" style="line-height:1.9">' +
         '这里没有反派。医生、患者、医保、监管，每个人都在自己的 KPI 里挣扎。<br><br>' +
         '所有科室、疾病、手术、药品、政策均参考现实，但不指向任何真实机构或个人。<br><br>' +
