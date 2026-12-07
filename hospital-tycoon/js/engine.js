@@ -1,4 +1,4 @@
-/* =========================================================
+﻿/* =========================================================
    仁心与 KPI — 核心引擎（无 DOM 依赖）
    ========================================================= */
 (function (global) {
@@ -22,7 +22,7 @@
   const CONTENT = () => global.HK_CONTENT;
 
   const GRADE_TABLE = [
-    [88, 'A++'], [84, 'A+'], [77, 'A'], [69, 'B+'], [61, 'B'], [52, 'C+'], [0, 'C']
+    [86, 'A++'], [80, 'A+'], [74, 'A'], [67, 'B+'], [60, 'B'], [52, 'C+'], [0, 'C']
   ];
   function gradeOf(score) {
     for (const [min, g] of GRADE_TABLE) if (score >= min) return g;
@@ -229,7 +229,7 @@
     s.staffSat = clamp(s.staffSat + (staffTarget - s.staffSat) * 0.1 + t.mul.sat * 0.5, 20, 99);
 
     s.rep = clamp(s.rep + (65 - s.rep) * 0.045 + (s.patSat - 75) * 0.02, 10, 99);
-    s.comp = clamp(s.comp + (68 - s.comp) * 0.022, 10, 99);
+    s.comp = clamp(s.comp + (68 - s.comp) * 0.025, 10, 99);
 
     // 医保累计
     s.insuranceUsed += rev * 0.55;
@@ -363,16 +363,16 @@
 
   function calcScore(s) {
     let sc = 15;
-    sc += clamp((s.four - 5) / 19, 0, 1) * 17;
-    sc += clamp((s.cmi - 0.7) / 0.7, 0, 1) * 15;
-    sc += clamp((46 - s.ddd) / 13, 0, 1) * 12;
-    sc += clamp((s.serviceRatio - 18) / 14, 0, 1) * 8;
+    sc += clamp((s.four - 5) / 17, 0, 1) * 17;
+    sc += clamp((s.cmi - 0.7) / 0.6, 0, 1) * 15;
+    sc += clamp((46 - s.ddd) / 12, 0, 1) * 12;
+    sc += clamp((s.serviceRatio - 18) / 13, 0, 1) * 8;
     sc += clamp((s.margin + 0.05) / 0.11, 0, 1) * 10;
-    sc += clamp((11 - s.alos) / 5, 0, 1) * 6;
-    sc += clamp((s.patSat - 62) / 26, 0, 1) * 10;
-    sc += clamp((s.staffSat - 45) / 30, 0, 1) * 9;
-    sc += clamp((s.comp - 50) / 32, 0, 1) * 6;
-    sc += clamp((s.rep - 50) / 30, 0, 1) * 5;
+    sc += clamp((11 - s.alos) / 4.5, 0, 1) * 6;
+    sc += clamp((s.patSat - 62) / 24, 0, 1) * 10;
+    sc += clamp((s.staffSat - 45) / 28, 0, 1) * 9;
+    sc += clamp((s.comp - 50) / 30, 0, 1) * 6;
+    sc += clamp((s.rep - 50) / 28, 0, 1) * 5;
     const specCount = Object.keys(s.spec || {}).length;
     const rScore = (s.research && s.research.score) || 0;
     sc += clamp(specCount / 4, 0, 1) * 4;
@@ -391,7 +391,7 @@
       s.money -= selfPay;
       report.msgs.push(`年度医保超支 ${Math.round(over)} 万，医院承担 ${Math.round(selfPay)} 万。`);
     } else {
-      const save = Math.min(2500, Math.max(0, (budget - s.insuranceUsed) * 0.5));
+      const save = Math.min(2500, Math.max(0, (budget - s.insuranceUsed) * 0.25));
       s.money += save;
       report.msgs.push(`年度医保结余留用 ${Math.round(save)} 万。`);
     }

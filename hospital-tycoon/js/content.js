@@ -735,7 +735,7 @@
     e.options.forEach(o => {
       if (!o.eff) return;
       ['money', 'rep', 'pat', 'staff', 'comp', 'four', 'cmi'].forEach(k => {
-        if (typeof o.eff[k] === 'number' && o.eff[k] > 0) o.eff[k] = Math.round(o.eff[k] * 0.7 * 10) / 10;
+        if (typeof o.eff[k] === 'number' && o.eff[k] > 0) o.eff[k] = Math.round(o.eff[k] * 0.5 * 10) / 10;
       });
     });
   });
