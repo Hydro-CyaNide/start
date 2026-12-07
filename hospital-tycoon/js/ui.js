@@ -74,7 +74,7 @@
         else if (demo === 'dept') this.openDept('cardio');
         else if (demo === 'build') this.openBuilding('research');
         else if (demo === 'staff') { this.switchView('staff'); }
-        else if (demo === 'ending') { this.state.over = { type: 'bankrupt', title: '资金链断裂', text: '工资发不出来了。卫健委工作组进驻，医院进入托管程序。\n\n三个月后，医院被并入江州市人民医院，门口换了块牌子：「江州市人民医院（西院区）」。老周在朋友圈转了这条新闻，配文只有三个字：「早说了。」' }; this.showEnding(); }
+        else if (demo === 'ending') { this.state.over = { type: 'bankrupt', title: '资金链断裂', text: '工资发不出来了。卫健委工作组进驻，医院进入托管程序。\n\n三个月后，医院被并入申州市中心医院，门口换了块牌子：「申州市中心医院（西院区）」。老周在朋友圈转了这条新闻，配文只有三个字：「早说了。」' }; this.showEnding(); }
       }, 500);
     },
 
@@ -869,7 +869,7 @@
 
     /* ---------------- 开场 ---------------- */
     showIntro() {
-      this.openModal('<div class="center"><span class="kicker orange">2026 年 1 月 · 江州</span></div>' +
+      this.openModal('<div class="center"><span class="kicker orange">2026 年 1 月 · 申州</span></div>' +
         '<div class="ending-title" style="font-size:21px;margin-top:10px">你被任命为院长</div>' +
         '<div class="ending-text" style="text-align:left;font-size:12.5px">' +
         '桌上三样东西：一份 327 页的三甲复评标准、一份比上年少 4% 的医保总额预算、一张 51 分的职工满意度调查——评语第一条是「食堂」。<br><br>' +
