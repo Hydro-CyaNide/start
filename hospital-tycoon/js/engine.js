@@ -344,7 +344,7 @@
   }
 
   function calcScore(s) {
-    let sc = 18;
+    let sc = 15;
     sc += clamp((s.four - 5) / 19, 0, 1) * 17;
     sc += clamp((s.cmi - 0.7) / 0.7, 0, 1) * 15;
     sc += clamp((46 - s.ddd) / 13, 0, 1) * 12;
@@ -352,12 +352,12 @@
     sc += clamp((s.margin + 0.05) / 0.11, 0, 1) * 10;
     sc += clamp((11 - s.alos) / 5, 0, 1) * 6;
     sc += clamp((s.patSat - 62) / 26, 0, 1) * 10;
-    sc += clamp((s.staffSat - 45) / 30, 0, 1) * 8;
-    sc += clamp((s.comp - 50) / 32, 0, 1) * 7;
+    sc += clamp((s.staffSat - 45) / 30, 0, 1) * 9;
+    sc += clamp((s.comp - 50) / 32, 0, 1) * 6;
     sc += clamp((s.rep - 50) / 30, 0, 1) * 5;
     const specCount = Object.keys(s.spec || {}).length;
     const rScore = (s.research && s.research.score) || 0;
-    sc += clamp((specCount * 2 + rScore / 20) / 10, 0, 1) * 5;
+    sc += clamp((specCount * 2 + rScore / 20) / 10, 0, 1) * 8;
     return clamp(sc, 0, 100);
   }
 
