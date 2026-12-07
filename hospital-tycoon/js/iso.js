@@ -1,4 +1,4 @@
-﻿/* =========================================================
+/* =========================================================
    仁心与 KPI — 等距院区渲染 v2
    ========================================================= */
 (function (global) {
@@ -312,8 +312,8 @@
 
       // 名称
       const label = b.name.replace('楼', '').replace('中心', '');
-      const tx = A2.x + (C2.x - A2.x) * 0.27;
-      const ty = A2.y + (C2.y - A2.y) * 0.27;
+      const tx = A2.x + (C2.x - A2.x) * 0.18;
+      const ty = A2.y + (C2.y - A2.y) * 0.18;
       ctx.save();
       ctx.font = '600 ' + (9.5 * s) + 'px "Microsoft YaHei", sans-serif';
       ctx.textAlign = 'center';

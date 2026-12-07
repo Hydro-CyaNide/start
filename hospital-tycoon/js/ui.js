@@ -1,4 +1,4 @@
-﻿/* =========================================================
+/* =========================================================
    仁心与 KPI — UI 层
    ========================================================= */
 (function (global) {
@@ -295,10 +295,6 @@
         '<div class="stat-row"><div class="k">技师 / 药师<small>检验、影像、病理、药学</small></div><div class="v">' + s.tech + ' / ' + s.pharm + '</div></div>' +
         '</div>' +
         '<div class="card mt12">' +
-        '<div class="metric"><div class="mh"><span>员工满意度</span><b class="' + (s.staffSat < 55 ? 'bad' : 'good') + '">' + Math.round(s.staffSat) + '</b></div><div class="bar"><i style="width:' + s.staffSat + '%;background:' + (s.staffSat < 55 ? 'var(--red)' : 'var(--green)') + '"></i></div></div>' +
-        '<div class="small muted mt8">夜班、绩效、医患关系、食堂、停车位。降得容易，涨得难。</div>' +
-        '</div>' +
-        '<div class="card mt12">' +
         '<div class="split"><span style="font-size:13px;font-weight:700">专家池</span><b>' + E.expertFree(s) + ' / ' + E.expertTotal(s) + ' 空闲</b></div>' +
         '<div class="small muted mt8">医疗集团输出、科研项目、重点专科申报都要占用高年资专家。同时做不了太多。</div>' +
         '<div class="bar mt8"><i style="width:' + Math.round(E.expertUsed(s) / Math.max(1, E.expertTotal(s)) * 100) + '%;background:var(--orange)"></i></div>' +
@@ -320,9 +316,12 @@
         '<button class="btn sm ghost" style="flex:1" onclick="HK_UI.lower()">下调 5%</button>' +
         '</div></div>' +
         '<div class="section-title">专项治理</div>' +
-        '<button class="btn ghost block mt8" onclick="HK_UI.antibiotic()">抗菌药物专项治理 · 20 万（4 周 DDDs 下降）</button>' +
-        '<button class="btn ghost block mt8" onclick="HK_UI.collect()">集采品种全面落地 · 免费（药占比下降）</button>' +
-        '<button class="btn ghost block mt8" onclick="HK_UI.material()">高值耗材专项整治 · 免费（耗占比下降）</button>';
+        '<button class="btn ghost block mt8" onclick="HK_UI.antibiotic()" ' + ((s.flags.antibiotic || 0) > 0 ? 'disabled' : '') + '>' +
+        ((s.flags.antibiotic || 0) > 0 ? '抗菌药物治理中 · 剩 ' + s.flags.antibiotic + ' 周' : '抗菌药物专项治理 · 20 万（4 周 DDDs 下降）') + '</button>' +
+        '<button class="btn ghost block mt8" onclick="HK_UI.collect()" ' + (s.flags.collect ? 'disabled' : '') + '>' +
+        (s.flags.collect ? '集采已全面落地 · 药占比 27.8% → 25%' : '集采品种全面落地 · 免费（药占比下降）') + '</button>' +
+        '<button class="btn ghost block mt8" onclick="HK_UI.material()" ' + (s.flags.material ? 'disabled' : '') + '>' +
+        (s.flags.material ? '高值耗材已整治 · 耗占比 14.7% → 12.5%' : '高值耗材专项整治 · 免费（耗占比下降）') + '</button>';
       $('#staff-body').innerHTML = html;
     },
 
