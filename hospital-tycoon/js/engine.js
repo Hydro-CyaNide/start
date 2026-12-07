@@ -182,7 +182,7 @@
     s.four = clamp(s.four + (targetFour - s.four) * 0.2, 0, 60);
     s.caseBonus.four *= 0.8;
 
-    const baseCmi = (t.out > 1 ? (t.cmiSum / t.out) * 0.78 : s.cmi) * (1 + 0.02 * ((s.group && s.group.tier) || 0)) + (((s.research && s.research.score) || 0) * 0.001);
+    const baseCmi = (t.out > 1 ? (t.cmiSum / t.out) * 0.78 : s.cmi) * (1 + 0.02 * ((s.group && s.group.tier) || 0)) + (((s.research && s.research.score) || 0) * 0.0005);
     const targetCmi = baseCmi + s.caseBonus.cmi * 0.12;
     s.cmi = clamp(s.cmi + (targetCmi - s.cmi) * 0.14, 0.5, 1.8);
     s.caseBonus.cmi *= 0.8;
