@@ -100,13 +100,13 @@
 
   /* ---------- 成本 ---------- */
   function costOf(s, rev, mul) {
-    const drugRate = s.flags.collect ? 0.235 : 0.28;
-    const matRate = s.flags.material ? 0.125 : 0.15;
+    const drugRate = s.flags.collect ? 0.233 : 0.278;
+    const matRate = s.flags.material ? 0.122 : 0.147;
     const drug = rev * drugRate;
     const mat = rev * matRate;
     const dep = rev * 0.08 + Object.keys(s.buildings).length * 1.2;
     const energy = rev * 0.055 + 3;
-    const other = rev * 0.075;
+    const other = rev * 0.072;
     const salary = s.docs * 0.48 + s.nurses * 0.288 + s.tech * 0.346 + s.pharm * 0.346 + s.admin * 0.23;
     const salaryMul = 1 + (s.flags.salaryRaise || 0) * 0.05;
     const finance = s.debt * 0.05 / 52;
@@ -204,7 +204,7 @@
       - Math.min(6, s.week / 26) - (s.flags.material ? 5 : 0) + (((CONTENT().GROUP[(s.group && s.group.tier) || 0] || {}).staff) || 0), 20, 99);
     s.staffSat = clamp(s.staffSat + (staffTarget - s.staffSat) * 0.1 + t.mul.sat * 0.5, 20, 99);
 
-    s.rep = clamp(s.rep + (60 - s.rep) * 0.03 + (s.patSat - 75) * 0.02, 10, 99);
+    s.rep = clamp(s.rep + (65 - s.rep) * 0.045 + (s.patSat - 75) * 0.02, 10, 99);
     s.comp = clamp(s.comp + (68 - s.comp) * 0.015, 10, 99);
 
     // 医保累计
@@ -728,7 +728,7 @@
   function caseLoad(o, isFour) {
     if (!o) return 0;
     if (o.k === 'ref') return 0;
-    return isFour ? 0.08 : 0.04;
+    return isFour ? 0.06 : 0.03;
   }
 
   function autoPick(c, strategy) {
