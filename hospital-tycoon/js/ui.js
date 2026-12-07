@@ -1,4 +1,4 @@
-﻿/* =========================================================
+/* =========================================================
    仁心与 KPI — UI 层
    ========================================================= */
 (function (global) {
@@ -57,8 +57,7 @@
         else if (demo === 'save') this.openSave();
         else if (demo === 'fast') this.fastForward(10);
         else if (demo === 'research') this.openResearch();
-        else if (demo === 'alliance') this.openAlliance();
-        else if (demo === 'centers') this.openCenters();
+        else if (demo === 'group') this.openGroup();
         else if (demo === 'specialty') this.openSpecialty('cardio');
         else if (demo === 'menu') this.openMenu();
         else if (demo === 'restart') this.confirmRestart();
@@ -73,7 +72,6 @@
     bind() {
       $$('.navbtn').forEach(b => b.addEventListener('click', () => this.switchView(b.dataset.view)));
       $('#btn-advance').addEventListener('click', () => this.advanceFlow());
-      $('#btn-more').addEventListener('click', () => this.openMenu());
       $('#sheet-wrap').addEventListener('click', e => { if (e.target.id === 'sheet-wrap') this.closeSheet(); });
       $('#modal-wrap').addEventListener('click', e => { if (e.target.id === 'modal-wrap') this.closeModal(); });
       $('#dept-sort').addEventListener('click', () => {
@@ -131,7 +129,6 @@
       this.view = v;
       $$('.view').forEach(el => el.classList.toggle('on', el.id === 'view-' + v));
       $$('.navbtn').forEach(b => b.classList.toggle('on', b.dataset.view === v));
-      $('#btn-more').classList.toggle('on', v === 'yard');
       if (v === 'dept') this.renderDept();
       if (v === 'staff') this.renderStaff();
       if (v === 'report') this.renderReport();
@@ -624,9 +621,6 @@
         '<div class="card mt12">' +
         '<button class="menu-item" onclick="HK_UI.openSave()"><span><i class="ic">⇄</i>存档码</span><span>跨设备继承</span></button>' +
         '<button class="menu-item" onclick="HK_UI.openAchievements()"><span><i class="ic">★</i>成就</span><span>' + s.achievements.length + ' / ' + C.ACHIEVEMENTS.length + '</span></button>' +
-        '<button class="menu-item" onclick="HK_UI.openResearch()"><span><i class="ic">⚗</i>科研</span><span>科研分 ' + ((s.research && s.research.score) || 0) + ' / 100</span></button>' +
-        '<button class="menu-item" onclick="HK_UI.openAlliance()"><span><i class="ic">⇄</i>医联体</span><span>' + (s.alliance || 0) + ' / 4 家</span></button>' +
-        '<button class="menu-item" onclick="HK_UI.openCenters()"><span><i class="ic">✚</i>五大中心</span><span>' + Object.keys(s.centers || {}).length + ' / ' + C.CENTERS.length + '</span></button>' +
         '<button class="menu-item" onclick="HK_UI.confirmRestart()"><span><i class="ic">↺</i>重新开始</span><span>清空当前进度</span></button>' +
         '<button class="menu-item" onclick="HK_UI.openGuide()"><span><i class="ic">?</i>怎么玩</span><span>3 分钟上手</span></button>' +
         '<button class="menu-item" onclick="HK_UI.openAbout()"><span><i class="ic">i</i>关于</span><span>v1.0</span></button>' +
@@ -707,49 +701,27 @@
       if (r.ok) { this.afterChange(); this.openResearch(); }
     },
 
-    openAlliance() {
+    openGroup() {
       const s = this.state;
-      const n = s.alliance || 0;
-      this.openSheet('<span class="kicker orange">医联体</span>' +
-        '<div class="sheet-title mt8">' + n + ' / 4 家成员单位</div>' +
-        '<div class="sheet-sub">每家提供 +3% 患者流，但专家要下沉，员工满意度 -1。</div>' +
-        '<div class="card mt12">' +
-        '<div class="split"><span class="small muted">患者流加成</span><b>+' + (n * 3) + '%</b></div>' +
-        '<div class="split mt8"><span class="small muted">签约成本</span><b>150 万 / 家</b></div>' +
-        '</div>' +
-        '<button class="btn block orange mt12" onclick="HK_UI.doAlliance()" ' + (n >= 4 ? 'disabled' : '') + '>' +
-        (n >= 4 ? '已达上限' : '签约一家 · 150 万') + '</button>');
-    },
-
-    doAlliance() {
-      const r = E.signAlliance(this.state);
-      this.toast(r.msg);
-      if (r.ok) { this.afterChange(); this.openAlliance(); }
-    },
-
-    openCenters() {
-      const s = this.state;
-      const rows = C.CENTERS.map(c => {
-        const on = s.centers && s.centers[c.id];
-        const d = D.DEPTS.find(x => x.id === c.dept);
-        return '<div class="case-card' + (on ? ' done' : '') + '">' +
-          '<div class="split"><span class="kicker ' + (on ? 'green' : 'blue') + '">' + c.name + '</span><span class="pill">' + (on ? '已认证' : c.cost + ' 万') + '</span></div>' +
-          '<div class="case-note">' + c.desc + '</div>' +
-          '<div class="case-stats"><span>条件 <b>' + d.name + ' Lv.' + c.lv + '</b></span><span>声誉 <b>+' + c.rep + '</b></span></div>' +
-          '<button class="btn block mt8" onclick="HK_UI.doCenter(\'' + c.id + '\')" ' + (on ? 'disabled' : '') + '>' +
-          (on ? '已认证' : '申请认证 · ' + c.cost + ' 万') + '</button></div>';
+      const cur = E.groupTier(s);
+      const rows = C.GROUP.map(g => {
+        const on = g.tier === cur;
+        return '<button class="optbtn ' + (on ? 'sel' : '') + '" onclick="HK_UI.setGroup(' + g.tier + ')">' +
+          '<div class="t"><span>' + g.name + '</span><span class="fx">' + (g.flow ? '+' + Math.round(g.flow * 100) + '% 客流' : '无加成') + '</span></div>' +
+          '<div class="d">' + g.desc + '</div></button>';
       }).join('');
-      this.openSheet('<span class="kicker blue">五大中心</span>' +
-        '<div class="sheet-title mt8">急诊救治网络</div>' +
-        '<div class="sheet-sub">认证后对应科室患者流 +10%，声誉提升。</div>' + rows);
+      this.openSheet('<span class="kicker orange">紧密型城市医疗集团</span>' +
+        '<div class="sheet-title mt8">资源输出：' + C.GROUP[cur].name + '</div>' +
+        '<div class="sheet-sub">向成员单位输出专家与技术，换回下转患者和门诊量。输出越多，本院人力越紧。</div>' +
+        rows + '<div class="small muted mt8">集团由市政府主导组建，签约与经费由财政统筹，医院只负责资源输出。</div>');
     },
 
-    doCenter(id) {
-      const r = E.certifyCenter(this.state, id);
+    setGroup(tier) {
+      const r = E.setGroupTier(this.state, tier);
       this.toast(r.msg);
-      if (r.ok) { this.afterChange(); this.openCenters(); }
+      this.afterChange();
+      this.openGroup();
     },
-
     openSpecialty(id) {
       const s = this.state;
       const d = D.DEPTS.find(x => x.id === id);

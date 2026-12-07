@@ -488,11 +488,12 @@
     { id: 'paper', name: 'SCI 论文', desc: '4 周写作投稿，产出稳定但分值低', cost: 20, weeks: 4, p: 0.8, win: 6, lose: 2, money: 0 }
   ];
 
-  /* 五大中心 */
-  const CENTERS = [
-    { id: 'chest', name: '胸痛中心', dept: 'cardio', lv: 3, cost: 200, rep: 2, desc: '急性心梗绿色通道，心内科转诊量提升' },
-    { id: 'stroke', name: '卒中中心', dept: 'neuro', lv: 3, cost: 200, rep: 2, desc: '静脉溶栓 + 机械取栓，神经内科转诊量提升' },
-    { id: 'trauma', name: '创伤中心', dept: 'emergency', lv: 2, cost: 150, rep: 2, desc: '多发伤一体化救治，急诊量提升' }
+  /* 紧密型城市医疗集团：资源输出档位 */
+  const GROUP = [
+    { tier: 0, name: '各自为战', flow: 0, staff: 0, desc: '不向成员单位输出资源，井水不犯河水' },
+    { tier: 1, name: '轻度帮扶', flow: 0.03, staff: -0.5, desc: '派驻 2 名专家，每周坐诊 1 天' },
+    { tier: 2, name: '中度共建', flow: 0.06, staff: -1, desc: '派驻 5 名专家，共建 2 个专科' },
+    { tier: 3, name: '深度托管', flow: 0.09, staff: -1.5, desc: '派驻 10 名专家，托管 1 家分院' }
   ];
 
   /* 重点专科 */
@@ -502,5 +503,5 @@
     { id: 'national', name: '国家临床重点专科', score: 82, cost: 800, rev: 0.20, rep: 6 }
   ];
 
-  global.HK_CONTENT = { EVENTS, POLICIES, ACHIEVEMENTS, QUOTES, RESEARCH, CENTERS, SPECIALTY };
+  global.HK_CONTENT = { EVENTS, POLICIES, ACHIEVEMENTS, QUOTES, RESEARCH, GROUP, SPECIALTY };
 })(typeof window !== 'undefined' ? window : globalThis);

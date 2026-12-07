@@ -78,6 +78,18 @@ input, textarea { font-family: inherit; }
 .hud-money small { font-size: 11px; font-weight: 500; color: var(--muted); margin-left: 2px; letter-spacing: 0; }
 .hud-money.neg { color: var(--red); }
 
+.hud-right { text-align: right; }
+.hud-actions { display: flex; gap: 6px; justify-content: flex-end; margin-top: 7px; }
+.hud-icon {
+  width: 30px; height: 30px; border-radius: 50%;
+  background: #fff; border: 1px solid var(--line);
+  font-size: 12px; font-weight: 800; color: var(--ink); letter-spacing: 0;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 1px 4px rgba(27, 42, 65, .05);
+  transition: transform .12s;
+}
+.hud-icon:active { transform: scale(.92); }
+
 .hud-chips { display: flex; gap: 6px; margin-top: 9px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
 .hud-chips::-webkit-scrollbar { display: none; }
 .chip {
@@ -157,17 +169,6 @@ input, textarea { font-family: inherit; }
   50% { box-shadow: 0 7px 18px rgba(240, 138, 60, .42), 0 0 0 10px rgba(240, 138, 60, 0); }
 }
 
-#btn-more {
-  position: absolute; z-index: 7; top: calc(112px + env(safe-area-inset-top, 0px)); right: 14px;
-  width: 34px; height: 34px; border-radius: 50%;
-  background: rgba(255, 255, 255, .86); backdrop-filter: blur(8px);
-  border: 1px solid var(--line); font-size: 18px; color: var(--ink);
-  display: none; align-items: center; justify-content: center;
-  box-shadow: 0 2px 8px rgba(27, 42, 65, .08);
-}
-#btn-more.on { display: flex; }
-
-/* ---------------- layers ---------------- */
 .layer {
   position: absolute; inset: 0; z-index: 30;
   display: none; background: rgba(12, 18, 28, .48);

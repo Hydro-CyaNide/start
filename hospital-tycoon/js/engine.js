@@ -40,8 +40,7 @@
       insuranceBudget: 52000, insuranceUsed: 0, debt: 30600,
       caseBonus: { cmi: 0, four: 0, sat: 0 },
       research: { score: 0, projects: [] },
-      alliance: 0,
-      centers: {},
+      group: { tier: 0 },
       apps: [],
       spec: {},
       buildings: {}, depts: {}, flags: {}, achievements: [], log: [],
@@ -64,15 +63,9 @@
     const repM = clamp(0.78 + s.rep / 300 + s.patSat / 1200, 0.7, 1.35);
     const focusM = st.focus ? 1.08 : 1;
     const specRev = (s.spec && s.spec[d.id]) || 0;
-    let centerMul = 1;
-    if (s.centers) {
-      if (s.centers.chest && d.id === 'cardio') centerMul += 0.1;
-      if (s.centers.stroke && d.id === 'neuro') centerMul += 0.1;
-      if (s.centers.trauma && d.id === 'emergency') centerMul += 0.1;
-    }
-    const out = d.out * lv * dm * bm * repM * focusM * centerMul;
-    const op = d.op * lv * dm * repM * focusM * centerMul;
-    const rev = d.rev * lv * dm * bm * repM * focusM * centerMul * (1 + specRev);
+    const out = d.out * lv * dm * bm * repM * focusM;
+    const op = d.op * lv * dm * repM * focusM;
+    const rev = d.rev * lv * dm * bm * repM * focusM * (1 + specRev);
     const sr = d.cat === '外科' ? 0.62 : d.cat === '内科' ? 0.13 : 0;
     const surg = out * sr;
     const techMul = 1 + 0.18 * (st.tech || 0);
@@ -99,7 +92,8 @@
       alosSum += o.out * d.alos;
       bedSum += s.depts[d.id].beds;
     });
-    rev = rev * (1 + 0.03 * (s.alliance || 0));
+    const gt = (s.group && s.group.tier) || 0;
+    rev = rev * (1 + 0.03 * gt);
     return { op, out, surg, fourSurg, rev, cmiSum, alosSum, bedSum, mul };
   }
 
@@ -206,7 +200,7 @@
     s.caseBonus.sat *= 0.85;
 
     const staffTarget = clamp(52 + (s.flags.salaryRaise || 0) * 6 + (s.comp - 60) * 0.1 + (10 - s.alos) * 1.2
-      - Math.min(6, s.week / 26) - (s.flags.material ? 5 : 0), 20, 99);
+      - Math.min(6, s.week / 26) - (s.flags.material ? 5 : 0) - ((s.group && s.group.tier) || 0) * 1.5, 20, 99);
     s.staffSat = clamp(s.staffSat + (staffTarget - s.staffSat) * 0.1 + t.mul.sat * 0.5, 20, 99);
 
     s.rep = clamp(s.rep + (60 - s.rep) * 0.03 + (s.patSat - 75) * 0.02, 10, 99);
@@ -647,6 +641,9 @@
     const s = JSON.parse(str);
     if (!s || !s.depts) throw new Error('存档格式不正确');
     if (!s.caseBonus) s.caseBonus = { cmi: 0, four: 0, sat: 0 };
+    if (s.alliance != null && !s.group) s.group = { tier: Math.min(3, s.alliance) };
+    if (!s.group) s.group = { tier: 0 };
+    if (s.centers) delete s.centers;
     if (s.cases && s.cases.length && s.cases[0] && !s.cases[0].dx) {
       const pool = DATA().CASES;
       s.cases = s.cases.map(x => {
@@ -717,27 +714,15 @@
     return { ok: true, msg: '已启动：' + proj.name };
   }
 
-  function signAlliance(s) {
-    if ((s.alliance || 0) >= 4) return { ok: false, msg: '已达上限' };
-    if (s.money < 150) return { ok: false, msg: '资金不足' };
-    s.money -= 150;
-    s.alliance = (s.alliance || 0) + 1;
-    s.staffSat = clamp(s.staffSat - 1, 0, 99);
-    return { ok: true, msg: '签约第 ' + s.alliance + ' 家医联体成员单位' };
+  function setGroupTier(s, tier) {
+    const t = clamp(Math.round(tier), 0, 3);
+    if (!s.group) s.group = { tier: 0 };
+    s.group.tier = t;
+    const g = CONTENT().GROUP[t];
+    return { ok: true, msg: '医疗集团资源输出调整为：' + g.name };
   }
 
-  function certifyCenter(s, id) {
-    const c = CONTENT().CENTERS.find(x => x.id === id);
-    if (!c) return { ok: false };
-    if (s.centers && s.centers[id]) return { ok: false, msg: '已认证' };
-    const st = s.depts[c.dept];
-    if (!st || st.level < c.lv) return { ok: false, msg: '需 ' + DATA().DEPTS.find(d => d.id === c.dept).name + ' 达到 Lv.' + c.lv };
-    if (s.money < c.cost) return { ok: false, msg: '资金不足' };
-    s.money -= c.cost;
-    s.centers[id] = 1;
-    s.rep = clamp(s.rep + c.rep, 0, 99);
-    return { ok: true, msg: '通过' + c.name + '认证' };
-  }
+  function groupTier(s) { return (s.group && s.group.tier) || 0; }
 
   function caseLoad(o, isFour) {
     if (!o) return 0;
@@ -764,7 +749,7 @@
     materialControl, raiseSalary, toggleFocus, calcScore, gradeOf, snapshot,
     serialize, deserialize, encode, decode, checkAchievements, genCases,
     quarterCheck, autoPick, caseLoad,
-    subjectScore, subjectParts, applySpecialty, startResearch, signAlliance, certifyCenter,
+    subjectScore, subjectParts, applySpecialty, startResearch, setGroupTier, groupTier,
     DEPT_UPGRADE, clamp, round
   };
 })(typeof window !== 'undefined' ? window : globalThis);
