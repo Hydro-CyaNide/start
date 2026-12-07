@@ -1,4 +1,4 @@
-﻿/* =========================================================
+/* =========================================================
    仁心与 KPI — 核心引擎（无 DOM 依赖）
    ========================================================= */
 (function (global) {
@@ -156,6 +156,7 @@
       casePat += o.sat || 0;
       caseCmi += o.cmi || 0;
       if (o.four) caseFour += 0.35;
+      if (o.k === 'robot') s.stats.robotSurgery = (s.stats.robotSurgery || 0) + 1;
       caseRisk += (o.risk || 0);
       const load = caseLoad(o, c.four);
       if (load > 0 && c.dept) loadByDept[c.dept] = (loadByDept[c.dept] || 0) + load;
@@ -704,6 +705,7 @@
       s.docs -= n;
       if (target) s.depts[target].docs = Math.max(2, s.depts[target].docs - n);
       s.staffSat = clamp(s.staffSat - 4, 20, 99);
+      s.stats.fired = (s.stats.fired || 0) + n;
       return { ok: true, msg: '解聘 ' + n + ' 名医生，员工满意度下降' };
     }
     if (kind === 'nurse') {
@@ -732,6 +734,7 @@
     if (lv <= 0) return { ok: false, msg: '绩效已经是最低档' };
     s.flags.salaryRaise = lv - 1;
     s.staffSat = clamp(s.staffSat - 8, 20, 99);
+    s.stats.salaryDown = 1;
     return { ok: true, msg: '绩效总量下调到 ' + (lv - 1) * 5 + '%' };
   }
 
@@ -789,6 +792,14 @@
     if (s.comp < 20) add('insurance_fail');
     if (s.rep < 20) add('rep_20');
     if (s.docs < 150) add('docs_150');
+    if (s.gradeScore >= 91) add('grade_aplus');
+    if (['research', 'maternal', 'cancer', 'rehab', 'international', 'robot'].every(id => s.buildings[id])) add('all_buildings');
+    if (s.group && s.group.tier >= 3) add('group3');
+    if (Object.keys(s.spec || {}).length >= 5) add('specialty_5');
+    if (((s.research && s.research.score) || 0) >= 100) add('research_100');
+    if (s.stats.robotSurgery) add('robot_surgery');
+    if (s.stats.fired) add('fire');
+    if (s.stats.salaryDown) add('salary_down');
   }
 
   /* ---------- 存档 ---------- */

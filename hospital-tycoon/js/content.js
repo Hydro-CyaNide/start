@@ -634,28 +634,46 @@
   ];
 
   const ACHIEVEMENTS = [
+    // —— 里程碑 ——
     { id:'first_case', name:'第一例', desc:'完成第一例重点病例决策' },
+    { id:'week_52', name:'一年', desc:'经营满 52 周' },
+    { id:'week_104', name:'两年', desc:'经营满 104 周' },
+    { id:'week_156', name:'三年', desc:'完成三年任期' },
+
+    // —— 指标 ——
     { id:'four_10', name:'四级手术破 10%', desc:'四级手术占比达到 10%' },
     { id:'four_20', name:'四级手术破 20%', desc:'四级手术占比达到 20%' },
     { id:'ddd_40', name:'DDDs 达标', desc:'抗菌药物使用强度降到 40 以下' },
     { id:'ddd_35', name:'DDDs 优秀', desc:'抗菌药物使用强度降到 35 以下' },
     { id:'margin_0', name:'扭亏为盈', desc:'医疗盈余率首次转正' },
-    { id:'money_5000', name:'家底厚了', desc:'资金达到 5000 万' },
     { id:'rep_80', name:'口碑', desc:'声誉达到 80' },
     { id:'staff_75', name:'人心', desc:'员工满意度达到 75' },
     { id:'pat_90', name:'患者满意', desc:'患者满意度达到 90' },
     { id:'comp_90', name:'合规标杆', desc:'合规度达到 90' },
+    { id:'fly_pass', name:'飞检零问题', desc:'一次飞检中零扣款' },
+
+    // —— 段位 ——
     { id:'grade_b', name:'国考 B', desc:'国考段位升到 B' },
     { id:'grade_a', name:'国考 A', desc:'国考段位升到 A' },
-    { id:'fly_pass', name:'飞检零问题', desc:'一次飞检中零扣款' },
-    { id:'no_complaint', name:'零投诉周', desc:'连续 4 周无新增投诉' },
+    { id:'grade_aplus', name:'国考 A+', desc:'国考段位升到 A+' },
+
+    // —— 建筑与技术 ——
     { id:'research', name:'科研楼', desc:'建成科研教学楼' },
     { id:'maternal', name:'妇儿中心', desc:'建成妇儿中心' },
     { id:'robot', name:'机器人', desc:'引进手术机器人' },
-    { id:'week_52', name:'一年', desc:'经营满 52 周' },
-    { id:'week_104', name:'两年', desc:'经营满 104 周' },
-    { id:'week_156', name:'三年', desc:'完成三年任期' },
-    { id:'zero_debt', name:'无债一身轻', desc:'资产负债率降到 40% 以下' },
+    { id:'robot_surgery', name:'机器人首刀', desc:'完成首例机器人辅助手术' },
+    { id:'all_buildings', name:'六楼齐备', desc:'六座新建楼全部建成' },
+
+    // —— 系统 ——
+    { id:'group3', name:'深度托管', desc:'医疗集团开到深度托管' },
+    { id:'specialty_5', name:'专科成群', desc:'建成 5 个重点专科' },
+    { id:'research_100', name:'学术高地', desc:'科研分达到 100' },
+    { id:'money_5000', name:'家底厚了', desc:'资金达到 5000 万' },
+    { id:'zero_debt', name:'无债一身轻', desc:'还清全部债务' },
+
+    // —— 负面 ——
+    { id:'fire', name:'裁员', desc:'第一次解雇员工' },
+    { id:'salary_down', name:'降薪', desc:'下调绩效总量' },
     { id:'bankrupt', name:'资不抵债', desc:'资金跌破 -2000 万' },
     { id:'insurance_fail', name:'协议中止', desc:'医保服务协议被解除' },
     { id:'rep_20', name:'门可罗雀', desc:'声誉跌破 20' },
