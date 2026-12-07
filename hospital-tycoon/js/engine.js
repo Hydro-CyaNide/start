@@ -345,10 +345,10 @@
 
   function calcScore(s) {
     let sc = 18;
-    sc += clamp((s.four - 5) / 19, 0, 1) * 15;
+    sc += clamp((s.four - 5) / 19, 0, 1) * 17;
     sc += clamp((s.cmi - 0.7) / 0.7, 0, 1) * 15;
     sc += clamp((46 - s.ddd) / 13, 0, 1) * 12;
-    sc += clamp((s.serviceRatio - 18) / 12, 0, 1) * 10;
+    sc += clamp((s.serviceRatio - 18) / 14, 0, 1) * 8;
     sc += clamp((s.margin + 0.05) / 0.11, 0, 1) * 10;
     sc += clamp((11 - s.alos) / 5, 0, 1) * 6;
     sc += clamp((s.patSat - 62) / 26, 0, 1) * 10;
