@@ -403,3 +403,4 @@ body.static #sheet { transform: translateY(0) !important; }
 body.static #modal { opacity: 1 !important; transform: translate(-50%, -50%) scale(1) !important; }
 
 .opt-meta{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}.opt-meta .om{font-size:11px;padding:2px 7px;border-radius:999px;background:#EEF2F6;color:#5B6B7F}.opt-meta .om.good{background:#E8F5EC;color:#2E7D4F}.opt-meta .om.bad{background:#FDECEC;color:#C0392B}
+.hud-left{display:flex;align-items:center;gap:6px}.mini-stat{display:inline-flex;align-items:center;gap:4px;font-size:11px;color:#7A8798;background:#fff;border:1px solid #E6E9EE;border-radius:999px;padding:3px 8px}.mini-stat i{font-style:normal}.mini-stat b{font-size:12px;color:#1B2A41}.mini-stat.warn b{color:#C0392B}

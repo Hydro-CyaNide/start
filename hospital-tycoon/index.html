@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>仁心与 KPI · 三甲医院经营手记</title>
-<link rel="stylesheet" href="css/style.css?v=86">
+<link rel="stylesheet" href="css/style.css?v=87">
 </head>
 <body>
 <div id="boot">
@@ -28,7 +28,11 @@
     <div class="hud-chips" id="hud-chips"></div>
     <div class="hud-alert" id="hud-alert"></div>
     <div class="hud-actions" style="justify-content:space-between">
-      <button class="hud-icon" onclick="HK_UI.undo()" aria-label="重开本回合" title="重开本回合"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
+      <div class="hud-left">
+        <button class="hud-icon" onclick="HK_UI.undo()" aria-label="重开本回合" title="重开本回合"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
+        <span class="mini-stat" id="hud-staff"><i>员工</i><b>54</b></span>
+        <span class="mini-stat" id="hud-pat"><i>患者</i><b>78</b></span>
+      </div>
       <div style="display:flex;gap:6px">
         <button class="hud-icon" onclick="HK_UI.openResearch()" aria-label="科研">研</button>
         <button class="hud-icon" onclick="HK_UI.openGroup()" aria-label="医疗集团">联</button>
@@ -82,11 +86,11 @@
   <div id="toast"></div>
 </div>
 
-<script src="js/data.js?v=86"></script>
-<script src="js/content.js?v=86"></script>
-<script src="js/engine.js?v=86"></script>
-<script src="js/iso.js?v=86"></script>
-<script src="js/ui.js?v=86"></script>
-<script src="js/main.js?v=86"></script>
+<script src="js/data.js?v=87"></script>
+<script src="js/content.js?v=87"></script>
+<script src="js/engine.js?v=87"></script>
+<script src="js/iso.js?v=87"></script>
+<script src="js/ui.js?v=87"></script>
+<script src="js/main.js?v=87"></script>
 </body>
 </html>
