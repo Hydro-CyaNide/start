@@ -809,6 +809,7 @@
     if (s.stats.robotSurgery) add('robot_surgery');
     if (s.stats.fired) add('fire');
     if (s.stats.salaryDown) add('salary_down');
+    (CONTENT().ENDINGS || []).forEach(e => { if (e.cond(s)) add('end_' + e.id); });
   }
 
   /* ---------- 存档 ---------- */
