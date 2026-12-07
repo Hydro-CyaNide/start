@@ -499,7 +499,7 @@
             '<div class="opt-meta">' +
             (o.cmi ? '<span class="om good">CMI +' + o.cmi.toFixed(2) + '</span>' : '') +
             (o.risk ? '<span class="om ' + (o.risk >= 0.12 ? 'bad' : '') + '">风险 ' + Math.round(o.risk * 100) + '%</span>' : '') +
-            (o.sat ? '<span class="om">患者 ' + (o.sat > 0 ? '+' : '') + o.sat + '</span>' : '') +
+            (o.sat ? '<span class="om">患者满意度 ' + (o.sat > 0 ? '+' : '') + o.sat + '</span>' : '') +
             (o.four ? '<span class="om">四级</span>' : '') +
             '</div></button>';
         }).join('');
