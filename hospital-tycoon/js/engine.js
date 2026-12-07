@@ -39,6 +39,11 @@
       ddd: 43.1, four: 11.2, cmi: 0.86, alos: 8.9, serviceRatio: 24.1, margin: -0.037,
       insuranceBudget: 52000, insuranceUsed: 0, debt: 30600,
       caseBonus: { cmi: 0, four: 0, sat: 0 },
+      research: { score: 0, projects: [] },
+      alliance: 0,
+      centers: {},
+      apps: [],
+      spec: {},
       buildings: {}, depts: {}, flags: {}, achievements: [], log: [],
       pendingEvent: null, cases: [], weekReport: null,
       stats: { out: 0, op: 0, rev: 0, cost: 0, complaints: 0, incidents: 0, flychecks: 0, events: 0 },
@@ -58,9 +63,16 @@
     const bm = d.beds ? clamp(0.6 + 0.4 * Math.pow(st.beds / d.beds, 0.75), 0.5, 1.6) : 1;
     const repM = clamp(0.78 + s.rep / 300 + s.patSat / 1200, 0.7, 1.35);
     const focusM = st.focus ? 1.08 : 1;
-    const out = d.out * lv * dm * bm * repM * focusM;
-    const op = d.op * lv * dm * repM * focusM;
-    const rev = d.rev * lv * dm * bm * repM * focusM;
+    const specRev = (s.spec && s.spec[d.id]) || 0;
+    let centerMul = 1;
+    if (s.centers) {
+      if (s.centers.chest && d.id === 'cardio') centerMul += 0.1;
+      if (s.centers.stroke && d.id === 'neuro') centerMul += 0.1;
+      if (s.centers.trauma && d.id === 'emergency') centerMul += 0.1;
+    }
+    const out = d.out * lv * dm * bm * repM * focusM * centerMul;
+    const op = d.op * lv * dm * repM * focusM * centerMul;
+    const rev = d.rev * lv * dm * bm * repM * focusM * centerMul * (1 + specRev);
     const sr = d.cat === '外科' ? 0.62 : d.cat === '内科' ? 0.13 : 0;
     const surg = out * sr;
     const techMul = 1 + 0.18 * (st.tech || 0);
@@ -87,6 +99,7 @@
       alosSum += o.out * d.alos;
       bedSum += s.depts[d.id].beds;
     });
+    rev = rev * (1 + 0.03 * (s.alliance || 0));
     return { op, out, surg, fourSurg, rev, cmiSum, alosSum, bedSum, mul };
   }
 
@@ -206,6 +219,43 @@
     if (caseMsgs.length) report.msgs.push(...caseMsgs);
     if (riskMsg) report.msgs.push(riskMsg);
 
+    // 科研项目倒计时
+    if (s.research && s.research.projects && s.research.projects.length) {
+      s.research.projects.forEach(p => p.weeks--);
+      const done = s.research.projects.filter(p => p.weeks <= 0);
+      done.forEach(p => {
+        const proj = CONTENT().RESEARCH.find(x => x.id === p.id);
+        if (!proj) return;
+        const ok = rnd(s) < proj.p;
+        const gain = ok ? proj.win : proj.lose;
+        s.research.score = clamp(s.research.score + gain, 0, 100);
+        if (proj.money && ok) s.money += proj.money;
+        report.msgs.push('科研 · ' + proj.name + (ok ? ' 立项/结题' : ' 未中标') + '，科研分 +' + gain);
+      });
+      s.research.projects = s.research.projects.filter(p => p.weeks > 0);
+    }
+
+    // 重点专科评审
+    if (s.apps && s.apps.length) {
+      s.apps.forEach(a => a.weeks--);
+      const done = s.apps.filter(a => a.weeks <= 0);
+      done.forEach(a => {
+        const spec = CONTENT().SPECIALTY.find(x => x.id === a.level);
+        const d = DATA().DEPTS.find(x => x.id === a.deptId);
+        if (!spec || !d) return;
+        const pass = a.score >= spec.score && rnd(s) < 0.8;
+        if (pass) {
+          s.spec[a.deptId] = Math.max(s.spec[a.deptId] || 0, spec.rev);
+          s.rep = clamp(s.rep + spec.rep, 0, 99);
+          report.msgs.push(d.name + ' 通过' + spec.name + '评审');
+        } else {
+          s.rep = clamp(s.rep - 1, 0, 99);
+          report.msgs.push(d.name + ' 未通过' + spec.name + '评审');
+        }
+      });
+      s.apps = s.apps.filter(a => a.weeks > 0);
+    }
+
     // 医保预警
     const weekBudget = s.insuranceBudget / 52;
     if (s.insuranceUsed > weekBudget * s.week * 1.08 && s.week > 4 && !s.flags.insWarned) {
@@ -242,7 +292,7 @@
   }
 
   function calcScore(s) {
-    let sc = 20;
+    let sc = 18;
     sc += clamp((s.four - 5) / 20, 0, 1) * 15;
     sc += clamp((s.cmi - 0.7) / 0.9, 0, 1) * 15;
     sc += clamp((48 - s.ddd) / 15, 0, 1) * 12;
@@ -253,6 +303,9 @@
     sc += clamp((s.staffSat - 40) / 45, 0, 1) * 8;
     sc += clamp((s.comp - 40) / 50, 0, 1) * 7;
     sc += clamp((s.rep - 40) / 50, 0, 1) * 5;
+    const specCount = Object.keys(s.spec || {}).length;
+    const rScore = (s.research && s.research.score) || 0;
+    sc += clamp((specCount * 2 + rScore / 20) / 10, 0, 1) * 5;
     return clamp(sc, 0, 100);
   }
 
@@ -277,12 +330,12 @@
     s.flags.insWarned = 0;
     s.flags.daycase = 0;
     // 人才流失
-    if (s.staffSat < 50) {
-      const lose = Math.max(1, Math.round(s.docs * 0.04));
+    if (s.staffSat < 50) {      const lose = Math.max(1, Math.round(s.docs * 0.04));
       s.docs -= lose;
       Object.keys(s.depts).forEach(id => { s.depts[id].docs = Math.max(2, Math.round(s.depts[id].docs * 0.96)); });
       report.msgs.push('员工满意度低迷，' + lose + ' 名医生离职，部分科室排班告急。');
     }
+    if (s.research && s.research.score > 0) s.research.score = Math.round(s.research.score * 0.9);
     // 复评
     if (s.week >= 105 && !s.flags.reviewed) {
       s.flags.reviewed = 1;
@@ -609,6 +662,66 @@
     return { beds: s.beds, docs: s.docs, nurses: s.nurses, op: Math.round(t.op), out: Math.round(t.out), surg: Math.round(t.surg), rev: round(t.rev, 1) };
   }
 
+  /* ---------- 学科 / 科研 / 医联体 ---------- */
+  function subjectParts(s, d) {
+    const st = s.depts[d.id];
+    if (!st) return { cmi: 0, four: 0, research: 0, talent: 0, total: 0 };
+    const tech = 1 + 0.18 * (st.tech || 0);
+    const cmi = Math.round(clamp((d.cmi - 0.7) / 1.0, 0, 1) * 30);
+    const four = Math.round(clamp((d.four * tech * 100 - 8) / 50, 0, 1) * 25);
+    const research = Math.round(clamp(((s.research && s.research.score) || 0) / 100, 0, 1) * 25);
+    const talent = Math.round(clamp((st.docs / d.docs - 0.8) / 0.6, 0, 1) * 20);
+    return { cmi, four, research, talent, total: cmi + four + research + talent };
+  }
+  function subjectScore(s, d) { return subjectParts(s, d).total; }
+
+  function applySpecialty(s, id, level) {
+    const spec = CONTENT().SPECIALTY.find(x => x.id === level);
+    const d = DATA().DEPTS.find(x => x.id === id);
+    if (!spec || !d) return { ok: false, msg: '无效' };
+    if (s.spec[id] && s.spec[id] >= spec.rev) return { ok: false, msg: '已有同级或更高重点专科' };
+    if (s.apps.some(a => a.deptId === id)) return { ok: false, msg: '评审中' };
+    const score = subjectScore(s, d);
+    if (score < spec.score) return { ok: false, msg: '学科评分 ' + score + '，需 ' + spec.score };
+    if (s.money < spec.cost) return { ok: false, msg: '资金不足' };
+    s.money -= spec.cost;
+    s.apps.push({ deptId: id, level, weeks: 8, score });
+    return { ok: true, msg: '已提交' + spec.name + '申报，8 周后出结果' };
+  }
+
+  function startResearch(s, projectId) {
+    const proj = CONTENT().RESEARCH.find(x => x.id === projectId);
+    if (!proj) return { ok: false };
+    if (!s.research) s.research = { score: 0, projects: [] };
+    if (s.research.projects.some(p => p.id === projectId)) return { ok: false, msg: '该项目进行中' };
+    if (s.money < proj.cost) return { ok: false, msg: '资金不足' };
+    s.money -= proj.cost;
+    s.research.projects.push({ id: projectId, weeks: proj.weeks });
+    return { ok: true, msg: '已启动：' + proj.name };
+  }
+
+  function signAlliance(s) {
+    if ((s.alliance || 0) >= 4) return { ok: false, msg: '已达上限' };
+    if (s.money < 150) return { ok: false, msg: '资金不足' };
+    s.money -= 150;
+    s.alliance = (s.alliance || 0) + 1;
+    s.staffSat = clamp(s.staffSat - 1, 0, 99);
+    return { ok: true, msg: '签约第 ' + s.alliance + ' 家医联体成员单位' };
+  }
+
+  function certifyCenter(s, id) {
+    const c = CONTENT().CENTERS.find(x => x.id === id);
+    if (!c) return { ok: false };
+    if (s.centers && s.centers[id]) return { ok: false, msg: '已认证' };
+    const st = s.depts[c.dept];
+    if (!st || st.level < c.lv) return { ok: false, msg: '需 ' + DATA().DEPTS.find(d => d.id === c.dept).name + ' 达到 Lv.' + c.lv };
+    if (s.money < c.cost) return { ok: false, msg: '资金不足' };
+    s.money -= c.cost;
+    s.centers[id] = 1;
+    s.rep = clamp(s.rep + c.rep, 0, 99);
+    return { ok: true, msg: '通过' + c.name + '认证' };
+  }
+
   function autoPick(c, strategy) {
     let best = 0, bestScore = -Infinity;
     c.options.forEach((o, i) => {
@@ -628,6 +741,7 @@
     materialControl, raiseSalary, toggleFocus, calcScore, gradeOf, snapshot,
     serialize, deserialize, encode, decode, checkAchievements, genCases,
     quarterCheck, autoPick,
+    subjectScore, subjectParts, applySpecialty, startResearch, signAlliance, certifyCenter,
     DEPT_UPGRADE, clamp, round
   };
 })(typeof window !== 'undefined' ? window : globalThis);

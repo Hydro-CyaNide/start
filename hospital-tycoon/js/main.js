@@ -28,6 +28,10 @@
           step('openSave', function () { UI.openSave(); UI.closeSheet(); });
           step('openAchievements', function () { UI.openAchievements(); UI.closeSheet(); });
           step('openMenu', function () { UI.openMenu(); UI.closeSheet(); });
+          step('openResearch', function () { UI.openResearch(); UI.closeSheet(); });
+          step('openAlliance', function () { UI.openAlliance(); UI.closeSheet(); });
+          step('openCenters', function () { UI.openCenters(); UI.closeSheet(); });
+          step('openSpecialty', function () { UI.openSpecialty('cardio'); UI.closeSheet(); });
           step('openGuide', function () { UI.openGuide(); UI.closeSheet(); });
           step('openCases', function () { UI.openCases(); UI.closeSheet(); });
           step('encodeDecode', function () {

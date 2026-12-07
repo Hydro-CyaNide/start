@@ -56,6 +56,10 @@
         else if (demo === 'event') { this.state.pendingEvent = this.state.pendingEvent || { event: true, id: 'flycheck' }; this.openEvent(); }
         else if (demo === 'save') this.openSave();
         else if (demo === 'fast') this.fastForward(10);
+        else if (demo === 'research') this.openResearch();
+        else if (demo === 'alliance') this.openAlliance();
+        else if (demo === 'centers') this.openCenters();
+        else if (demo === 'specialty') this.openSpecialty('cardio');
         else if (demo === 'menu') this.openMenu();
         else if (demo === 'restart') this.confirmRestart();
         else if (demo === 'achievements') this.openAchievements();
@@ -207,6 +211,11 @@
         '<div class="split"><span class="small muted">开放床位</span><b>' + st.beds + ' 张</b></div>' +
         '<div class="split mt8"><span class="small muted">医生</span><b>' + st.docs + ' 人</b></div>' +
         '<div class="split mt8"><span class="small muted">技术等级</span><b>' + (st.tech || 0) + ' / 6</b></div>' +
+        '<div class="split mt8"><span class="small muted">学科评分</span><b>' + E.subjectScore(s, d) + ' / 100</b></div>' +
+        '<div class="split mt8"><span class="small muted">重点专科</span><b>' + (function () {
+          const r = (s.spec && s.spec[id]) || 0;
+          return r >= 0.2 ? '国家临床重点专科' : r >= 0.15 ? '省级重点专科' : r >= 0.1 ? '市级重点专科' : '—';
+        })() + '</b></div>' +
         '<div class="split mt8"><span class="small muted">四级手术能力</span><b>' + (d.four * 100).toFixed(0) + '%</b></div>' +
         '<div class="split mt8"><span class="small muted">平均住院日</span><b>' + d.alos.toFixed(1) + ' 天</b></div>' +
         '<div class="split mt8"><span class="small muted">CMI</span><b>' + d.cmi.toFixed(2) + '</b></div>' +
@@ -214,6 +223,7 @@
         '<button class="btn block mt12" onclick="HK_UI.upgrade(\'' + id + '\')" ' + (st.level >= 5 ? 'disabled' : '') + '>' +
         (st.level >= 5 ? '已满级' : '升级到 Lv.' + (st.level + 1) + ' · ' + fmt(upCost) + ' 万') + '</button>' +
         '<button class="btn line block mt8" onclick="HK_UI.train(\'' + id + '\')">引进技术：' + d.next + ' · ' + fmt(trainCost) + ' 万</button>' +
+        '<button class="btn ghost block mt8" onclick="HK_UI.openSpecialty(\'' + id + '\')">申报重点专科</button>' +
         '<button class="btn ghost block mt8" onclick="HK_UI.focus(\'' + id + '\')">' + (st.focus ? '取消重点发展' : '设为重点发展科室') + '</button>';
       this.openSheet(html);
     },
@@ -612,6 +622,9 @@
         '<div class="card mt12">' +
         '<button class="menu-item" onclick="HK_UI.openSave()"><span><i class="ic">⇄</i>存档码</span><span>跨设备继承</span></button>' +
         '<button class="menu-item" onclick="HK_UI.openAchievements()"><span><i class="ic">★</i>成就</span><span>' + s.achievements.length + ' / ' + C.ACHIEVEMENTS.length + '</span></button>' +
+        '<button class="menu-item" onclick="HK_UI.openResearch()"><span><i class="ic">⚗</i>科研</span><span>科研分 ' + ((s.research && s.research.score) || 0) + ' / 100</span></button>' +
+        '<button class="menu-item" onclick="HK_UI.openAlliance()"><span><i class="ic">⇄</i>医联体</span><span>' + (s.alliance || 0) + ' / 4 家</span></button>' +
+        '<button class="menu-item" onclick="HK_UI.openCenters()"><span><i class="ic">✚</i>五大中心</span><span>' + Object.keys(s.centers || {}).length + ' / ' + C.CENTERS.length + '</span></button>' +
         '<button class="menu-item" onclick="HK_UI.confirmRestart()"><span><i class="ic">↺</i>重新开始</span><span>清空当前进度</span></button>' +
         '<button class="menu-item" onclick="HK_UI.openGuide()"><span><i class="ic">?</i>怎么玩</span><span>3 分钟上手</span></button>' +
         '<button class="menu-item" onclick="HK_UI.openAbout()"><span><i class="ic">i</i>关于</span><span>v1.0</span></button>' +
@@ -667,8 +680,100 @@
       }
     },
 
-    openAchievements() {
+    openResearch() {
       const s = this.state;
+      const score = (s.research && s.research.score) || 0;
+      const running = (s.research && s.research.projects) || [];
+      const rows = C.RESEARCH.map(p => {
+        const run = running.find(r => r.id === p.id);
+        return '<div class="case-card' + (run ? ' done' : '') + '">' +
+          '<div class="split"><span class="kicker blue">' + p.name + '</span><span class="pill">' + p.cost + ' 万</span></div>' +
+          '<div class="case-note">' + p.desc + '</div>' +
+          '<div class="case-stats"><span>周期 <b>' + p.weeks + '</b> 周</span><span>科研分 <b>+' + p.win + '</b></span>' +
+          (p.money ? '<span>收入 <b>+' + p.money + '</b> 万</span>' : '') + '</div>' +
+          '<button class="btn block mt8" onclick="HK_UI.doResearch(\'' + p.id + '\')" ' + (run ? 'disabled' : '') + '>' +
+          (run ? '进行中 · 还需 ' + run.weeks + ' 周' : '启动 · ' + p.cost + ' 万') + '</button></div>';
+      }).join('');
+      this.openSheet('<span class="kicker green">科研</span>' +
+        '<div class="sheet-title mt8">科研分 ' + score + ' / 100</div>' +
+        '<div class="sheet-sub">科研分影响学科评分和国考「持续发展」，每年衰减 10%。</div>' + rows);
+    },
+
+    doResearch(id) {
+      const r = E.startResearch(this.state, id);
+      this.toast(r.msg);
+      if (r.ok) { this.afterChange(); this.openResearch(); }
+    },
+
+    openAlliance() {
+      const s = this.state;
+      const n = s.alliance || 0;
+      this.openSheet('<span class="kicker orange">医联体</span>' +
+        '<div class="sheet-title mt8">' + n + ' / 4 家成员单位</div>' +
+        '<div class="sheet-sub">每家提供 +3% 患者流，但专家要下沉，员工满意度 -1。</div>' +
+        '<div class="card mt12">' +
+        '<div class="split"><span class="small muted">患者流加成</span><b>+' + (n * 3) + '%</b></div>' +
+        '<div class="split mt8"><span class="small muted">签约成本</span><b>150 万 / 家</b></div>' +
+        '</div>' +
+        '<button class="btn block orange mt12" onclick="HK_UI.doAlliance()" ' + (n >= 4 ? 'disabled' : '') + '>' +
+        (n >= 4 ? '已达上限' : '签约一家 · 150 万') + '</button>');
+    },
+
+    doAlliance() {
+      const r = E.signAlliance(this.state);
+      this.toast(r.msg);
+      if (r.ok) { this.afterChange(); this.openAlliance(); }
+    },
+
+    openCenters() {
+      const s = this.state;
+      const rows = C.CENTERS.map(c => {
+        const on = s.centers && s.centers[c.id];
+        const d = D.DEPTS.find(x => x.id === c.dept);
+        return '<div class="case-card' + (on ? ' done' : '') + '">' +
+          '<div class="split"><span class="kicker ' + (on ? 'green' : 'blue') + '">' + c.name + '</span><span class="pill">' + (on ? '已认证' : c.cost + ' 万') + '</span></div>' +
+          '<div class="case-note">' + c.desc + '</div>' +
+          '<div class="case-stats"><span>条件 <b>' + d.name + ' Lv.' + c.lv + '</b></span><span>声誉 <b>+' + c.rep + '</b></span></div>' +
+          '<button class="btn block mt8" onclick="HK_UI.doCenter(\'' + c.id + '\')" ' + (on ? 'disabled' : '') + '>' +
+          (on ? '已认证' : '申请认证 · ' + c.cost + ' 万') + '</button></div>';
+      }).join('');
+      this.openSheet('<span class="kicker blue">五大中心</span>' +
+        '<div class="sheet-title mt8">急诊救治网络</div>' +
+        '<div class="sheet-sub">认证后对应科室患者流 +10%，声誉提升。</div>' + rows);
+    },
+
+    doCenter(id) {
+      const r = E.certifyCenter(this.state, id);
+      this.toast(r.msg);
+      if (r.ok) { this.afterChange(); this.openCenters(); }
+    },
+
+    openSpecialty(id) {
+      const s = this.state;
+      const d = D.DEPTS.find(x => x.id === id);
+      const score = E.subjectScore(s, d);
+      const parts = E.subjectParts(s, d);
+      const rows = C.SPECIALTY.map(sp => {
+        const can = score >= sp.score;
+        return '<div class="case-card">' +
+          '<div class="split"><span class="kicker ' + (can ? 'blue' : '') + '">' + sp.name + '</span><span class="pill">' + sp.cost + ' 万</span></div>' +
+          '<div class="case-stats"><span>学科评分 <b>' + score + ' / ' + sp.score + '</b></span><span>收入 <b>+' + Math.round(sp.rev * 100) + '%</b></span><span>声誉 <b>+' + sp.rep + '</b></span></div>' +
+          '<button class="btn block mt8" onclick="HK_UI.doSpecialty(\'' + id + '\',\'' + sp.id + '\')" ' + (can ? '' : 'disabled') + '>' +
+          (can ? '申报' : '评分不足') + '</button></div>';
+      }).join('');
+      this.openSheet('<span class="kicker blue">重点专科</span>' +
+        '<div class="sheet-title mt8">' + d.name + ' · 学科评分 ' + score + '</div>' +
+        '<div class="sheet-sub">CMI ' + parts.cmi + ' · 四级 ' + parts.four + ' · 科研 ' + parts.research + ' · 人才 ' + parts.talent + ' · 合计 ' + parts.total + '</div>' + rows);
+    },
+
+    doSpecialty(id, level) {
+      const r = E.applySpecialty(this.state, id, level);
+      this.toast(r.msg);
+      if (r.ok) { this.afterChange(); this.closeSheet(); }
+      else this.renderHUD();
+    },
+
+    openAchievements() {      const s = this.state;
       const html = C.ACHIEVEMENTS.map(a => {
         const on = s.achievements.indexOf(a.id) >= 0;
         return '<div class="ach ' + (on ? 'on' : '') + '"><div class="n">' + a.name + '</div><div class="d">' + a.desc + '</div></div>';

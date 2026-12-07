@@ -481,5 +481,26 @@
     });
   });
 
-  global.HK_CONTENT = { EVENTS, POLICIES, ACHIEVEMENTS, QUOTES };
+  /* 科研项目 */
+  const RESEARCH = [
+    { id: 'nsfc', name: '国家自然科学基金', desc: '青年/面上项目，8 周评审，中标率约三成', cost: 60, weeks: 8, p: 0.32, win: 15, lose: 3, money: 0 },
+    { id: 'gcp', name: 'GCP 临床试验', desc: '承接药企 III 期项目，12 周，稳定产出', cost: 40, weeks: 12, p: 1, win: 10, lose: 10, money: 120 },
+    { id: 'paper', name: 'SCI 论文', desc: '4 周写作投稿，产出稳定但分值低', cost: 20, weeks: 4, p: 0.8, win: 6, lose: 2, money: 0 }
+  ];
+
+  /* 五大中心 */
+  const CENTERS = [
+    { id: 'chest', name: '胸痛中心', dept: 'cardio', lv: 3, cost: 200, rep: 2, desc: '急性心梗绿色通道，心内科转诊量提升' },
+    { id: 'stroke', name: '卒中中心', dept: 'neuro', lv: 3, cost: 200, rep: 2, desc: '静脉溶栓 + 机械取栓，神经内科转诊量提升' },
+    { id: 'trauma', name: '创伤中心', dept: 'emergency', lv: 2, cost: 150, rep: 2, desc: '多发伤一体化救治，急诊量提升' }
+  ];
+
+  /* 重点专科 */
+  const SPECIALTY = [
+    { id: 'city', name: '市级重点专科', score: 52, cost: 120, rev: 0.10, rep: 2 },
+    { id: 'province', name: '省级重点专科', score: 68, cost: 350, rev: 0.15, rep: 4 },
+    { id: 'national', name: '国家临床重点专科', score: 82, cost: 800, rev: 0.20, rep: 6 }
+  ];
+
+  global.HK_CONTENT = { EVENTS, POLICIES, ACHIEVEMENTS, QUOTES, RESEARCH, CENTERS, SPECIALTY };
 })(typeof window !== 'undefined' ? window : globalThis);
