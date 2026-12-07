@@ -507,11 +507,11 @@
       const st = this.state;
       let a = 1;
       global.HK_DATA.BUILDINGS.forEach(b => {
-        if (!st.buildings[b.id]) return;
-        const dx = pos.x - (b.gx + b.w / 2);
-        const dy = pos.y - b.gy;
-        const d = Math.sqrt(dx * dx + dy * dy * 2);
-        if (d < 0.9) a = Math.min(a, Math.max(0, (d - 0.25) / 0.65));
+        if (!b.fixed && !st.buildings[b.id]) return;
+        const dx = Math.max(b.gx - pos.x, 0, pos.x - (b.gx + b.w));
+        const dy = Math.max(b.gy - pos.y, 0, pos.y - (b.gy + b.d));
+        const d = Math.sqrt(dx * dx + dy * dy);
+        if (d < 0.55) a = Math.min(a, Math.max(0, d / 0.55));
       });
       return a;
     },
