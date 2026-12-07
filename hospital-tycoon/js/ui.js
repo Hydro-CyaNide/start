@@ -494,8 +494,14 @@
           const ld = E.caseLoad(o, c.four);
           return '<button class="optbtn ' + (c.choice === j ? 'sel' : '') + '" onclick="HK_UI.chooseCase(\'' + c.uid + '\',' + j + ')">' +
             '<div class="t"><span>' + o.label + '</span><span class="fx">' + (net >= 0 ? '+' : '') + net.toFixed(1) + ' 万' +
-            (ld ? ' · 占 ' + Math.round(ld * 100) + '%' : ' · 不占产能') + '</span></div>' +
-            '<div class="d">' + (o.desc || '建议转上级医院') + '</div></button>';
+            (ld ? ' · 占 ' + Math.round(ld * 100) + '%' : '') + '</span></div>' +
+            '<div class="d">' + (o.desc || '建议转上级医院') + '</div>' +
+            '<div class="opt-meta">' +
+            (o.cmi ? '<span class="om good">CMI +' + o.cmi.toFixed(2) + '</span>' : '') +
+            (o.risk ? '<span class="om ' + (o.risk >= 0.12 ? 'bad' : '') + '">风险 ' + Math.round(o.risk * 100) + '%</span>' : '') +
+            (o.sat ? '<span class="om">患者 ' + (o.sat > 0 ? '+' : '') + o.sat + '</span>' : '') +
+            (o.four ? '<span class="om">四级</span>' : '') +
+            '</div></button>';
         }).join('');
         return '<div class="case-card ' + (done ? 'done' : '') + '">' +
           '<div class="split"><span class="kicker ' + (c.four ? 'blue' : 'green') + '">' + (c.four ? '四级手术' : '常规病例') + '</span>' +
