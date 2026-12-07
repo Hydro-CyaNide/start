@@ -1,4 +1,4 @@
-﻿/* =========================================================
+/* =========================================================
    仁心与 KPI — UI 层
    ========================================================= */
 (function (global) {
@@ -75,6 +75,9 @@
         else if (demo === 'build') this.openBuilding('research');
         else if (demo === 'staff') { this.switchView('staff'); }
         else if (demo === 'ending') { this.state.over = { type: 'bankrupt', title: '资金链断裂', text: '工资发不出来了。卫健委工作组进驻，医院进入托管程序。\n\n三个月后，医院被并入申州市中心医院，门口换了块牌子：「申州市中心医院（西院区）」。老周在朋友圈转了这条新闻，配文只有三个字：「早说了。」' }; this.showEnding(); }
+        else if (demo === 'ending_ins') { this.state.over = { type: 'insurance', title: '医保协议中止', text: '因严重违规，医保经办机构中止服务协议。门诊量断崖式下跌。\n\n半年后，门诊楼三层以上全部关闭。导医台只剩一个人，原来排到楼梯口的队伍，现在连个影子都没有。' }; this.showEnding(); }
+        else if (demo === 'ending_rep') { this.state.over = { type: 'reputation', title: '信任崩塌', text: '投诉、纠纷、舆情接连不断。你被免职的那天，门口没有一个人送。\n\n新院长上任第一件事，是把大厅那块「厚德精医」的匾摘下来，重新刷了一遍。' }; this.showEnding(); }
+        else if (demo === 'ending_fin') { this.state.over = { type: 'finish', title: '三年任期结束', text: '你交出了这家医院。它比三年前好了一点，也可能没有。' }; this.showEnding(); }
       }, 500);
     },
 
