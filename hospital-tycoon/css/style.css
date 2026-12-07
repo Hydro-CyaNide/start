@@ -79,7 +79,7 @@ input, textarea { font-family: inherit; }
 .hud-money.neg { color: var(--red); }
 
 .hud-right { text-align: right; }
-.hud-actions { display: flex; gap: 6px; margin-top: 8px; }
+.hud-actions { display: flex; gap: 6px; margin-top: 8px; justify-content: flex-end; }
 .hud-icon {
   width: 30px; height: 30px; border-radius: 50%;
   background: #fff; border: 1px solid var(--line);
