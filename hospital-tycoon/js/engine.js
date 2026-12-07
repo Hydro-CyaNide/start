@@ -128,6 +128,7 @@
     // 先结算本周病例（未处理的按转诊）
     let caseMoney = 0, caseRep = 0, casePat = 0, caseCmi = 0, caseFour = 0, caseRisk = 0;
     const caseMsgs = [];
+    const loadByDept = {};
     (s.cases || []).forEach(c => {
       const sel = c.choice == null ? defaultChoice(c) : c.choice;
       const o = c.options[sel];
@@ -139,6 +140,21 @@
       caseCmi += o.cmi || 0;
       if (o.four) caseFour += 0.35;
       caseRisk += (o.risk || 0);
+      const load = caseLoad(o, c.four);
+      if (load > 0 && c.dept) loadByDept[c.dept] = (loadByDept[c.dept] || 0) + load;
+    });
+
+    // 重点病例占用本科室产能
+    const loadInfo = [];
+    Object.keys(loadByDept).forEach(id => {
+      const d = DATA().DEPTS.find(x => x.id === id);
+      if (!d) return;
+      const o = deptOutput(s, d);
+      const l = Math.min(0.35, loadByDept[id]);
+      t.rev -= o.rev * l;
+      t.surg -= o.surg * l;
+      t.out -= o.out * l;
+      loadInfo.push(d.name + ' -' + Math.round(l * 100) + '%');
     });
 
     const rev = t.rev + caseMoney;
@@ -218,6 +234,7 @@
     };
     if (caseMsgs.length) report.msgs.push(...caseMsgs);
     if (riskMsg) report.msgs.push(riskMsg);
+    if (loadInfo.length) report.msgs.push('重点病例占用：' + loadInfo.join('、') + '，相应科室本周产出下降');
 
     // 科研项目倒计时
     if (s.research && s.research.projects && s.research.projects.length) {
@@ -722,6 +739,12 @@
     return { ok: true, msg: '通过' + c.name + '认证' };
   }
 
+  function caseLoad(o, isFour) {
+    if (!o) return 0;
+    if (o.k === 'ref') return 0;
+    return isFour ? 0.08 : 0.04;
+  }
+
   function autoPick(c, strategy) {
     let best = 0, bestScore = -Infinity;
     c.options.forEach((o, i) => {
@@ -740,7 +763,7 @@
     upgradeDept, buildBuilding, hire, trainDept, antibioticCampaign, collectProcurement,
     materialControl, raiseSalary, toggleFocus, calcScore, gradeOf, snapshot,
     serialize, deserialize, encode, decode, checkAchievements, genCases,
-    quarterCheck, autoPick,
+    quarterCheck, autoPick, caseLoad,
     subjectScore, subjectParts, applySpecialty, startResearch, signAlliance, certifyCenter,
     DEPT_UPGRADE, clamp, round
   };

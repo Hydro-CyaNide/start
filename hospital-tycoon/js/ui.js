@@ -1,4 +1,4 @@
-/* =========================================================
+﻿/* =========================================================
    仁心与 KPI — UI 层
    ========================================================= */
 (function (global) {
@@ -399,8 +399,10 @@
         const done = c.choice != null;
         const opts = c.options.map((o, j) => {
           const net = (o.rev || 0) - (o.cost || 0);
+          const ld = E.caseLoad(o, c.four);
           return '<button class="optbtn ' + (c.choice === j ? 'sel' : '') + '" onclick="HK_UI.chooseCase(\'' + c.uid + '\',' + j + ')">' +
-            '<div class="t"><span>' + o.label + '</span><span class="fx">' + (net >= 0 ? '+' : '') + net.toFixed(1) + ' 万</span></div>' +
+            '<div class="t"><span>' + o.label + '</span><span class="fx">' + (net >= 0 ? '+' : '') + net.toFixed(1) + ' 万' +
+            (ld ? ' · 占 ' + Math.round(ld * 100) + '%' : ' · 不占产能') + '</span></div>' +
             '<div class="d">' + (o.desc || '建议转上级医院') + '</div></button>';
         }).join('');
         return '<div class="case-card ' + (done ? 'done' : '') + '">' +
