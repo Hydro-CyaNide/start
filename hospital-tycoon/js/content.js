@@ -718,9 +718,9 @@
   /* 紧密型城市医疗集团：资源输出档位 */
   const GROUP = [
     { tier: 0, name: '各自为战', flow: 0, out: 0, staff: 0, desc: '不向成员单位输出资源，井水不犯河水' },
-    { tier: 1, name: '轻度帮扶', flow: 0.03, out: 0.02, staff: -1, desc: '每周坐诊 1 天' },
-    { tier: 2, name: '中度共建', flow: 0.06, out: 0.04, staff: -2, desc: '共建 2 个专科' },
-    { tier: 3, name: '深度托管', flow: 0.09, out: 0.06, staff: -3, desc: '托管 1 家分院' }
+    { tier: 1, name: '轻度帮扶', flow: 0.04, out: 0.015, staff: -1, desc: '每周坐诊 1 天' },
+    { tier: 2, name: '中度共建', flow: 0.08, out: 0.03, staff: -2, desc: '共建 2 个专科' },
+    { tier: 3, name: '深度托管', flow: 0.12, out: 0.045, staff: -3, desc: '托管 1 家分院' }
   ];
 
   /* 重点专科 */
