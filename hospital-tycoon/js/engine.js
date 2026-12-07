@@ -22,7 +22,7 @@
   const CONTENT = () => global.HK_CONTENT;
 
   const GRADE_TABLE = [
-    [91, 'A++'], [84, 'A+'], [74, 'A'], [67, 'B+'], [60, 'B'], [52, 'C+'], [0, 'C']
+    [90, 'A++'], [84, 'A+'], [74, 'A'], [67, 'B+'], [60, 'B'], [52, 'C+'], [0, 'C']
   ];
   function gradeOf(score) {
     for (const [min, g] of GRADE_TABLE) if (score >= min) return g;
@@ -753,7 +753,7 @@
     else if (s.week > 156) {
       const g = s.gradeScore;
       // A++ 优先走段位结局，不让特殊结局盖掉顶级评价
-      if (g < 91) {
+      if (g < 90) {
         const hit = (CONTENT().ENDINGS || []).find(e => e.cond(s));
         if (hit) {
           const txt = typeof hit.text === 'function' ? hit.text(s) : hit.text;
