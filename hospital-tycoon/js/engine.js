@@ -357,7 +357,8 @@
     sc += clamp((s.rep - 50) / 30, 0, 1) * 5;
     const specCount = Object.keys(s.spec || {}).length;
     const rScore = (s.research && s.research.score) || 0;
-    sc += clamp((specCount / 5) * 0.5 + (rScore / 80) * 0.5, 0, 1) * 8;
+    sc += clamp(specCount / 4, 0, 1) * 4;
+    sc += clamp(rScore / 120, 0, 1) * 4;
     return clamp(sc, 0, 100);
   }
 
@@ -757,7 +758,7 @@
     const score = subjectScore(s, d);
     if (score < spec.score) return { ok: false, msg: '学科评分 ' + score + '，需 ' + spec.score };
     if (s.money < spec.cost) return { ok: false, msg: '资金不足' };
-    if (expertFree(s) < 4) return { ok: false, msg: '专家不足：申报需要 4 名，当前空闲 ' + expertFree(s) };
+    if (expertFree(s) < 5) return { ok: false, msg: '专家不足：申报需要 5 名，当前空闲 ' + expertFree(s) };
     s.money -= spec.cost;
     s.apps.push({ deptId: id, level, weeks: 8, score });
     return { ok: true, msg: '已提交' + spec.name + '申报，8 周后出结果' };
@@ -769,7 +770,7 @@
     if (!s.research) s.research = { score: 0, projects: [] };
     if (s.research.projects.some(p => p.id === projectId)) return { ok: false, msg: '该项目进行中' };
     if (s.money < proj.cost) return { ok: false, msg: '资金不足' };
-    if (expertFree(s) < 3) return { ok: false, msg: '专家不足：项目需要 3 名，当前空闲 ' + expertFree(s) };
+    if (expertFree(s) < 4) return { ok: false, msg: '专家不足：项目需要 4 名，当前空闲 ' + expertFree(s) };
     s.money -= proj.cost;
     s.research.projects.push({ id: projectId, weeks: proj.weeks });
     return { ok: true, msg: '已启动：' + proj.name };
@@ -789,8 +790,8 @@
   }
   function expertUsed(s) {
     let u = GROUP_EXPERTS[(s.group && s.group.tier) || 0] || 0;
-    u += ((s.research && s.research.projects) || []).length * 3;
-    u += (s.apps || []).length * 4;
+    u += ((s.research && s.research.projects) || []).length * 4;
+    u += (s.apps || []).length * 5;
     return u;
   }
   function expertFree(s) { return Math.max(0, expertTotal(s) - expertUsed(s)); }
