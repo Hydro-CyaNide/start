@@ -175,7 +175,7 @@
       global.HK_DATA.BUILDINGS.forEach(b => {
         items.push({ d: b.gx + b.gy + b.w + b.d, kind: 'b', b, built: !!s.buildings[b.id] });
       });
-      const trees = [[0.4, 0.4], [1.4, 1.2], [9.5, 0.5], [0.5, 9.5], [2.6, 9.4], [5.6, 9.4], [9.6, 1.4], [0.6, 6.4]];
+      const trees = [[0.4, 0.4], [1.4, 1.2], [9.5, 0.5], [0.5, 9.5], [2.6, 9.4], [5.6, 9.4], [0.6, 6.4]];
       trees.forEach(t => items.push({ d: t[0] + t[1] + 0.1, kind: 't', x: t[0], y: t[1] }));
       items.push({ d: 10.4 + 4.8, kind: 'amb', x: 8.85, y: 4.55 });
       this.people.forEach(p => {
@@ -488,34 +488,38 @@
 
     drawAmbulance(gx, gy) {
       const ctx = this.ctx, s = this.scale;
-      const w = 1.75, d = 0.52, h = 0.38;
+      const w = 0.58, d = 1.5, h = 0.36;
       const A = this.iso(gx, gy), B = this.iso(gx + w, gy), C = this.iso(gx + w, gy + d), D = this.iso(gx, gy + d);
       const bh = h * 28 * s;
       const A2 = this.up(A, bh), B2 = this.up(B, bh), C2 = this.up(C, bh), D2 = this.up(D, bh);
       ctx.save();
       ctx.fillStyle = 'rgba(27,42,65,.12)';
       ctx.beginPath();
-      ctx.ellipse((A.x + C.x) / 2 + 6 * s, (A.y + C.y) / 2 + 2 * s, 22 * s, 6 * s, 0, 0, 6.3);
+      ctx.ellipse((A.x + C.x) / 2, (A.y + C.y) / 2 + 2 * s, 20 * s, 7 * s, 0, 0, 6.3);
       ctx.fill();
-      this.quad(D, C, C2, D2, '#E9EDF2', 'rgba(27,42,65,.16)');
-      this.quad(B, C, C2, B2, '#FFFFFF', 'rgba(27,42,65,.16)');
+      // 左侧面（可见）
+      this.quad(A, D, D2, A2, '#FFFFFF', 'rgba(27,42,65,.16)');
+      // 车头端面
+      this.quad(A, B, B2, A2, '#E9EDF2', 'rgba(27,42,65,.16)');
+      // 顶面
       this.quad(A2, B2, C2, D2, '#F4F6F9', 'rgba(27,42,65,.16)');
-      // 侧窗（车头一侧）
-      this.quadL(B, C, B2, 0.04, 0.26, 0.52, 0.82, '#9CC3E0', null, 1);
+      // 驾驶室侧窗（车头在 A 端）
+      this.quadL(A, D, A2, 0.04, 0.24, 0.5, 0.82, '#9CC3E0', null, 1);
       // 红十字
-      this.quadL(B, C, B2, 0.55, 0.66, 0.5, 0.82, '#D64545', null, 1);
-      this.quadL(B, C, B2, 0.585, 0.625, 0.56, 0.76, '#FFFFFF', null, 1);
-      this.quadL(B, C, B2, 0.51, 0.7, 0.62, 0.7, '#FFFFFF', null, 1);
+      this.quadL(A, D, A2, 0.55, 0.66, 0.5, 0.82, '#D64545', null, 1);
+      this.quadL(A, D, A2, 0.59, 0.62, 0.56, 0.76, '#FFFFFF', null, 1);
+      this.quadL(A, D, A2, 0.52, 0.69, 0.62, 0.7, '#FFFFFF', null, 1);
       // 车轮
-      const r1 = this.lerp(B, C, B2, 0.16, 0);
-      const r2 = this.lerp(B, C, B2, 0.78, 0);
+      const r1 = this.lerp(A, D, A2, 0.2, 0);
+      const r2 = this.lerp(A, D, A2, 0.8, 0);
       ctx.fillStyle = '#2B3442';
       ctx.beginPath(); ctx.arc(r1.x, r1.y, 2.4 * s, 0, 6.3); ctx.fill();
       ctx.beginPath(); ctx.arc(r2.x, r2.y, 2.4 * s, 0, 6.3); ctx.fill();
       ctx.fillStyle = '#8A94A6';
       ctx.beginPath(); ctx.arc(r1.x, r1.y, 1.1 * s, 0, 6.3); ctx.fill();
       ctx.beginPath(); ctx.arc(r2.x, r2.y, 1.1 * s, 0, 6.3); ctx.fill();
-      const top = this.lerp(B, C, B2, 0.18, 0.95);
+      // 顶灯
+      const top = this.lerp(A, D, A2, 0.12, 0.95);
       ctx.fillStyle = '#2E6FD9';
       ctx.beginPath(); ctx.arc(top.x, top.y, 1.7 * s, 0, 6.3); ctx.fill();
       ctx.restore();
