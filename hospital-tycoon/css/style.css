@@ -58,7 +58,7 @@ input, textarea { font-family: inherit; }
 }
 #app.on { opacity: 1; }
 @media (min-width: 600px) {
-  #app { max-width: 390px; box-shadow: 0 0 60px rgba(0, 0, 0, .5); }
+  #app { max-width: 600px; box-shadow: 0 0 60px rgba(0, 0, 0, .5); }
 }
 @media (max-width: 599px) {
   body { background: #F4F1EA; }

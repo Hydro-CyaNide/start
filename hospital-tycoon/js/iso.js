@@ -1,4 +1,4 @@
-/* =========================================================
+﻿/* =========================================================
    仁心与 KPI — 等距院区渲染 v2
    ========================================================= */
 (function (global) {
@@ -89,7 +89,8 @@
       const sceneH = (MAP + MAP) * HH;
       const pad = 8;
       const maxH = 3.6 * H;
-      this.scale = Math.min((r.width - pad) / sceneW * 1.32, (r.height - 120) / (sceneH + maxH + 40));
+      const k = r.width > 520 ? 1.45 : 1.22;
+      this.scale = Math.min((r.width - pad) / sceneW * k, (r.height - 120) / (sceneH + maxH + 40));
       this.ox = r.width / 2;
       const mapH = sceneH * this.scale;
       const bh = maxH * this.scale;
