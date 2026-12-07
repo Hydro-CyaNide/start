@@ -611,7 +611,7 @@
   }
 
   function hire(s, kind, n, deptId) {
-    const cost = kind === 'doc' ? 18 : kind === 'tech' ? 4 : kind === 'pharm' ? 4 : 8;
+    const cost = kind === 'doc' ? 18 : kind === 'tech' ? 10 : kind === 'pharm' ? 8 : 8;
     const total = cost * n;
     if (s.money < total) return { ok: false, msg: '资金不足' };
     s.money -= total;
