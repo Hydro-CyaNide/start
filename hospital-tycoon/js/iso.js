@@ -1,4 +1,4 @@
-﻿/* =========================================================
+/* =========================================================
    仁心与 KPI — 等距院区渲染 v2
    ========================================================= */
 (function (global) {
@@ -503,12 +503,26 @@
       ctx.restore();
     },
 
+    personAlpha(pos) {
+      const st = this.state;
+      let a = 1;
+      global.HK_DATA.BUILDINGS.forEach(b => {
+        if (!st.buildings[b.id]) return;
+        const dx = pos.x - (b.gx + b.w / 2);
+        const dy = pos.y - b.gy;
+        const d = Math.sqrt(dx * dx + dy * dy * 2);
+        if (d < 0.9) a = Math.min(a, Math.max(0, (d - 0.25) / 0.65));
+      });
+      return a;
+    },
+
     drawPerson(pos, p) {
       const ctx = this.ctx, s = this.scale;
       const q = this.iso(pos.x, pos.y);
       const bob = Math.sin(p.ph) * 0.9 * s;
       const hgt = 10 * s;
       ctx.save();
+      ctx.globalAlpha = this.personAlpha(pos);
       ctx.fillStyle = 'rgba(27,42,65,.12)';
       ctx.beginPath(); ctx.ellipse(q.x, q.y + 1, 3 * s, 1.6 * s, 0, 0, 6.3); ctx.fill();
       // 腿
