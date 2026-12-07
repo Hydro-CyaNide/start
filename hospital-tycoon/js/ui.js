@@ -1,4 +1,4 @@
-﻿/* =========================================================
+/* =========================================================
    仁心与 KPI — UI 层
    ========================================================= */
 (function (global) {
@@ -78,6 +78,7 @@
         else if (demo === 'ending_ins') { this.state.over = { type: 'insurance', title: '医保协议中止', text: '因严重违规，医保经办机构中止服务协议。门诊量断崖式下跌。\n\n半年后，门诊楼三层以上全部关闭。导医台只剩一个人，原来排到楼梯口的队伍，现在连个影子都没有。' }; this.showEnding(); }
         else if (demo === 'ending_rep') { this.state.over = { type: 'reputation', title: '信任崩塌', text: '投诉、纠纷、舆情接连不断。你被免职的那天，门口没有一个人送。\n\n新院长上任第一件事，是把大厅那块「厚德精医」的匾摘下来，重新刷了一遍。' }; this.showEnding(); }
         else if (demo === 'ending_fin') { this.state.grade = 'A'; this.state.gradeScore = 80; this.state.four = 18.4; this.state.staffSat = 66; this.state.over = { type: 'finish', title: '三年任期结束', text: '你交出了这家医院。它比三年前好了一点，也可能没有。\n\n国考 A，比三年前高了一档。床位使用率、四级手术、CMI 都往上走了一点，财务没崩，人也没跑。\n\n交接材料写了 40 页，最后一句是：「建议下一任继续推进学科建设。」\n\n你后来听说，新院长上任第一个月就砍掉了两个在建项目。你没什么反应，只是把材料从电脑里删了。' }; this.showEnding(); }
+        else if (demo === 'endingconfirm') { this.state.over = { type: 'finish', title: '三年任期结束', text: '你交出了这家医院。它比三年前好了一点，也可能没有。' }; this.confirmEndingRestart(); }
         else if (demo === 'ending_hi') { this.state.grade = 'A++'; this.state.gradeScore = 89; this.state.four = 24.1; this.state.staffSat = 78; this.state.over = { type: 'finish', title: '三年任期结束', text: '你交出了这家医院。它比三年前好了一点，也可能没有。\n\n交接那天，市卫健委把「全市公立医院高质量发展示范单位」的牌子钉在了门诊大厅。你在任三年，国考从 C 走到 A++，四级手术占比翻了一倍，CMI 进了全省前十。\n\n新院长是隔壁中心医院调来的，见面第一句话：「这摊子我可不敢乱动。」\n\n老周在食堂碰到你，难得没抱怨，只说：「今天的红烧肉，终于不柴了。」' }; this.showEnding(); }
       }, 500);
     },
@@ -641,9 +642,17 @@
         '<div class="ending-stat"><div class="l">四级手术</div><div class="v">' + s.four.toFixed(1) + '%</div></div>' +
         '<div class="ending-stat"><div class="l">员工满意度</div><div class="v">' + Math.round(s.staffSat) + '</div></div>' +
         '</div>' +
-        '<button class="btn block mt8" onclick="HK_UI.restart()">再来一任</button>' +
+        '<button class="btn block mt8" onclick="HK_UI.confirmEndingRestart()">再来一任</button>' +
         '<button class="btn ghost block mt8" onclick="HK_UI.closeModal()">看看这家医院</button>';
       this.openModal(html);
+    },
+
+    confirmEndingRestart() {
+      this.openModal('<div class="center"><span class="kicker" style="background:var(--red)">重新开始</span></div>' +
+        '<div class="ending-title" style="font-size:20px">再来一任？</div>' +
+        '<div class="ending-text">当前这局的存档会被清空。想保留的话，先在「⋯ → 存档码」里复制一份。</div>' +
+        '<button class="btn block mt16" style="background:var(--red)" onclick="HK_UI.restart()">确认清空并重开</button>' +
+        '<button class="btn ghost block mt8" onclick="HK_UI.closeModal();HK_UI.showEnding()">取消</button>');
     },
 
     confirmRestart() {
@@ -876,7 +885,7 @@
       this.openModal('<div class="center"><span class="kicker orange">2027 年 1 月 · 申州</span></div>' +
         '<div class="ending-title" style="font-size:21px;margin-top:10px">你被任命为院长</div>' +
         '<div class="ending-text" style="text-align:left;font-size:12.5px">' +
-        '桌上三样东西：一份 327 页的三甲复评标准、一份比上年少 4% 的医保总额预算、一张 51 分的职工满意度调查——评语第一条是「食堂」。<br><br>' +
+        '任期三年。桌上三样东西：一份 327 页的三甲复评标准、一份比上年少 4% 的医保总额预算、一张 51 分的职工满意度调查——评语第一条是「食堂」。<br><br>' +
         '老院长临走前拍了拍你肩膀：「小同志，这医院底子好。」<br><br>' +
         '你后来才明白，他说的是「底子」，不是「里子」。' +
         '</div>' +
