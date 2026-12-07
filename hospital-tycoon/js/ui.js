@@ -291,6 +291,8 @@
         '<div class="section-title">招聘</div>' +
         '<button class="btn line block" onclick="HK_UI.openHire(\'doc\',10)">招聘 10 名医生 · 180 万</button>' +
         '<button class="btn line block mt8" onclick="HK_UI.hire(\'nurse\',20)">招聘 20 名护士 · 160 万</button>' +
+        '<button class="btn line block mt8" onclick="HK_UI.hire(\'tech\',10)">招聘 10 名技师 · 140 万</button>' +
+        '<button class="btn line block mt8" onclick="HK_UI.hire(\'pharm\',10)">招聘 10 名药师 · 140 万</button>' +
         '<div class="section-title">薪酬与激励</div>' +
         '<div class="card"><div class="split"><div><div style="font-size:13px;font-weight:700">绩效总量上调</div><div class="small muted mt8">当前 +' + ((s.flags.salaryRaise || 0) * 5) + '%。「两个允许」下，钱从结余里出。</div></div>' +
         '<button class="btn sm orange" onclick="HK_UI.raise()">上调 5%</button></div></div>' +

@@ -1,4 +1,4 @@
-/* =========================================================
+﻿/* =========================================================
    仁心与 KPI — 核心引擎（无 DOM 依赖）
    ========================================================= */
 (function (global) {
@@ -59,7 +59,11 @@
     const st = s.depts[d.id];
     if (!st) return { out: 0, op: 0, rev: 0, surg: 0, fourSurg: 0 };
     const lv = 1 + 0.13 * (st.level - 1);
-    const dm = clamp(0.55 + 0.45 * Math.pow(st.docs / d.docs, 0.72), 0.5, 1.5);
+    let dm = clamp(0.55 + 0.45 * Math.pow(st.docs / d.docs, 0.72), 0.5, 1.5);
+    if (d.id === 'imaging' || d.id === 'lab' || d.id === 'path') {
+      const tr = clamp((s.tech || 180) / 180, 0.5, 2.5);
+      dm *= 0.72 + 0.28 * Math.pow(tr, 0.72);
+    }
     const bm = d.beds ? clamp(0.6 + 0.4 * Math.pow(st.beds / d.beds, 0.75), 0.5, 1.6) : 1;
     const repM = clamp(0.78 + s.rep / 300 + s.patSat / 1200, 0.7, 1.35);
     const focusM = st.focus ? 1.08 : 1;
@@ -192,6 +196,7 @@
 
     // DDDs
     let dddDrift = 0.07 + (s.comp < 60 ? 0.05 : 0);
+    dddDrift += (1 - clamp((s.pharm || 90) / 90, 0.4, 3)) * 0.12;
     if (s.flags.antibiotic > 0) { dddDrift -= 0.4; s.flags.antibiotic--; }
     s.ddd = clamp(s.ddd + dddDrift, 24, 62);
 
@@ -574,7 +579,7 @@
   }
 
   function hire(s, kind, n, deptId) {
-    const cost = kind === 'doc' ? 18 : 8;
+    const cost = kind === 'doc' ? 18 : (kind === 'tech' || kind === 'pharm') ? 14 : 8;
     const total = cost * n;
     if (s.money < total) return { ok: false, msg: '资金不足' };
     s.money -= total;
@@ -595,6 +600,8 @@
       const d = DATA().DEPTS.find(x => x.id === target);
       return { ok: true, msg: '招聘 ' + n + ' 名医生，分配到' + (d ? d.name : '临床科室') };
     }
+    if (kind === 'tech') { s.tech += n; return { ok: true, msg: '招聘 ' + n + ' 名技师，医技检查产能提升' }; }
+    if (kind === 'pharm') { s.pharm += n; return { ok: true, msg: '招聘 ' + n + ' 名药师，处方审核更严' }; }
     s.nurses += n;
     return { ok: true, msg: '招聘 ' + n + ' 名护士' };
   }
