@@ -507,8 +507,8 @@
       this.quadL(B, C, B2, 0.375, 0.415, 0.56, 0.76, '#FFFFFF', null, 1);
       this.quadL(B, C, B2, 0.31, 0.48, 0.62, 0.7, '#FFFFFF', null, 1);
       // 车轮
-      const r1 = this.lerp(B, C, B2, 0.84, 0);
-      const r2 = this.lerp(B, C, B2, 0.22, 0);
+      const r1 = this.lerp(A, B, A2, 0.18, 0);
+      const r2 = this.lerp(A, B, A2, 0.82, 0);
       ctx.fillStyle = '#2B3442';
       ctx.beginPath(); ctx.arc(r1.x, r1.y, 2.4 * s, 0, 6.3); ctx.fill();
       ctx.beginPath(); ctx.arc(r2.x, r2.y, 2.4 * s, 0, 6.3); ctx.fill();
