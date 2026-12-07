@@ -518,7 +518,15 @@
     if (eff.cmi) s.cmi = clamp(s.cmi + eff.cmi, 0.4, 2.8);
     if (eff.ins) s.insuranceUsed += eff.ins;
     if (eff.beds) s.beds += eff.beds;
-    if (eff.docs) s.docs = Math.max(50, s.docs + eff.docs);
+    if (eff.docs) {
+      s.docs = Math.max(50, s.docs + eff.docs);
+      const cands = DATA().DEPTS.filter(d => d.cat !== '平台');
+      if (cands.length) {
+        const d = cands[Math.floor(Math.random() * cands.length)];
+        if (s.depts[d.id]) s.depts[d.id].docs += eff.docs;
+      }
+    }
+    if (eff.experts) s.extraExperts = (s.extraExperts || 0) + eff.experts;
     if (eff.nurses) s.nurses = Math.max(50, s.nurses + eff.nurses);
     if (eff.alos) s.alos = clamp(s.alos + eff.alos, 3, 18);
   }
@@ -861,6 +869,7 @@
       if (!st) return;
       t += Math.floor(st.docs / 13) + Math.max(0, st.level - 1);
     });
+    t += (s.extraExperts || 0);
     return t;
   }
   function expertUsed(s) {
