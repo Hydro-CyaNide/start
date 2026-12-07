@@ -74,6 +74,7 @@
         else if (demo === 'dept') this.openDept('cardio');
         else if (demo === 'build') this.openBuilding('research');
         else if (demo === 'staff') { this.switchView('staff'); }
+        else if (demo === 'fire') { this.switchView('staff'); this.openFire(); }
         else if (demo === 'ending') { this.state.over = { type: 'bankrupt', title: '资金链断裂', text: '工资发不出来了。卫健委工作组进驻，医院进入托管程序。\n\n三个月后，医院被并入申州市中心医院，门口换了块牌子：「申州市中心医院（西院区）」。老周在朋友圈转了这条新闻，配文「早说了」——他确实在第一次院务会上提过这个预算缺口，只是当时大家都觉得，还能再撑撑。' }; this.showEnding(); }
         else if (demo === 'ending_ins') { this.state.over = { type: 'insurance', title: '医保协议中止', text: '因严重违规，医保经办机构中止服务协议。门诊量断崖式下跌。\n\n半年后，门诊楼三层以上全部关闭。导医台只剩一个人，原来排到楼梯口的队伍，现在连个影子都没有。' }; this.showEnding(); }
         else if (demo === 'ending_rep') { this.state.over = { type: 'reputation', title: '信任崩塌', text: '投诉、纠纷、舆情接连不断。你被免职的那天，门口没有一个人送。\n\n新院长上任第一件事，是把大厅那块「厚德精医」的匾摘下来，重新刷了一遍。' }; this.showEnding(); }
@@ -297,9 +298,13 @@
         '<button class="btn line" style="flex:1;font-size:13px" onclick="HK_UI.hire(\'tech\',5)">技师 5 名 · 50 万</button>' +
         '<button class="btn line" style="flex:1;font-size:13px" onclick="HK_UI.hire(\'pharm\',5)">药师 5 名 · 40 万</button>' +
         '</div>' +
+        '<button class="btn ghost block mt8" onclick="HK_UI.openFire()">解雇人员</button>' +
         '<div class="section-title">薪酬与激励</div>' +
-        '<div class="card"><div class="split"><div><div style="font-size:13px;font-weight:700">绩效总量上调</div><div class="small muted mt8">当前 +' + ((s.flags.salaryRaise || 0) * 5) + '%。「两个允许」下，钱从结余里出。</div></div>' +
-        '<button class="btn sm orange" onclick="HK_UI.raise()">上调 5%</button></div></div>' +
+        '<div class="card"><div style="font-size:13px;font-weight:700">绩效总量</div><div class="small muted mt8">当前 +' + ((s.flags.salaryRaise || 0) * 5) + '%。「两个允许」下，钱从结余里出。</div>' +
+        '<div class="split mt12" style="gap:8px">' +
+        '<button class="btn sm orange" style="flex:1" onclick="HK_UI.raise()">上调 5%</button>' +
+        '<button class="btn sm ghost" style="flex:1" onclick="HK_UI.lower()">下调 5%</button>' +
+        '</div></div>' +
         '<div class="section-title">专项治理</div>' +
         '<button class="btn ghost block mt8" onclick="HK_UI.antibiotic()">抗菌药物专项治理 · 20 万（4 周 DDDs 下降）</button>' +
         '<button class="btn ghost block mt8" onclick="HK_UI.collect()">集采品种全面落地 · 免费（药占比下降）</button>' +
@@ -333,6 +338,23 @@
       else this.renderHUD();
     },
     raise() { const r = E.raiseSalary(this.state); this.toast(r.msg); if (r.ok) this.afterChange(); },
+    lower() { const r = E.lowerSalary(this.state); this.toast(r.msg); if (r.ok) this.afterChange(); },
+
+    openFire() {
+      this.openSheet('<span class="kicker" style="background:var(--red)">解雇</span>' +
+        '<div class="sheet-title mt8">裁减人员</div>' +
+        '<div class="sheet-sub">解雇会降低员工满意度，且不返还招聘费用。省下的是每周工资。</div>' +
+        '<button class="btn ghost block mt12" onclick="HK_UI.fire(\'doc\',10)">解聘 10 名医生</button>' +
+        '<button class="btn ghost block mt8" onclick="HK_UI.fire(\'nurse\',20)">解聘 20 名护士</button>' +
+        '<button class="btn ghost block mt8" onclick="HK_UI.fire(\'tech\',5)">解聘 5 名技师</button>' +
+        '<button class="btn ghost block mt8" onclick="HK_UI.fire(\'pharm\',5)">解聘 5 名药师</button>');
+    },
+
+    fire(kind, n) {
+      const r = E.fire(this.state, kind, n);
+      this.toast(r.msg);
+      if (r.ok) { this.afterChange(); this.openFire(); }
+    },
     antibiotic() { const r = E.antibioticCampaign(this.state); this.toast(r.msg); if (r.ok) this.afterChange(); },
     collect() { const r = E.collectProcurement(this.state); this.toast(r.msg); if (r.ok) this.afterChange(); },
     material() { const r = E.materialControl(this.state); this.toast(r.msg); if (r.ok) this.afterChange(); },

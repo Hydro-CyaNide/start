@@ -659,6 +659,49 @@
     return { ok: true, msg: `绩效总量上调 ${lv * 5}%` };
   }
 
+  function fire(s, kind, n) {
+    if (kind === 'doc') {
+      if (s.docs - n < 100) return { ok: false, msg: '医生不能少于 100 人' };
+      s.docs -= n;
+      let target = null, most = -1;
+      DATA().DEPTS.forEach(d => {
+        const st = s.depts[d.id];
+        if (!st || d.cat === '平台') return;
+        if (st.docs > most) { most = st.docs; target = d.id; }
+      });
+      if (target) s.depts[target].docs = Math.max(2, s.depts[target].docs - n);
+      s.staffSat = clamp(s.staffSat - 4, 20, 99);
+      return { ok: true, msg: '解聘 ' + n + ' 名医生，员工满意度下降' };
+    }
+    if (kind === 'nurse') {
+      if (s.nurses - n < 300) return { ok: false, msg: '护士不能少于 300 人' };
+      s.nurses -= n;
+      s.staffSat = clamp(s.staffSat - 4, 20, 99);
+      return { ok: true, msg: '解聘 ' + n + ' 名护士，员工满意度下降' };
+    }
+    if (kind === 'tech') {
+      if (s.tech - n < 40) return { ok: false, msg: '技师不能少于 40 人' };
+      s.tech -= n;
+      s.staffSat = clamp(s.staffSat - 3, 20, 99);
+      return { ok: true, msg: '解聘 ' + n + ' 名技师' };
+    }
+    if (kind === 'pharm') {
+      if (s.pharm - n < 20) return { ok: false, msg: '药师不能少于 20 人' };
+      s.pharm -= n;
+      s.staffSat = clamp(s.staffSat - 3, 20, 99);
+      return { ok: true, msg: '解聘 ' + n + ' 名药师' };
+    }
+    return { ok: false, msg: '未知类型' };
+  }
+
+  function lowerSalary(s) {
+    const lv = s.flags.salaryRaise || 0;
+    if (lv <= 0) return { ok: false, msg: '绩效已经是最低档' };
+    s.flags.salaryRaise = lv - 1;
+    s.staffSat = clamp(s.staffSat - 8, 20, 99);
+    return { ok: true, msg: '绩效总量下调到 ' + (lv - 1) * 5 + '%' };
+  }
+
   function toggleFocus(s, id) {
     const st = s.depts[id];
     if (!st) return;
@@ -862,7 +905,7 @@
     materialControl, raiseSalary, toggleFocus, calcScore, gradeOf, snapshot,
     serialize, deserialize, encode, decode, checkAchievements, genCases,
     quarterCheck, autoPick, caseLoad,
-    subjectScore, subjectParts, applySpecialty, startResearch, setGroupTier, groupTier, expertTotal, expertUsed, expertFree, GROUP_EXPERTS,
+    subjectScore, subjectParts, applySpecialty, startResearch, setGroupTier, groupTier, fire, lowerSalary,  expertTotal, expertUsed, expertFree, GROUP_EXPERTS,
     DEPT_UPGRADE, clamp, round
   };
 })(typeof window !== 'undefined' ? window : globalThis);
