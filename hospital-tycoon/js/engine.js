@@ -62,9 +62,13 @@
     let dm = clamp(0.55 + 0.45 * Math.pow(st.docs / d.docs, 0.72), 0.5, 1.5);
     if (d.id === 'imaging' || d.id === 'lab' || d.id === 'path') {
       const tr = clamp((s.tech || 180) / 180, 0.5, 2.5);
-      dm *= 0.72 + 0.28 * Math.pow(tr, 0.72);
+      dm *= 0.6 + 0.4 * Math.pow(tr, 0.72);
     }
-    const bm = d.beds ? clamp(0.6 + 0.4 * Math.pow(st.beds / d.beds, 0.75), 0.5, 1.6) : 1;
+    let bm = d.beds ? clamp(0.6 + 0.4 * Math.pow(st.beds / d.beds, 0.75), 0.5, 1.6) : 1;
+    if (d.beds) {
+      const nr = clamp((s.nurses || 760) / (s.beds * 0.55), 0.6, 1.3);
+      bm *= 0.8 + 0.2 * nr;
+    }
     const repM = clamp(0.78 + s.rep / 300 + s.patSat / 1200, 0.7, 1.35);
     const focusM = st.focus ? 1.08 : 1;
     const specRev = (s.spec && s.spec[d.id]) || 0;
@@ -111,7 +115,8 @@
 
   /* ---------- 成本 ---------- */
   function costOf(s, rev, mul) {
-    const drugRate = s.flags.collect ? 0.25 : 0.278;
+    const pharmK = clamp(1 - ((s.pharm || 90) - 90) / 3000, 0.94, 1.02);
+    const drugRate = (s.flags.collect ? 0.25 : 0.278) * pharmK;
     const matRate = s.flags.material ? 0.125 : 0.147;
     const drug = rev * drugRate;
     const mat = rev * matRate;
@@ -579,7 +584,7 @@
   }
 
   function hire(s, kind, n, deptId) {
-    const cost = kind === 'doc' ? 18 : (kind === 'tech' || kind === 'pharm') ? 14 : 8;
+    const cost = kind === 'doc' ? 18 : kind === 'tech' ? 10 : kind === 'pharm' ? 8 : 8;
     const total = cost * n;
     if (s.money < total) return { ok: false, msg: '资金不足' };
     s.money -= total;
