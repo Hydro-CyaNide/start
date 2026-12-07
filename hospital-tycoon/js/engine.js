@@ -43,6 +43,7 @@
       group: { tier: 0 },
       apps: [],
       spec: {},
+      cYears: 0,
       buildings: {}, depts: {}, flags: {}, achievements: [], log: [],
       pendingEvent: null, cases: [], weekReport: null,
       stats: { out: 0, op: 0, rev: 0, cost: 0, complaints: 0, incidents: 0, flychecks: 0, events: 0 },
@@ -231,6 +232,22 @@
     if (riskMsg) report.msgs.push(riskMsg);
     if (loadInfo.length) report.msgs.push('重点病例占用：' + loadInfo.join('、') + '，相应科室本周产出下降');
 
+    // 冲量策略的隐性代价：床位超负荷
+    if (strat === 'volume') {
+      if (rnd(s) < 0.1) {
+        s.money -= 45; s.rep -= 3; s.comp -= 2; s.patSat -= 2;
+        report.msgs.push('床位使用率超 98%，发生一起院内感染 / 患者跌倒纠纷，赔付 45 万。');
+      }
+      s.patSat = clamp(s.patSat - 0.4, 20, 97);
+      s.staffSat = clamp(s.staffSat - 0.3, 20, 99);
+    }
+    // 员工满意度低于 40，月度离职
+    if (s.week % 4 === 0 && s.staffSat < 40) {
+      const lose = Math.max(1, Math.round(s.docs * 0.02));
+      Object.keys(s.depts).forEach(id => { s.depts[id].docs = Math.max(2, Math.round(s.depts[id].docs * 0.98)); });
+      report.msgs.push('员工满意度低于 40，本月 ' + lose + ' 名医生离职。');
+    }
+
     // 科研项目倒计时
     if (s.research && s.research.projects && s.research.projects.length) {
       s.research.projects.forEach(p => p.weeks--);
@@ -343,11 +360,25 @@
     s.flags.daycase = 0;
     // 人才流失
     if (s.staffSat < 50) {      const lose = Math.max(1, Math.round(s.docs * 0.04));
-      s.docs -= lose;
       Object.keys(s.depts).forEach(id => { s.depts[id].docs = Math.max(2, Math.round(s.depts[id].docs * 0.96)); });
       report.msgs.push('员工满意度低迷，' + lose + ' 名医生离职，部分科室排班告急。');
     }
     if (s.research && s.research.score > 0) s.research.score = Math.round(s.research.score * 0.9);
+    // 国考连续 C：约谈与限制
+    if (s.gradeScore < 50) {
+      s.cYears = (s.cYears || 0) + 1;
+      if (s.cYears >= 2) {
+        s.insuranceBudget = Math.round(s.insuranceBudget * 0.95);
+        s.flags.bedBan = 1;
+        report.msgs.push('国考连续两年 C，市卫健委约谈：医保总额下调 5%，新增床位暂停审批。');
+      } else {
+        report.msgs.push('国考 C，收到市卫健委提醒函。再有一年，就要约谈了。');
+      }
+    } else {
+      if (s.cYears > 0) report.msgs.push('国考回到 C 以上，解除床位限制。');
+      s.cYears = 0;
+      s.flags.bedBan = 0;
+    }
     // 复评
     if (s.week >= 105 && !s.flags.reviewed) {
       s.flags.reviewed = 1;
@@ -501,6 +532,9 @@
     const b = DATA().BUILDINGS.find(x => x.id === id);
     if (!b || b.fixed) return { ok: false, msg: '不可建造' };
     if (s.buildings[id]) return { ok: false, msg: '已建成' };
+    if (s.flags.bedBan && ['maternal', 'rehab', 'cancer'].includes(id)) {
+      return { ok: false, msg: '国考连续 C，新增床位暂停审批' };
+    }
     if (s.money < b.cost) return { ok: false, msg: '资金不足' };
     s.money -= b.cost;
     s.buildings[id] = 1;
