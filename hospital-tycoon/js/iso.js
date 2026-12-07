@@ -1,4 +1,4 @@
-/* =========================================================
+﻿/* =========================================================
    仁心与 KPI — 等距院区渲染 v2
    ========================================================= */
 (function (global) {
@@ -123,12 +123,13 @@
       if (r.axis === 'x') return { x: t * MAP, y: r.at };
       return { x: r.at, y: t * MAP };
     },
-    updatePeople() {
+    updatePeople(dt) {
+      const k = (dt || 16.7) / 16.7;
       this.people.forEach(p => {
-        p.t += p.sp * p.dir;
+        p.t += p.sp * p.dir * k;
         if (p.t > 1.02) { p.t = 1.02; p.dir = -1; }
         if (p.t < -0.02) { p.t = -0.02; p.dir = 1; }
-        p.ph += 0.18;
+        p.ph += 0.18 * k;
       });
     },
 
@@ -141,12 +142,23 @@
     },
 
     loop() {
-      const step = () => {
-        this.tick++;
-        if (this.tick % 2 === 0) { this.updatePeople(); this.draw(); }
+      const step = (ts) => {
+        try {
+          if (!this._last) this._last = ts;
+          const dt = Math.min(64, ts - this._last) || 16.7;
+          this._last = ts;
+          this.tick++;
+          this.updatePeople(dt);
+          this.draw();
+        } catch (e) { }
         this.raf = requestAnimationFrame(step);
       };
       if (!this.raf) this.raf = requestAnimationFrame(step);
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) return;
+        this._last = 0;
+        if (!this.raf) { this.raf = requestAnimationFrame(step); }
+      });
     },
 
     /* ---------------- 主绘制 ---------------- */
