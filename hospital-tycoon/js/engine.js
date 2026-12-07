@@ -1,4 +1,4 @@
-/* =========================================================
+﻿/* =========================================================
    仁心与 KPI — 核心引擎（无 DOM 依赖）
    ========================================================= */
 (function (global) {
@@ -460,7 +460,11 @@
     const pol = CONTENT().POLICIES.find(p => p.week === s.week);
     if (pol) { s.pendingEvent = { policy: true, id: pol.id, title: pol.title, text: pol.text, eff: pol.eff, tag: '政策' }; return; }
     if (rnd(s) < 0.22) return;
-    const pool = CONTENT().EVENTS.filter(e => s.eventHist.indexOf(e.id) < 0);
+    const pool = CONTENT().EVENTS.filter(e => {
+      if (s.eventHist.indexOf(e.id) >= 0) return false;
+      if (e.id === 'robot' && (s.flags.robot || s.buildings.robot)) return false;
+      return true;
+    });
     if (!pool.length) { s.eventHist = []; return; }
     const ev = pool[Math.floor(rnd(s) * pool.length) % pool.length];
     s.eventHist.push(ev.id);
