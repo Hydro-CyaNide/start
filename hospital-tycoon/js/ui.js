@@ -1,4 +1,4 @@
-﻿/* =========================================================
+/* =========================================================
    仁心与 KPI — UI 层
    ========================================================= */
 (function (global) {
@@ -74,7 +74,7 @@
         else if (demo === 'dept') this.openDept('cardio');
         else if (demo === 'build') this.openBuilding('research');
         else if (demo === 'staff') { this.switchView('staff'); }
-        else if (demo === 'ending') { this.state.over = { type: 'finish', title: '三年任期结束', text: '你交出了这家医院。它比三年前好了一点，也可能没有。' }; this.showEnding(); }
+        else if (demo === 'ending') { this.state.over = { type: 'bankrupt', title: '资金链断裂', text: '工资发不出来了。卫健委工作组进驻，医院进入托管程序。\n\n三个月后，医院被并入区人民医院，门口换了块牌子：「江州市第一人民医院（西院区）」。老周在朋友圈转了这条新闻，配文只有三个字：「早说了。」' }; this.showEnding(); }
       }, 500);
     },
 
@@ -630,7 +630,7 @@
       const html = '<div class="center"><span class="kicker ' + (o.type === 'finish' ? 'green' : '') + '">' +
         (o.type === 'finish' ? '三年任期结束' : '游戏结束') + '</span></div>' +
         '<div class="ending-title">' + o.title + '</div>' +
-        '<div class="ending-text">' + o.text + '</div>' +
+        '<div class="ending-text" style="white-space:pre-line">' + o.text + '</div>' +
         '<div class="ending-stats">' +
         '<div class="ending-stat"><div class="l">最终国考</div><div class="v">' + s.grade + '</div></div>' +
         '<div class="ending-stat"><div class="l">资金</div><div class="v">' + fmt(s.money) + ' 万</div></div>' +
