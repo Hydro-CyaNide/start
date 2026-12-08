@@ -680,12 +680,12 @@
     { id:'docs_150', name:'人去楼空', desc:'医生少于 150 人' },
 
     // —— 结局导向 ——
-    { id:'end_rich', name:'财大气粗', desc:'资金攒到 15000 万' },
+    { id:'end_rich', name:'财大气粗', desc:'资金攒到 20000 万' },
     { id:'end_empire', name:'医疗城', desc:'六座新建楼全部建成' },
     { id:'end_academic', name:'学术高地', desc:'科研满分 + 5 个重点专科' },
     { id:'end_beloved', name:'百姓医院', desc:'声誉 85 且患者满意度 90' },
-    { id:'end_employer', name:'最佳雇主', desc:'员工满意度达到 80' },
-    { id:'end_hub', name:'区域医疗中心', desc:'集团 2 档以上 + 资金 9000' },
+    { id:'end_employer', name:'最佳雇主', desc:'员工满意度达到 85' },
+    { id:'end_hub', name:'区域医疗中心', desc:'集团 2 档以上 + 资金 10000 + 2 座新建楼' },
     { id:'end_iron', name:'铁腕院长', desc:'累计裁员 100 人' }
   ];
 
