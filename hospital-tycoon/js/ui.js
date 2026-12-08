@@ -1,4 +1,4 @@
-/* =========================================================
+﻿/* =========================================================
    仁心与 KPI — UI 层
    ========================================================= */
 (function (global) {
@@ -81,6 +81,8 @@
         else if (demo === 'buildrobotkit') { this.state.flags.robot = 1; this.openBuilding('robot'); }
         else if (demo === 'staff') { this.switchView('staff'); }
         else if (demo === 'hire') { this.switchView('staff'); this.openHire('doc', 10); }
+        else if (demo === 'review') this.showReview({ pass: true, score: 74.2 });
+        else if (demo === 'reviewfail') this.showReview({ pass: false, score: 58.1 });
         else if (demo === 'achtest') { this.state.achievements = this.state.achievements.filter(x => x !== 'rep_80'); this.showAch(['声誉']); }
         else if (demo === 'fire') { this.switchView('staff'); this.openFire(); }
         else if (demo === 'robotmap') { this.state.buildings.robot = 1; this.scene.state = this.state; this.scene.draw(); }
@@ -666,10 +668,26 @@
       if (this.view === 'dept') this.renderDept();
       if (this.view === 'report') this.renderReport();
       this.showWeekReport(report);
+      if (report.review) setTimeout(() => this.showReview(report.review), 620);
       if (report.ach && report.ach.length) {
         const names = report.ach.map(id => { const a = C.ACHIEVEMENTS.find(x => x.id === id); return a ? a.name : ''; }).filter(Boolean);
         if (names.length) this.showAch(names);
       }
+    },
+
+    showReview(r) {
+      const ok = r.pass;
+      this.openModal(
+        '<div class="review-box ' + (ok ? 'ok' : 'bad') + '">' +
+        '<div class="review-seal">' + (ok ? '通过' : '未通过') + '</div>' +
+        '<div class="review-title">' + (ok ? '三甲复评通过' : '三甲复评未通过') + '</div>' +
+        '<div class="review-score">综合得分 ' + r.score + '</div>' +
+        '<div class="review-body">' + (ok
+          ? '专家组给的评语是「管理规范、指标扎实」。牌子保住了，明年不用再提心吊胆地等电话。\n\n临走时，评审组长小声说了句：「你们那个四级手术，比去年好看多了。」'
+          : '限期整改六个月。牌子暂时还在，但下一次就不是「整改」这么简单了。\n\n散会后，医务处的人把整改清单贴在会议室门口，一共 23 条。') + '</div>' +
+        '<button class="btn block mt12" onclick="HK_UI.closeModal()">知道了</button>' +
+        '</div>'
+      );
     },
 
     showAch(names) {

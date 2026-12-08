@@ -437,6 +437,7 @@
       s.flags.reviewed = 1;
       const pass = s.gradeScore >= 62 && s.comp >= 60 && s.alos < 11;
       report.msgs.push(pass ? '三甲复评通过。牌子保住了。' : '三甲复评未通过，限期整改。');
+      report.review = { pass: !!pass, score: round(s.gradeScore, 1) };
       if (!pass) { s.rep -= 6; s.comp -= 3; s.flags.reviewFail = 1; }
       else { s.rep += 5; s.staffSat += 3; s.flags.reviewPass = 1; }
     }
