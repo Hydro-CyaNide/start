@@ -69,7 +69,8 @@
       const nr = clamp((s.nurses || 760) / (s.beds * 0.55), 0.6, 1.3);
       bm *= 0.8 + 0.2 * nr;
     }
-    const repM = clamp(0.78 + s.rep / 300 + s.patSat / 1200, 0.7, 1.35);
+    const repM = clamp(0.64 + s.rep / 200 + s.patSat / 820, 0.6, 1.35);
+    // 口碑塌了业务量跟着塌（保留在 rev 乘数里，见 repM 公式）
     const focusCount = Object.keys(s.depts).filter(k => s.depts[k] && s.depts[k].focus).length;
     const focusM = st.focus ? 1.08 : (focusCount ? 0.98 : 1);
     const specRev = (s.spec && s.spec[d.id]) || 0;
