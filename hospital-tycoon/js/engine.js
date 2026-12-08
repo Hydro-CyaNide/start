@@ -547,6 +547,7 @@
     if (eff.robotKit) s.flags.robot = 1;
     if (eff.nurses) s.nurses = Math.max(50, s.nurses + eff.nurses);
     if (eff.alos) s.alos = clamp(s.alos + eff.alos, 3, 18);
+    if (eff.daycase) s.flags.daycase = 1;
   }
 
   /* ---------- 病例 ---------- */

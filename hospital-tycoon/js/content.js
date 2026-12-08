@@ -280,7 +280,7 @@
       who:'院办 · 老周',
       options:[
         { label:'挖潜，提高周转', desc:'压平均住院日，得罪科室', eff:{ alos:-0.4, staff:-2, money:30 } },
-        { label:'建日间手术中心', desc:'不增床，增效率', eff:{ money:-80, four:1, pat:2 } },
+        { label:'建日间手术中心', desc:'不增床，增效率', eff:{ money:-80, four:1, pat:2, daycase:1 } },
         { label:'先加床，再说', desc:'走廊加床，消防和满意度都危险', eff:{ beds:60, pat:-4, comp:-3 } }
       ] },
     { id:'mutual', tag:'政策', title:'检查检验结果互认',
@@ -303,7 +303,7 @@
       text:'医保局要求日间手术占择期手术比例达到 15%。眼科、普外有基础，骨科说「我们的病人不行」。',
       who:'医务处 · 秦岚',
       options:[
-        { label:'建日间手术中心，统一管理', desc:'投入大，效率高', eff:{ money:-60, four:1.5, pat:2 } },
+        { label:'建日间手术中心，统一管理', desc:'投入大，效率高', eff:{ money:-60, four:1.5, pat:2, daycase:1 } },
         { label:'先推眼科、普外', desc:'稳妥，逐步扩', eff:{ four:0.8, money:20, pat:1 } },
         { label:'数字上做做文章', desc:'把住院 24 小时算日间', eff:{ four:0.5, comp:-4, risk:0.2 } }
       ] },
@@ -409,8 +409,8 @@
     { id:'daysurgery', tag:'政策', title:'日间手术占比考核', who:'医务处',
       text:'市卫健委把日间手术占比纳入年度考核，要求三级医院不低于 20%。医务处摸底：全院现在只有 8%，能做日间手术的术种，一半的科室不愿意做。',
       options:[
-        { label:'选 10 个术种强制推行', desc:'见效快，但科室有意见', eff:{ money:30, alos:-0.3, staff:-4 } },
-        { label:'给日间手术补贴，引导着做', desc:'花钱买进度', eff:{ money:-40, alos:-0.4, staff:2 } },
+        { label:'选 10 个术种强制推行', desc:'见效快，但科室有意见', eff:{ money:30, alos:-0.3, staff:-4, daycase:1 } },
+        { label:'给日间手术补贴，引导着做', desc:'花钱买进度', eff:{ money:-40, alos:-0.4, staff:2, daycase:1 } },
         { label:'慢慢来，先做眼科和普外', desc:'稳妥，但进度慢', eff:{ alos:-0.1 } }
       ] },
 
