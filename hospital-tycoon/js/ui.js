@@ -128,13 +128,15 @@
       $('#hud-chips').innerHTML = chips.join('');
       const hs = document.getElementById('hud-staff');
       if (hs) {
-        hs.classList.toggle('warn', s.staffSat < 55);
+        hs.classList.toggle('danger', s.staffSat < 45);
+        hs.classList.toggle('warn', s.staffSat >= 45 && s.staffSat < 58);
         const b = hs.querySelector('b');
         if (b) b.textContent = Math.round(s.staffSat);
       }
       const hp = document.getElementById('hud-pat');
       if (hp) {
-        hp.classList.toggle('warn', s.patSat < 72);
+        hp.classList.toggle('danger', s.patSat < 70);
+        hp.classList.toggle('warn', s.patSat >= 70 && s.patSat < 80);
         const b = hp.querySelector('b');
         if (b) b.textContent = Math.round(s.patSat);
       }
