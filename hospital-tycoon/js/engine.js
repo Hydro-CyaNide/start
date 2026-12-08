@@ -473,6 +473,8 @@
     const pool = CONTENT().EVENTS.filter(e => {
       if (s.eventHist.indexOf(e.id) >= 0) return false;
       if (e.id === 'robot' && (s.flags.robot || s.buildings.robot)) return false;
+      if (e.id === 'costcut' && s.flags.collect && s.flags.material) return false;
+      if (e.id === 'stent' && s.flags.material) return false;
       return true;
     });
     if (!pool.length) { s.eventHist = []; return; }
@@ -553,6 +555,8 @@
     if (eff.nurses) s.nurses = Math.max(50, s.nurses + eff.nurses);
     if (eff.alos) s.alos = clamp(s.alos + eff.alos, 3, 18);
     if (eff.daycase) s.flags.daycase = 1;
+    if (eff.collect) s.flags.collect = 1;
+    if (eff.material) s.flags.material = 1;
     if (eff.deptLevel) {
       const cands = DATA().DEPTS.filter(d => d.cat !== '平台' && (!eff.dept || d.id === eff.dept) && s.depts[d.id] && s.depts[d.id].level < 5);
       if (cands.length) {

@@ -271,7 +271,7 @@
       text:'文件写得很清楚：门诊次均费用、住院次均费用增幅不得超过 5%。财务说，按现在的耗材结构，很难。',
       who:'财务科 · 老钱',
       options:[
-        { label:'控耗材，推集采', desc:'患者负担降，科室收入降', eff:{ money:60, pat:3, staff:-2, comp:3 } },
+        { label:'控耗材，推集采', desc:'患者负担降，科室收入降', eff:{ money:60, pat:3, staff:-2, comp:3, collect:1, material:1 } },
         { label:'控检查，减少重复', desc:'检验检查收入下降', eff:{ money:40, pat:2, comp:2 } },
         { label:'调整病种结构', desc:'多收轻症，CMI 下降', eff:{ money:50, cmi:-0.03, comp:1 } }
       ] },
@@ -473,7 +473,7 @@
     { id:'stent', tag:'医保', title:'高值耗材集采落地', who:'采购办',
       text:'国家高值耗材集采结果出来了：冠脉支架从 1.3 万降到 700 元。采购办提醒：供应商可能会在配套耗材上找补回来，球囊、导丝的价格要盯着。',
       options:[
-        { label:'全面执行，同步压配套耗材价', desc:'彻底，但供应商会抵触', eff:{ money:45, comp:4, pat:4 } },
+        { label:'全面执行，同步压配套耗材价', desc:'彻底，但供应商会抵触', eff:{ money:45, comp:4, pat:4, material:1 } },
         { label:'只换支架，配套照旧', desc:'打折扣，省一半', eff:{ money:20, comp:-2 } },
         { label:'暂缓，等省里统一部署', desc:'慢，但不出头', eff:{ money:5 } }
       ] },
