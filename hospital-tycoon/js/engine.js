@@ -633,7 +633,7 @@
       research: { ok: st => st.research && st.research.score >= 10, msg: '科研分需达 10' },
       international: { ok: st => st.rep >= 62, msg: '声誉需达 62' },
       robot: { ok: st => st.four >= 12.8, msg: '四级手术占比需达 12.8%' },
-      maternal: { ok: st => st.patSat >= 76, msg: '患者满意度需达 76' },
+      maternal: { ok: st => st.patSat >= 68, msg: '患者满意度需达 68' },
       cancer: { ok: st => st.cmi >= 0.92, msg: 'CMI 需达 0.92' },
       rehab: { ok: st => st.alos <= 9, msg: '平均住院日需 ≤ 9 天' }
     };
