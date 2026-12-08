@@ -772,7 +772,7 @@
   const ENDINGS = [
     { id:'rich', title:'财大气粗',
       cond: s => s.money >= 15000,
-      text: '三年的账本最后一次合上：账上躺着一亿五千万。\n\n你走的时候，财务科老吴追出来问：「院长，这钱留着还是花掉？」\n\n你说：「留着，让下一任也睡个安稳觉。」\n\n后来听说，新院长上任第一件事就是把这笔钱划进了基建账户。' },
+      text: s => '三年的账本最后一次合上：账上躺着 ' + Math.round(s.money).toLocaleString('zh-CN') + ' 万。\n\n你走的时候，财务科老吴追出来问：「院长，这钱留着还是花掉？」\n\n你说：「留着，让下一任也睡个安稳觉。」\n\n后来听说，新院长上任第一件事就是把这笔钱划进了基建账户。' },
 
     { id:'empire', title:'医疗城',
       cond: s => ['research', 'maternal', 'cancer', 'rehab', 'international', 'robot'].every(k => s.buildings[k]),
