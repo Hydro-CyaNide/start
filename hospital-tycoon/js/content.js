@@ -676,7 +676,7 @@
     { id:'salary_down', name:'降薪', desc:'下调绩效总量' },
     { id:'bankrupt', name:'资不抵债', desc:'资金跌破 -2000 万' },
     { id:'insurance_fail', name:'协议中止', desc:'医保服务协议被解除' },
-    { id:'rep_20', name:'门可罗雀', desc:'声誉跌破 20' },
+    { id:'rep_20', name:'门可罗雀', desc:'声誉跌破 25' },
     { id:'docs_150', name:'人去楼空', desc:'医生少于 150 人' },
 
     // —— 结局导向 ——

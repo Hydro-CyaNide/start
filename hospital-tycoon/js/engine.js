@@ -857,7 +857,7 @@
     if (s.debt <= 0) add('zero_debt');
     if (s.money <= -2000) add('bankrupt');
     if (s.comp < 20) add('insurance_fail');
-    if (s.rep < 20) add('rep_20');
+    if (s.rep < 25) add('rep_20');
     if (s.docs < 150) add('docs_150');
     if (s.gradeScore >= 85) add('grade_aplus');
     if (['research', 'maternal', 'cancer', 'rehab', 'international', 'robot'].every(id => s.buildings[id])) add('all_buildings');
