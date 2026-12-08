@@ -27,6 +27,7 @@
 
     /* ---------------- 启动 ---------------- */
     init() {
+      this.bindStorageSync();
       let s = this.load();
       try {
         if (sessionStorage.getItem('hkpi_reset')) {
@@ -1092,14 +1093,37 @@
     /* ---------------- 存档 ---------------- */
     save() {
       if (this._restarting) return;
-      try { localStorage.setItem(KEY, E.serialize(this.state)); } catch (e) { }
+      try {
+        const raw = localStorage.getItem(KEY);
+        if (raw) {
+          const other = E.deserialize(raw);
+          if (other && other._savedAt && other._savedAt > (this._savedAt || 0)) {
+            this.toast('其他标签更新了存档，本页未保存；刷新以同步');
+            return;
+          }
+        }
+        this.state._savedAt = Date.now();
+        this._savedAt = this.state._savedAt;
+        localStorage.setItem(KEY, E.serialize(this.state));
+      } catch (e) { }
     },
     load() {
       try {
         const raw = localStorage.getItem(KEY) || localStorage.getItem(OLD_KEY);
         if (!raw) return null;
-        return E.deserialize(raw);
+        const s = E.deserialize(raw);
+        if (s && s._savedAt) this._savedAt = s._savedAt;
+        return s;
       } catch (e) { return null; }
+    },
+    bindStorageSync() {
+      try {
+        window.addEventListener('storage', (e) => {
+          if (e.key === KEY && e.newValue && !document.hidden) {
+            this.toast('其他标签更新了存档，刷新以同步');
+          }
+        });
+      } catch (e) { }
     },
 
     /* ---------------- 开场 ---------------- */
