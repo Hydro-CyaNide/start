@@ -771,7 +771,7 @@
   /* 特殊结局：满足条件时优先于段位结局 */
   const ENDINGS = [
     { id:'rich', title:'财大气粗',
-      cond: s => s.money >= 15000,
+      cond: s => s.money >= 20000,
       text: s => '三年的账本最后一次合上：账上躺着 ' + Math.round(s.money).toLocaleString('zh-CN') + ' 万。\n\n你走的时候，财务科老吴追出来问：「院长，这钱留着还是花掉？」\n\n你说：「留着，让下一任也睡个安稳觉。」\n\n后来听说，新院长上任第一件事就是把这笔钱划进了基建账户。' },
 
     { id:'empire', title:'医疗城',
@@ -791,7 +791,7 @@
       text: s => '员工满意度 ' + Math.round(s.staffSat) + '，是这家医院建院以来最高的。\n\n食堂换了承包商，夜班费涨了 30%，停车位重新划了线。都不是大事，但都是大家念叨了好几年的事。\n\n你走的时候，护士长塞给你一袋橘子。' },
 
     { id:'hub', title:'区域医疗中心',
-      cond: s => s.group && s.group.tier >= 2 && s.money >= 9000,
+      cond: s => s.group && s.group.tier >= 2 && s.money >= 12000,
       text: s => '集团组建第三年，' + (((s.group && s.group.tier) || 0) >= 3 ? '深度托管' : '中度共建') + '覆盖了 ' + (8 + ((s.group && s.group.tier) || 0) * 2) + ' 家基层机构。\n\n区里的老百姓不用再往市里跑了——这是你当初签协议时没敢想的事。\n\n签约仪式上，你被安排坐在第三排。' },
 
     { id:'iron', title:'铁腕院长',
