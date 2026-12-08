@@ -74,12 +74,20 @@
     const focusCount = Object.keys(s.depts).filter(k => s.depts[k] && s.depts[k].focus).length;
     const focusM = st.focus ? 1.08 : (focusCount ? 0.98 : 1);
     const specRev = (s.spec && s.spec[d.id]) || 0;
+    // 楼龄加成：楼建成越久，学科沉淀越深（每年 +10%，十年翻倍）
+    const bAge = (id) => {
+      const v = s.buildings[id];
+      if (!v) return 0;
+      const built = v > 1 ? v : s.week;
+      return Math.max(0, (s.week - built) / 52);
+    };
+    const grow = (id) => 1 + bAge(id) * 0.10;
     let bMul = 1;
-    if (d.id === 'onco' && s.buildings.cancer) bMul *= 1.18;
-    if (d.id === 'obgyn' && s.buildings.maternal) bMul *= 1.22;
-    if (d.id === 'rehab' && s.buildings.rehab) bMul *= 1.25;
-    if (d.cat === '外科' && s.buildings.robot) bMul *= 1.07;
-    if (s.buildings.international) bMul *= 1.025;
+    if (d.id === 'onco' && s.buildings.cancer) bMul *= 1.18 * grow('cancer');
+    if (d.id === 'obgyn' && s.buildings.maternal) bMul *= 1.22 * grow('maternal');
+    if (d.id === 'rehab' && s.buildings.rehab) bMul *= 1.25 * grow('rehab');
+    if (d.cat === '外科' && s.buildings.robot) bMul *= 1.07 * grow('robot');
+    if (s.buildings.international) bMul *= 1.025 * grow('international');
     const out = d.out * lv * dm * bm * repM * focusM * bMul;
     const op = d.op * lv * dm * repM * focusM * bMul;
     const rev = d.rev * lv * dm * bm * repM * focusM * (1 + specRev) * bMul;
@@ -442,6 +450,8 @@
       if (!pass) { s.rep -= 6; s.comp -= 3; s.flags.reviewFail = 1; }
       else { s.rep += 5; s.staffSat += 3; s.flags.reviewPass = 1; }
     }
+    // 通胀：钱放着会贬值（每年 -3%）
+    if (s.flags.inflation) s.money *= 0.97;
     // 年度报告推送
     report.annual = {
       year, grade: s.grade, score: round(s.gradeScore, 1),
@@ -623,7 +633,7 @@
     if (id === 'robot' && s.flags.robot) price = 1800;
     if (s.money < price) return { ok: false, msg: '资金不足' };
     s.money -= price;
-    s.buildings[id] = 1;
+    s.buildings[id] = s.week;
     if (id === 'maternal') { s.beds += 120; s.depts.obgyn.beds += 80; }
     if (id === 'rehab') { s.beds += 60; s.depts.rehab.beds += 40; }
     if (id === 'cancer') { s.beds += 40; s.depts.onco.beds += 30; }
@@ -785,7 +795,7 @@
     if (s.money < -2000) s.over = { type: 'bankrupt', title: '资金链断裂', text: '工资发不出来了。卫健委工作组进驻，医院进入托管程序。\n\n三个月后，医院被并入申州市中心医院，门口换了块牌子：「申州市中心医院（西院区）」。老周在朋友圈转了这条新闻，配文「早说了」——他确实在第一次院务会上提过这个预算缺口，只是当时大家都觉得，还能再撑撑。' };
     else if (s.comp < 20) s.over = { type: 'insurance', title: '医保协议中止', text: '因严重违规，医保经办机构中止服务协议。门诊量断崖式下跌。\n\n半年后，门诊楼三层以上全部关闭。导医台只剩一个人，原来排到楼梯口的队伍，现在连个影子都没有。' };
     else if (s.rep < 15) s.over = { type: 'reputation', title: '信任崩塌', text: '投诉、纠纷、舆情接连不断。你被免职的那天，门口没有一个人送。\n\n新院长上任第一件事，是把大厅那块「厚德精医」的匾摘下来，重新刷了一遍。' };
-    else if (s.week > 156) {
+    else if (s.week > 156 && !s.flags.endless) {
       const g = s.gradeScore;
       // A++ 优先走段位结局，不让特殊结局盖掉顶级评价
       if (g < 85) {

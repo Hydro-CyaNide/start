@@ -810,9 +810,21 @@
         '<div class="ending-stat"><div class="l">声誉</div><div class="v">' + Math.round(s.rep) + '</div></div>' +
         '<div class="ending-stat"><div class="l">患者满意度</div><div class="v">' + Math.round(s.patSat) + '</div></div>' +
         '</div>' +
+        (o.type === 'finish' ? '<button class="btn block mt8" onclick="HK_UI.continueEndless()">继续经营（无尽模式）</button>' : '') +
         '<button class="btn block mt8" onclick="HK_UI.confirmEndingRestart()">再来一任</button>' +
         '<button class="btn ghost block mt8" onclick="HK_UI.closeModal()">看看这家医院</button>';
       this.openModal(html);
+    },
+
+    continueEndless() {
+      const s = this.state;
+      s.over = null;
+      s.flags.endless = 1;
+      this.save();
+      this.closeModal();
+      this.renderHUD();
+      if (this.view === 'report') this.renderReport();
+      this.toast('进入无尽模式：三年任期结束了，但你还在这家医院');
     },
 
     confirmEndingRestart() {
