@@ -4,7 +4,8 @@
 (function (global) {
   'use strict';
   const E = global.HK_ENGINE, D = global.HK_DATA, C = global.HK_CONTENT;
-  const KEY = 'hkpi_save_v1';
+  const KEY = 'hkpi_save_v2';
+  const OLD_KEY = 'hkpi_save_v1';
   const $ = (s, r) => (r || document).querySelector(s);
   const $$ = (s, r) => Array.prototype.slice.call((r || document).querySelectorAll(s));
   const fmt = n => Math.round(n).toLocaleString('en-US');
@@ -31,6 +32,7 @@
         if (sessionStorage.getItem('hkpi_reset')) {
           sessionStorage.removeItem('hkpi_reset');
           localStorage.removeItem(KEY);
+          localStorage.removeItem(OLD_KEY);
           s = null;
         }
       } catch (e) { }
@@ -1094,7 +1096,7 @@
     },
     load() {
       try {
-        const raw = localStorage.getItem(KEY);
+        const raw = localStorage.getItem(KEY) || localStorage.getItem(OLD_KEY);
         if (!raw) return null;
         return E.deserialize(raw);
       } catch (e) { return null; }
