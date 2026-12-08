@@ -892,6 +892,35 @@
     return deserialize(json);
   }
 
+  // 压缩存档码：gzip + base64，长度约为 HKPI1 的三分之一
+  async function encodeShort(s) {
+    const json = serialize(s);
+    if (typeof CompressionStream === 'undefined') return encode(s);
+    try {
+      const cs = new CompressionStream('gzip');
+      const stream = new Blob([json]).stream().pipeThrough(cs);
+      const buf = await new Response(stream).arrayBuffer();
+      const bytes = new Uint8Array(buf);
+      let bin = '';
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return 'HKPI2-' + btoa(bin);
+    } catch (e) { return encode(s); }
+  }
+
+  async function decodeAny(code) {
+    let c = (code || '').trim();
+    if (c.indexOf('HKPI2-') === 0) {
+      const bin = atob(c.slice(6).replace(/\s+/g, ''));
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      const ds = new DecompressionStream('gzip');
+      const stream = new Blob([bytes]).stream().pipeThrough(ds);
+      const text = await new Response(stream).text();
+      return deserialize(text);
+    }
+    return decode(c);
+  }
+
   /* ---------- 汇总 ---------- */
   function snapshot(s) {
     const t = totals(s, 'normal');
@@ -998,7 +1027,7 @@
     newState, totals, deptOutput, advance, getEvent, applyEvent, resolveCase,
     upgradeDept, buildBuilding, hire, trainDept, antibioticCampaign, collectProcurement,
     materialControl, raiseSalary, toggleFocus, calcScore, gradeOf, snapshot,
-    serialize, deserialize, encode, decode, checkAchievements, genCases,
+    serialize, deserialize, encode, decode, encodeShort, decodeAny, checkAchievements, genCases,
     quarterCheck, autoPick, caseLoad,
     subjectScore, subjectParts, applySpecialty, startResearch, setGroupTier, groupTier, fire, lowerSalary,  expertTotal, expertUsed, expertFree, GROUP_EXPERTS,
     DEPT_UPGRADE, clamp, round

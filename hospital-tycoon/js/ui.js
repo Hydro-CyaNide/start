@@ -851,9 +851,9 @@
         '</div>');
     },
 
-    openSave() {
+    async openSave() {
       const s = this.state;
-      const code = E.encode(s);
+      const code = await E.encodeShort(s);
       this.openSheet('<div class="sheet-title">存档码</div>' +
         '<div class="sheet-sub">复制这串码，在另一台设备上粘贴导入。存档包含当前全部进度。</div>' +
         '<textarea class="code-area mt12" id="code-out" readonly>' + code + '</textarea>' +
@@ -880,12 +880,12 @@
       }
     },
 
-    importCode() {
+    async importCode() {
       const el = $('#code-in');
       if (!el || !el.value.trim()) { this.toast('先粘贴存档码'); return; }
       if (!confirm('导入将覆盖当前进度，确定吗？')) return;
       try {
-        const s = E.decode(el.value.trim());
+        const s = await E.decodeAny(el.value.trim());
         this.state = s;
         this.save();
         this.closeSheet();
