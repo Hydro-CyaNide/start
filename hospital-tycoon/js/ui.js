@@ -861,7 +861,7 @@
         '<button class="btn sm" onclick="HK_UI.copyCode()">复制</button></div>' +
         '<hr class="sep">' +
         '<div class="section-title" style="margin-top:4px">导入存档</div>' +
-        '<textarea class="code-area" id="code-in" placeholder="粘贴 HKPI1- 开头的存档码"></textarea>' +
+        '<textarea class="code-area" id="code-in" placeholder="粘贴 HKPI 开头的存档码（新旧格式都行）"></textarea>' +
         '<button class="btn block mt12" onclick="HK_UI.importCode()">导入并覆盖当前进度</button>' +
         '<div class="code-hint">导入会覆盖当前存档，且无法撤销。建议先复制一份当前存档码备份。</div>');
     },
