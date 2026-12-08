@@ -809,7 +809,8 @@
       const g = s.gradeScore;
       // A++ 优先走段位结局，不让特殊结局盖掉顶级评价
       if (g < 85) {
-        const hit = (CONTENT().ENDINGS || []).find(e => e.cond(s));
+        const PRIO = ['iron','academic','empire','beloved','employer','hub','rich'];
+        const hit = (CONTENT().ENDINGS || []).slice().sort((a, b) => PRIO.indexOf(a.id) - PRIO.indexOf(b.id)).find(e => e.cond(s));
         if (hit) {
           const txt = typeof hit.text === 'function' ? hit.text(s) : hit.text;
           s.over = { type: 'finish', title: hit.title, text: txt };
