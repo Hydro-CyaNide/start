@@ -1,4 +1,4 @@
-﻿/* =========================================================
+/* =========================================================
    仁心与 KPI — UI 层
    ========================================================= */
 (function (global) {
@@ -81,6 +81,7 @@
         else if (demo === 'buildrobotkit') { this.state.flags.robot = 1; this.openBuilding('robot'); }
         else if (demo === 'staff') { this.switchView('staff'); }
         else if (demo === 'hire') { this.switchView('staff'); this.openHire('doc', 10); }
+        else if (demo === 'achtest') { this.state.achievements = this.state.achievements.filter(x => x !== 'rep_80'); this.showAch(['声誉']); }
         else if (demo === 'fire') { this.switchView('staff'); this.openFire(); }
         else if (demo === 'robotmap') { this.state.buildings.robot = 1; this.scene.state = this.state; this.scene.draw(); }
         else if (demo === 'firedoc') { this.switchView('staff'); this.openFireDept(); }
@@ -665,6 +666,20 @@
       if (this.view === 'dept') this.renderDept();
       if (this.view === 'report') this.renderReport();
       this.showWeekReport(report);
+      if (report.ach && report.ach.length) {
+        const names = report.ach.map(id => { const a = C.ACHIEVEMENTS.find(x => x.id === id); return a ? a.name : ''; }).filter(Boolean);
+        if (names.length) this.showAch(names);
+      }
+    },
+
+    showAch(names) {
+      const el = document.getElementById('ach-toast');
+      if (!el) return;
+      el.textContent = '🏅 成就解锁：' + names.join('、');
+      el.style.opacity = '1';
+      el.style.transform = 'translateX(-50%) translateY(0)';
+      clearTimeout(this._at);
+      this._at = setTimeout(() => { el.style.opacity = '0'; el.style.transform = 'translateX(-50%) translateY(-14px)'; }, 3200);
     },
 
     showWeekReport(r) {

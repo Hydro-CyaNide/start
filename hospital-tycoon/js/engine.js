@@ -350,7 +350,7 @@
     // 失败判定
     checkOver(s);
     // 成就
-    checkAchievements(s);
+    report.ach = checkAchievements(s) || [];
     // 生成下周病例
     if (!s.over) genCases(s);
     // 触发事件
@@ -805,7 +805,8 @@
   function checkAchievements(s) {
     const A = CONTENT().ACHIEVEMENTS;
     const has = id => s.achievements.indexOf(id) >= 0;
-    const add = id => { if (!has(id)) s.achievements.push(id); };
+    const fresh = [];
+    const add = id => { if (!has(id)) { s.achievements.push(id); fresh.push(id); } };
     if ((s.stats.cases || 0) > 0) add('first_case');
     if (s.four >= 10) add('four_10');
     if (s.four >= 20) add('four_20');
@@ -840,6 +841,7 @@
     if (s.stats.fired) add('fire');
     if (s.stats.salaryDown) add('salary_down');
     (CONTENT().ENDINGS || []).forEach(e => { if (e.cond(s)) add('end_' + e.id); });
+    return fresh;
   }
 
   /* ---------- 存档 ---------- */
