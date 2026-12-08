@@ -22,7 +22,7 @@
   const CONTENT = () => global.HK_CONTENT;
 
   const GRADE_TABLE = [
-    [90, 'A++'], [84, 'A+'], [74, 'A'], [67, 'B+'], [60, 'B'], [52, 'C+'], [0, 'C']
+    [85, 'A++'], [80, 'A+'], [74, 'A'], [66, 'B+'], [60, 'B'], [52, 'C+'], [0, 'C']
   ];
   function gradeOf(score) {
     for (const [min, g] of GRADE_TABLE) if (score >= min) return g;
@@ -367,25 +367,29 @@
   }
 
   function calcScore(s) {
-    let sc = 15;
-    sc += clamp((s.four - 5) / 17, 0, 1) * 17;
-    sc += clamp((s.cmi - 0.7) / 0.6, 0, 1) * 15;
-    sc += clamp((46 - s.ddd) / 12, 0, 1) * 12;
-    sc += clamp((s.serviceRatio - 18) / 13, 0, 1) * 8;
-    sc += clamp((s.margin + 0.05) / 0.11, 0, 1) * 10;
-    sc += clamp((11 - s.alos) / 4.5, 0, 1) * 6;
-    sc += clamp((s.patSat - 62) / 24, 0, 1) * 10;
-    sc += clamp((s.staffSat - 45) / 28, 0, 1) * 9;
-    sc += clamp((s.comp - 50) / 30, 0, 1) * 6;
-    sc += clamp((s.rep - 50) / 28, 0, 1) * 5;
-    const specCount = Object.keys(s.spec || {}).length;
-    const rScore = (s.research && s.research.score) || 0;
-    sc += clamp(specCount / 4, 0, 1) * 4;
-    sc += clamp(rScore / 120, 0, 1) * 4;
-    if (s.flags && s.flags.reviewPass) sc += 1;
+    // 各项得分累加，最后按权重总和归一化到 100：
+    // 任何一项没拿满，总分就到不了 100
+    let got = 0, max = 0;
+    const add = (ratio, weight) => { got += clamp(ratio, 0, 1) * weight; max += weight; };
+
+    add(1, 15);                                                    // 基础分
+    add((s.four - 5) / 17, 17);                                    // 四级手术占比
+    add((s.cmi - 0.7) / 0.6, 15);                                  // CMI
+    add((46 - s.ddd) / 12, 12);                                    // DDDs
+    add((s.serviceRatio - 18) / 13, 8);                            // 医疗服务收入占比
+    add((s.margin + 0.05) / 0.11, 10);                             // 医疗盈余率
+    add((11 - s.alos) / 4.5, 6);                                   // 平均住院日
+    add((s.patSat - 62) / 24, 10);                                 // 患者满意度
+    add((s.staffSat - 45) / 28, 9);                                // 员工满意度
+    add((s.comp - 50) / 30, 6);                                    // 合规
+    add((s.rep - 50) / 28, 5);                                     // 声誉
+    add(Object.keys(s.spec || {}).length / 4, 4);                  // 重点专科
+    add(((s.research && s.research.score) || 0) / 120, 4);         // 科研
+
+    let sc = max > 0 ? (got / max) * 100 : 0;
+    if (s.flags && s.flags.reviewPass) sc += (1 / max) * 100;      // 复评通过 +1 分（按同比例）
     return clamp(sc, 0, 100);
   }
-
   /* ---------- 年度 ---------- */
   function annualSettle(s, report) {
     const year = Math.floor((s.week - 1) / 52);
@@ -778,7 +782,7 @@
     else if (s.week > 156) {
       const g = s.gradeScore;
       // A++ 优先走段位结局，不让特殊结局盖掉顶级评价
-      if (g < 90) {
+      if (g < 85) {
         const hit = (CONTENT().ENDINGS || []).find(e => e.cond(s));
         if (hit) {
           const txt = typeof hit.text === 'function' ? hit.text(s) : hit.text;
@@ -787,12 +791,12 @@
         }
       }
       let tail;
-      if (g >= 91) tail = '交接那天，市卫健委把「全市公立医院高质量发展示范单位」的牌子钉在了门诊大厅。三年，国考从 C 走到 A++——四级手术、CMI、患者满意度，每一项都写在述职报告的第三页。\n\n新院长是隔壁中心医院调来的，见面第一句话：「这摊子我可不敢乱动。」\n\n老周在食堂碰到你，难得没抱怨，只说：「今天的红烧肉，终于不柴了。」';
-      else if (g >= 84) tail = '三年后，申州市第一人民医院在省里的排名从第 18 位挪到了第 9 位。国考 A+，不算顶尖，但在省内拿得出手。\n\n你走那天，人事科的小姑娘抱着纸箱送你到楼下，说：「院长，您下次回来，食堂应该还是那几样。」\n\n你笑了笑，没告诉她，你其实挺想念那碗面。';
+      if (g >= 85) tail = '交接那天，市卫健委把「全市公立医院高质量发展示范单位」的牌子钉在了门诊大厅。三年，国考从 C 走到 A++——四级手术、CMI、患者满意度，每一项都写在述职报告的第三页。\n\n新院长是隔壁中心医院调来的，见面第一句话：「这摊子我可不敢乱动。」\n\n老周在食堂碰到你，难得没抱怨，只说：「今天的红烧肉，终于不柴了。」';
+      else if (g >= 80) tail = '三年后，申州市第一人民医院在省里的排名从第 18 位挪到了第 9 位。国考 A+，不算顶尖，但在省内拿得出手。\n\n你走那天，人事科的小姑娘抱着纸箱送你到楼下，说：「院长，您下次回来，食堂应该还是那几样。」\n\n你笑了笑，没告诉她，你其实挺想念那碗面。';
       else if (g >= 74) tail = '国考 A，比三年前高了一档。床位使用率、四级手术、CMI 都往上走了一点，财务没崩，人也没跑。\n\n交接材料写了 40 页，最后一句是：「建议下一任继续推进学科建设。」\n\n你后来听说，新院长上任第一个月就砍掉了两个在建项目。你没什么反应，只是把材料从电脑里删了。';
       else if (g >= 67) tail = '国考 ' + s.grade + '。三年的账算下来，医院没退步，也没怎么进步。该有的都有，该缺的还缺。\n\n老院长在退休群里发了条消息：「小同志辛苦了，这摊子不好接。」\n\n你回了个「应该的」，然后发现群里 30 个人，只有他一个人说话。';
       else tail = '国考 ' + s.grade + '。三年任期结束，医院的数字和当初几乎一样——病床还是那些病床，人还是那些人，问题还是那些问题。\n\n交接会上，主持的副主任念完你的述职，抬头问：「就这些？」\n\n你说：「就这些。」\n\n散会时，走廊里的灯坏了一盏，没人报修。';
-      const lead = g >= 91 ? '你交出了这家医院。' : '你交出了这家医院。它比三年前好了一点，也可能没有。';
+      const lead = g >= 85 ? '你交出了这家医院。' : '你交出了这家医院。它比三年前好了一点，也可能没有。';
       s.over = { type: 'finish', title: '三年任期结束', text: lead + '\n\n' + tail };
     }
   }
@@ -813,8 +817,8 @@
     if (s.staffSat >= 75) add('staff_75');
     if (s.patSat >= 90) add('pat_90');
     if (s.comp >= 90) add('comp_90');
-    if (s.gradeScore >= 55) add('grade_b');
-    if (s.gradeScore >= 70) add('grade_a');
+    if (s.gradeScore >= 60) add('grade_b');
+    if (s.gradeScore >= 74) add('grade_a');
     if (s.stats.passed > 0) add('fly_pass');
     if (s.buildings.research) add('research');
     if (s.buildings.maternal) add('maternal');
@@ -827,7 +831,7 @@
     if (s.comp < 20) add('insurance_fail');
     if (s.rep < 20) add('rep_20');
     if (s.docs < 150) add('docs_150');
-    if (s.gradeScore >= 91) add('grade_aplus');
+    if (s.gradeScore >= 85) add('grade_aplus');
     if (['research', 'maternal', 'cancer', 'rehab', 'international', 'robot'].every(id => s.buildings[id])) add('all_buildings');
     if (s.group && s.group.tier >= 3) add('group3');
     if (Object.keys(s.spec || {}).length >= 5) add('specialty_5');
