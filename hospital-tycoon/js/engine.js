@@ -230,7 +230,7 @@
     s.caseBonus.sat *= 0.85;
 
     const staffTarget = clamp(52 + (s.flags.salaryRaise || 0) * 8 + (s.comp - 60) * 0.1 + (10 - s.alos) * 1.2
-      - Math.min(6, s.week / 26) - (s.flags.material ? 6 : 0) + (((CONTENT().GROUP[(s.group && s.group.tier) || 0] || {}).staff) || 0), 20, 99);
+      - Math.min(4, s.week / 40) - (s.flags.material ? 5 : 0) + (((CONTENT().GROUP[(s.group && s.group.tier) || 0] || {}).staff) || 0), 20, 99);
     s.staffSat = clamp(s.staffSat + (staffTarget - s.staffSat) * 0.1 + t.mul.sat * 0.5, 20, 99);
 
     s.rep = clamp(s.rep + (65 - s.rep) * 0.045 + (s.patSat - 75) * 0.02, 10, 99);
@@ -690,7 +690,7 @@
 
   function raiseSalary(s) {
     const lv = (s.flags.salaryRaise || 0) + 1;
-    if (lv > 3) return { ok: false, msg: '已到上限' };
+    if (lv > 4) return { ok: false, msg: '已到上限' };
     s.flags.salaryRaise = lv;
     s.staffSat = clamp(s.staffSat + 6, 0, 99);
     return { ok: true, msg: `绩效总量上调 ${lv * 5}%` };
