@@ -80,6 +80,7 @@
         else if (demo === 'buildrobot') this.openBuilding('robot');
         else if (demo === 'buildrobotkit') { this.state.flags.robot = 1; this.openBuilding('robot'); }
         else if (demo === 'staff') { this.switchView('staff'); }
+        else if (demo === 'hire') { this.switchView('staff'); this.openHire('doc', 10); }
         else if (demo === 'fire') { this.switchView('staff'); this.openFire(); }
         else if (demo === 'robotmap') { this.state.buildings.robot = 1; this.scene.state = this.state; this.scene.draw(); }
         else if (demo === 'firedoc') { this.switchView('staff'); this.openFireDept(); }
@@ -344,21 +345,39 @@
 
     openHire(kind, n) {
       const s = this.state;
+      const unit = (nn) => nn >= 10 ? 18 : nn >= 5 ? 19 : 20;
+      const fee = (nn) => Math.round(nn * unit(nn));
       const rows = D.DEPTS.filter(d => d.cat !== '平台')
-        .map(d => ({ d, st: s.depts[d.id], ratio: s.depts[d.id].docs / d.docs }))
-        .sort((a, b) => a.ratio - b.ratio)
-        .slice(0, 12)
-        .map(({ d, st }) => {
-          const gap = Math.round(d.docs - st.docs);
-          return '<button class="optbtn" onclick="HK_UI.assignHire(\'doc\',' + n + ',\'' + d.id + '\')">' +
-            '<div class="t"><span>' + d.name + '</span><span class="fx">' + (gap > 0 ? '缺 ' + gap + ' 人' : '超编 ' + Math.abs(gap)) + '</span></div>' +
-            '<div class="d">当前 ' + st.docs + ' 人 / 基准 ' + d.docs + ' 人</div></button>';
+        .map(d => {
+          const st = s.depts[d.id];
+          const ratio = st.docs / d.docs;
+          const dm = 0.55 + 0.45 * Math.pow(ratio, 0.72);
+          const gap = Math.max(0, Math.round(d.docs - st.docs));
+          return { d, st, ratio, dm, gap };
+        })
+        .sort((a, b) => a.ratio - b.ratio || b.d.docs - a.d.docs)
+        .map(({ d, st, ratio, dm, gap }) => {
+          return '<div class="hire-row">' +
+            '<div class="hire-head"><span>' + d.name + '</span><b>' + st.docs + ' / ' + d.docs + ' 人</b></div>' +
+            '<div class="hire-meta">产出系数 ' + dm.toFixed(2) + ' · 达基准 ' + Math.round(ratio * 100) + '%</div>' +
+            '<div class="hire-btns">' +
+            (gap > 0 ? '<button class="btn sm orange" onclick="HK_UI.hireTo(\'' + d.id + '\',' + gap + ')">补 ' + gap + ' 人 · ' + fee(gap) + ' 万</button>' : '') +
+            '<button class="btn sm ghost" onclick="HK_UI.hireTo(\'' + d.id + '\',5)">+5 · ' + fee(5) + ' 万</button>' +
+            '<button class="btn sm ghost" onclick="HK_UI.hireTo(\'' + d.id + '\',10)">+10 · ' + fee(10) + ' 万</button>' +
+            '</div></div>';
         }).join('');
       this.openSheet('<span class="kicker blue">招聘 · 医生</span>' +
-        '<div class="sheet-title mt8">' + n + ' 名医生分到哪？</div>' +
-        '<div class="sheet-sub">科室医生越接近基准，边际产出越低。补短板，还是强优势？</div>' + rows);
+        '<div class="sheet-title mt8">招到哪个科室？</div>' +
+        '<div class="sheet-sub">按缺人程度排序。系数越接近 1.0，说明这个科室越接近满编；超过 1.0 之后边际产出下降。</div>' +
+        '<div class="mt12">' + rows + '</div>' +
+        '<div class="small muted mt12">单价随批量递减：1 人 20 万、5 人 19 万/人、10 人 18 万/人。</div>');
     },
 
+    hireTo(deptId, n) {
+      const r = E.hire(this.state, 'doc', n, deptId);
+      this.toast(r.msg);
+      if (r.ok) { this.afterChange(); this.openHire('doc', n); }
+    },
     assignHire(kind, n, deptId) {
       const r = E.hire(this.state, kind, n, deptId);
       this.toast(r.msg);

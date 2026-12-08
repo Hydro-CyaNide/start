@@ -612,8 +612,12 @@
   }
 
   function hire(s, kind, n, deptId) {
-    const cost = kind === 'doc' ? 18 : kind === 'tech' ? 10 : kind === 'pharm' ? 8 : 8;
-    const total = cost * n;
+    let unit;
+    if (kind === 'doc') unit = n >= 10 ? 18 : n >= 5 ? 19 : 20;
+    else if (kind === 'nurse') unit = n >= 20 ? 8 : n >= 10 ? 8.5 : 9;
+    else if (kind === 'tech') unit = n >= 10 ? 9 : n >= 5 ? 10 : 11;
+    else unit = n >= 10 ? 7 : n >= 5 ? 8 : 9;
+    const total = Math.round(unit * n);
     if (s.money < total) return { ok: false, msg: '资金不足' };
     s.money -= total;
     if (kind === 'doc') {
