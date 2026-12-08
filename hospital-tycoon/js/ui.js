@@ -979,7 +979,7 @@
       }).join('');
       this.openSheet('<span class="kicker blue">重点专科</span>' +
         '<div class="sheet-title mt8">' + d.name + ' · 学科评分 ' + score + '</div>' +
-        '<div class="sheet-sub">CMI ' + parts.cmi + ' · 四级 ' + parts.four + ' · 科研 ' + parts.research + ' · 人才 ' + parts.talent + ' · 合计 ' + parts.total + '。申报占 3 名专家，当前空闲 ' + E.expertFree(s) + '。</div>' + rows);
+        '<div class="sheet-sub">CMI ' + parts.cmi + ' · 四级 ' + parts.four + ' · 科研 ' + parts.research + ' · 人才 ' + parts.talent + ' · 合计 ' + parts.total + '。申报占 5 名专家，当前空闲 ' + E.expertFree(s) + '。</div>' + rows);
     },
 
     doSpecialty(id, level) {

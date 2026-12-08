@@ -655,7 +655,7 @@
     // —— 段位 ——
     { id:'grade_b', name:'国考 B', desc:'国考段位升到 B' },
     { id:'grade_a', name:'国考 A', desc:'国考段位升到 A' },
-    { id:'grade_aplus', name:'国考 A+', desc:'国考段位升到 A+' },
+    { id:'grade_aplus', name:'国考 A++', desc:'国考段位升到 A++' },
 
     // —— 建筑与技术 ——
     { id:'research', name:'科研楼', desc:'建成科研教学楼' },
@@ -667,7 +667,7 @@
     // —— 系统 ——
     { id:'group3', name:'深度托管', desc:'医疗集团开到深度托管' },
     { id:'specialty_5', name:'专科成群', desc:'建成 5 个重点专科' },
-    { id:'research_100', name:'学术高地', desc:'科研分达到 100' },
+    { id:'research_100', name:'科研满分', desc:'科研分达到 100' },
     { id:'money_5000', name:'家底厚了', desc:'资金达到 5000 万' },
     { id:'zero_debt', name:'无债一身轻', desc:'还清全部债务' },
 
