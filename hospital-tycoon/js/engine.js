@@ -629,6 +629,16 @@
     if (s.flags.bedBan && ['maternal', 'rehab', 'cancer'].includes(id)) {
       return { ok: false, msg: '国考连续 C，新增床位暂停审批' };
     }
+    const REQ = {
+      research: { ok: st => st.research && st.research.score >= 10, msg: '科研分需达 10' },
+      international: { ok: st => st.rep >= 62, msg: '声誉需达 62' },
+      robot: { ok: st => st.four >= 12.8, msg: '四级手术占比需达 12.8%' },
+      maternal: { ok: st => st.patSat >= 76, msg: '患者满意度需达 76' },
+      cancer: { ok: st => st.cmi >= 0.92, msg: 'CMI 需达 0.92' },
+      rehab: { ok: st => st.alos <= 9, msg: '平均住院日需 ≤ 9 天' }
+    };
+    const req = REQ[id];
+    if (req && !req.ok(s)) return { ok: false, msg: '审批未通过：' + req.msg };
     let price = b.cost;
     if (id === 'robot' && s.flags.robot) price = 1800;
     if (s.money < price) return { ok: false, msg: '资金不足' };
