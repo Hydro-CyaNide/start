@@ -67,6 +67,7 @@
         else if (demo === 'fast') this.fastForward(10);
         else if (demo === 'fastconfirm') this.confirmFast();
         else if (demo === 'ruinwarn') { this.state.money = -680; this.state.flags.ruinWarn = 6; this.renderHUD(); }
+        else if (demo === 'hud20') { for (var hi = 0; hi < 20; hi++) { E.advance(this.state, 'normal'); this.state.pendingEvent = null; E.resolveCase(this.state, (this.state.cases[0] || {}).uid, 0); } this.renderHUD(); }
         else if (demo === 'research') this.openResearch();
         else if (demo === 'group') this.openGroup();
         else if (demo === 'specialty') this.openSpecialty('cardio');
@@ -124,6 +125,18 @@
         '<span class="chip ' + (s.comp < 40 ? 'warn' : 'ok') + '"><i>合规</i><b>' + Math.round(s.comp) + '</b></span>'
       ];
       $('#hud-chips').innerHTML = chips.join('');
+      const hs = document.getElementById('hud-staff');
+      if (hs) {
+        hs.classList.toggle('warn', s.staffSat < 55);
+        const b = hs.querySelector('b');
+        if (b) b.textContent = Math.round(s.staffSat);
+      }
+      const hp = document.getElementById('hud-pat');
+      if (hp) {
+        hp.classList.toggle('warn', s.patSat < 72);
+        const b = hp.querySelector('b');
+        if (b) b.textContent = Math.round(s.patSat);
+      }
 
       const alertEl = document.getElementById('hud-alert');
       if (alertEl) {
