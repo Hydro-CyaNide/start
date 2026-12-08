@@ -70,7 +70,8 @@
       bm *= 0.8 + 0.2 * nr;
     }
     const repM = clamp(0.78 + s.rep / 300 + s.patSat / 1200, 0.7, 1.35);
-    const focusM = st.focus ? 1.08 : 1;
+    const focusCount = Object.keys(s.depts).filter(k => s.depts[k] && s.depts[k].focus).length;
+    const focusM = st.focus ? 1.08 : (focusCount ? 0.98 : 1);
     const specRev = (s.spec && s.spec[d.id]) || 0;
     let bMul = 1;
     if (d.id === 'onco' && s.buildings.cancer) bMul *= 1.18;
@@ -743,8 +744,13 @@
 
   function toggleFocus(s, id) {
     const st = s.depts[id];
-    if (!st) return;
+    if (!st) return { ok: false };
+    if (!st.focus) {
+      const n = Object.keys(s.depts).filter(k => s.depts[k] && s.depts[k].focus).length;
+      if (n >= 3) return { ok: false, msg: '最多同时设 3 个重点发展科室' };
+    }
     st.focus = st.focus ? 0 : 1;
+    return { ok: true, msg: st.focus ? '已设为重点发展（其它科室产出 -2%）' : '已取消重点发展' };
   }
 
   /* ---------- 结局 ---------- */

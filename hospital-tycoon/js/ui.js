@@ -293,7 +293,8 @@
       if (r.ok) { this.afterChange(); this.openDept(id); }
     },
     focus(id) {
-      E.toggleFocus(this.state, id);
+      const r = E.toggleFocus(this.state, id);
+      if (r && r.msg) this.toast(r.msg);
       this.afterChange();
       this.openDept(id);
     },
