@@ -455,8 +455,10 @@
         this.metricRow('平均住院日', s.alos.toFixed(1) + ' 天', (14 - s.alos) / 8 * 100, '≤ 8 天', s.alos <= 8, true) +
         this.metricRow('患者满意度', Math.round(s.patSat) + '', s.patSat, '≥ 90', s.patSat >= 90) +
         this.metricRow('员工满意度', Math.round(s.staffSat) + '', s.staffSat, '≥ 80', s.staffSat >= 80) +
-        this.metricRow('声誉', Math.round(s.rep) + '', s.rep, '≥ 78', s.rep >= 78) +
         '</div>' +
+        '<div class="card mt12"><div class="split"><span class="small muted">社会声誉</span><b class="' + (s.rep < 60 ? 'down' : '') + '">' + Math.round(s.rep) + '<small class="muted" style="font-weight:500"> / 100</small></b></div>' +
+        '<div class="bar mt8"><i style="width:' + Math.min(100, s.rep) + '%;background:' + (s.rep < 60 ? 'var(--red)' : s.rep < 78 ? 'var(--warn)' : 'var(--green)') + '"></i></div>' +
+        '<div class="small muted mt8">声誉乘在科室产出上（62 分约 +5%，95 分约 +16%），也影响患者满意度目标。每周向 65 回归，靠病例和事件维护。</div></div>' +
         '<div class="card mt12"><div class="split"><span class="small muted">医保总额执行</span><b class="' + (insPct > 100 ? 'down' : '') + '">' + insPct.toFixed(0) + '%</b></div>' +
         '<div class="bar mt8"><i style="width:' + Math.min(100, insPct) + '%;background:' + (insPct > 95 ? 'var(--red)' : insPct > 80 ? 'var(--warn)' : 'var(--green)') + '"></i></div>' +
         '<div class="small muted mt8">已用 ' + fmt(s.insuranceUsed) + ' 万 / 预算 ' + fmt(s.insuranceBudget) + ' 万（按周进度折算）</div></div>' +
