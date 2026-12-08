@@ -548,6 +548,17 @@
     if (eff.nurses) s.nurses = Math.max(50, s.nurses + eff.nurses);
     if (eff.alos) s.alos = clamp(s.alos + eff.alos, 3, 18);
     if (eff.daycase) s.flags.daycase = 1;
+    if (eff.deptLevel) {
+      const cands = DATA().DEPTS.filter(d => d.cat !== '平台' && (!eff.dept || d.id === eff.dept) && s.depts[d.id] && s.depts[d.id].level < 5);
+      if (cands.length) {
+        const d = cands[0];
+        const st = s.depts[d.id];
+        st.level += eff.deptLevel;
+        const add = 4 + st.level * 2;
+        st.docs += add;
+        s.docs += add;
+      }
+    }
   }
 
   /* ---------- 病例 ---------- */

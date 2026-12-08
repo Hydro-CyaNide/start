@@ -377,7 +377,7 @@
       text:'一位做电生理的教授，在美国待了 15 年，想回来。开价：年薪 150 万 + 实验室 500 万。',
       who:'人事科 · 小周',
       options:[
-        { label:'全职引进', desc:'贵，但能点亮一个亚专科', eff:{ money:-650, four:2.5, rep:4, cmi:0.03, docs:3, experts:1 } },
+        { label:'全职引进', desc:'贵，但能点亮一个亚专科', eff:{ money:-650, four:2.5, rep:4, cmi:0.03, docs:3, experts:1, deptLevel:1, dept:'cardio' } },
         { label:'柔性引进，每年 3 个月', desc:'性价比高', eff:{ money:-150, four:1, rep:2 } },
         { label:'婉拒', desc:'养不起', eff:{ staff:0 } }
       ] },
