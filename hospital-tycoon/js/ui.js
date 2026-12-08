@@ -771,8 +771,8 @@
         '<div class="ending-stats">' +
         '<div class="ending-stat"><div class="l">最终国考</div><div class="v">' + s.grade + '</div></div>' +
         '<div class="ending-stat"><div class="l">资金</div><div class="v">' + fmt(s.money) + ' 万</div></div>' +
-        '<div class="ending-stat"><div class="l">四级手术</div><div class="v">' + s.four.toFixed(1) + '%</div></div>' +
-        '<div class="ending-stat"><div class="l">员工满意度</div><div class="v">' + Math.round(s.staffSat) + '</div></div>' +
+        '<div class="ending-stat"><div class="l">声誉</div><div class="v">' + Math.round(s.rep) + '</div></div>' +
+        '<div class="ending-stat"><div class="l">患者满意度</div><div class="v">' + Math.round(s.patSat) + '</div></div>' +
         '</div>' +
         '<button class="btn block mt8" onclick="HK_UI.confirmEndingRestart()">再来一任</button>' +
         '<button class="btn ghost block mt8" onclick="HK_UI.closeModal()">看看这家医院</button>';
