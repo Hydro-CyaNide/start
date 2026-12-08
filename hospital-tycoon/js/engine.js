@@ -953,6 +953,7 @@
   function caseLoad(o, isFour) {
     if (!o) return 0;
     if (o.k === 'ref') return 0;
+    if (typeof o.load === 'number') return o.load;
     return isFour ? 0.06 : 0.03;
   }
 

@@ -311,8 +311,8 @@
     { id:'dissection', dept:'vasc', dx:'急性主动脉夹层（Stanford A 型）', drg:'循环系统 · 主动脉替换', weight:4.2, cost:11.2, rev:12.5, los:12, risk:0.14, four:true,
       note:'56 岁男性，突发撕裂样胸痛 3 小时，CTA 示升主动脉夹层。',
       options:[
-        { k:'op', label:'急诊孙氏手术', desc:'深低温停循环，8 小时', rev:12.5, cost:11.2, risk:0.14, cmi:0.15, sat:2 },
-        { k:'med', label:'保守治疗，转诊', desc:'24 小时内死亡率 50%', rev:0.7, cost:0.4, risk:0.20, cmi:-0.02, sat:-3 },
+        { k:'op', label:'急诊孙氏手术', desc:'深低温停循环，8 小时', rev:12.5, cost:11.2, risk:0.14, cmi:0.15, sat:2, load:0.12 },
+        { k:'med', label:'保守治疗，转诊', desc:'24 小时内死亡率 50%', rev:0.7, cost:0.4, risk:0.20, cmi:-0.02, sat:-3, load:0.02 },
         { k:'ref', label:'转上级医院', desc:'路上可能出事', rev:0, cost:0, risk:0, rep:-5, sat:-6 }
       ] },
 
@@ -375,8 +375,8 @@
     { id:'polytrauma', dept:'emergency', dx:'严重多发伤合并失血性休克', drg:'创伤 · 损害控制手术', weight:4.0, cost:13.4, rev:16.2, los:22, risk:0.18, four:true,
       note:'28 岁男性，车祸伤，脾破裂 + 骨盆骨折 + 失血性休克，入院血压 70/40。',
       options:[
-        { k:'damage', label:'损害控制手术 + ICU + 二期确定性手术', desc:'先保命', rev:16.2, cost:13.4, risk:0.18, cmi:0.16, sat:2 },
-        { k:'resus', label:'仅保守复苏', desc:'转运风险极高', rev:5.2, cost:3.2, risk:0.26, cmi:0.02, sat:-1 },
+        { k:'damage', label:'损害控制手术 + ICU + 二期确定性手术', desc:'先保命', rev:16.2, cost:13.4, risk:0.18, cmi:0.16, sat:2, load:0.13 },
+        { k:'resus', label:'仅保守复苏', desc:'转运风险极高', rev:5.2, cost:3.2, risk:0.26, cmi:0.02, sat:-1, load:0.03 },
         { k:'ref', label:'转诊', desc:'建议转创伤中心', rev:0, cost:0, risk:0, rep:-6, sat:-6 }
       ] },
 
@@ -415,8 +415,8 @@
     { id:'gastricca', req:'cancer', dept:'onco', dx:'晚期胃癌（腹膜转移）', drg:'肿瘤 · 胃癌化疗', weight:1.9, cost:3.6, rev:4.6, los:6, risk:0.05, four:false,
       note:'64 岁男性，胃癌术后 2 年复发，腹膜转移，腹水。',
       options:[
-        { k:'chemo', label:'化疗 + 腹腔灌注', desc:'积极，副作用大', rev:4.6, cost:3.6, risk:0.05, cmi:0.05, sat:1 },
-        { k:'support', label:'最佳支持治疗', desc:'舒缓，不延长生存', rev:2.0, cost:1.2, risk:0.03, cmi:0.01, sat:2 },
+        { k:'chemo', label:'化疗 + 腹腔灌注', desc:'积极，副作用大', rev:4.6, cost:3.6, risk:0.05, cmi:0.05, sat:1, load:0.03 },
+        { k:'support', label:'最佳支持治疗', desc:'舒缓，不延长生存', rev:2.0, cost:1.2, risk:0.03, cmi:0.01, sat:2, load:0.01 },
         { k:'ref', label:'转诊', desc:'建议转肿瘤专科', rev:0, cost:0, risk:0, rep:-4, sat:-5 }
       ] },
 
@@ -527,39 +527,39 @@
     { id:'cabg', dept:'cts', dx:'冠心病（冠脉搭桥）', drg:'循环系统 · 冠状动脉旁路移植', weight:3.4, cost:10.2, rev:11.5, los:12, risk:0.08, four:true,
       note:'63 岁男性，三支病变，左主干狭窄 80%，不适合介入。',
       options:[
-        { k:'onpump', label:'体外循环下搭桥', desc:'经典，创伤大', rev:11.5, cost:10.2, risk:0.08, cmi:0.12, sat:1 },
-        { k:'offpump', label:'非体外循环搭桥', desc:'创伤小，技术要求高', rev:12.2, cost:10.8, risk:0.06, cmi:0.13, sat:2 },
+        { k:'onpump', label:'体外循环下搭桥', desc:'经典，创伤大', rev:11.5, cost:10.2, risk:0.08, cmi:0.12, sat:1, load:0.11 },
+        { k:'offpump', label:'非体外循环搭桥', desc:'创伤小，技术要求高', rev:12.2, cost:10.8, risk:0.06, cmi:0.13, sat:2, load:0.09 },
         { k:'ref', label:'转诊', desc:'建议转心脏中心', rev:0, cost:0, risk:0, rep:-6, sat:-6 }
       ] },
 
     { id:'ectopic', dept:'obgyn', dx:'宫外孕（输卵管妊娠破裂）', drg:'妇科 · 异位妊娠手术', weight:1.5, cost:1.8, rev:2.8, los:5, risk:0.05, four:false,
       note:'27 岁女性，停经 45 天，突发下腹痛，血压 90/60，后穹窿穿刺抽出不凝血。',
       options:[
-        { k:'lap', label:'急诊腹腔镜手术', desc:'快，需夜间加台', rev:3.0, cost:1.8, risk:0.05, cmi:0.03, sat:2 },
-        { k:'mtx', label:'药物保守（甲氨蝶呤）', desc:'仅适用于未破裂', rev:1.5, cost:0.8, risk:0.09, cmi:0.01, sat:1 },
+        { k:'lap', label:'急诊腹腔镜手术', desc:'快，需夜间加台', rev:3.0, cost:1.8, risk:0.05, cmi:0.03, sat:2, load:0.05 },
+        { k:'mtx', label:'药物保守（甲氨蝶呤）', desc:'仅适用于未破裂', rev:1.5, cost:0.8, risk:0.09, cmi:0.01, sat:1, load:0.01 },
         { k:'ref', label:'转诊', desc:'建议转上级医院', rev:0, cost:0, risk:0, rep:-4, sat:-5 }
       ] },
 
     { id:'cholecystitis', dept:'gs', dx:'急性结石性胆囊炎', drg:'消化系统 · 腹腔镜胆囊切除', weight:1.4, cost:1.8, rev:2.4, los:4, risk:0.03, four:false,
       note:'52 岁女性，右上腹痛 2 天，Murphy 征阳性，超声示胆囊壁增厚 5mm。',
       options:[
-        { k:'lap', label:'腹腔镜胆囊切除', desc:'首选，48 小时内手术', rev:2.4, cost:1.8, risk:0.03, cmi:0.02, sat:2 },
-        { k:'cons', label:'抗感染 + 择期手术', desc:'稳，但可能复发', rev:1.4, cost:0.8, risk:0.05, cmi:0.01, sat:1 },
+        { k:'lap', label:'腹腔镜胆囊切除', desc:'首选，48 小时内手术', rev:2.4, cost:1.8, risk:0.03, cmi:0.02, sat:2, load:0.05 },
+        { k:'cons', label:'抗感染 + 择期手术', desc:'稳，但可能复发', rev:1.4, cost:0.8, risk:0.05, cmi:0.01, sat:1, load:0.015 },
         { k:'ref', label:'转诊', desc:'建议转上级医院', rev:0, cost:0, risk:0, rep:-3, sat:-4 }
       ] },
     { id:'robotic_whipple', req:'robot', dept:'gs', dx:'胰头癌（机器人辅助切除）', drg:'消化系统 · 胰十二指肠切除', weight:3.6, cost:11.5, rev:12.8, los:15, risk:0.10, four:true,
       note:'58 岁男性，胰头占位 3cm，无血管侵犯。',
       options:[
-        { k:'robot', label:'机器人辅助胰十二指肠切除', desc:'出血少，住院日短', rev:12.8, cost:11.5, risk:0.10, cmi:0.13, sat:2 },
-        { k:'open', label:'开腹手术', desc:'稳妥，创伤大', rev:11.7, cost:10.8, risk:0.12, cmi:0.10, sat:1 },
+        { k:'robot', label:'机器人辅助胰十二指肠切除', desc:'出血少，住院日短', rev:12.8, cost:11.5, risk:0.10, cmi:0.13, sat:2, load:0.09 },
+        { k:'open', label:'开腹手术', desc:'稳妥，创伤大', rev:11.7, cost:10.8, risk:0.12, cmi:0.10, sat:1, load:0.12 },
         { k:'ref', label:'转诊', desc:'建议转肝胆胰中心', rev:0, cost:0, risk:0, rep:-5, sat:-6 }
       ] },
 
     { id:'robotic_lung', req:'robot', dept:'cts', dx:'右肺中叶腺癌（机器人辅助肺叶切除）', drg:'呼吸系统 · 胸腔镜肺叶切除', weight:2.9, cost:8.5, rev:9.8, los:7, risk:0.05, four:true,
       note:'61 岁男性，体检发现 2.2cm 结节，肺功能可耐受。',
       options:[
-        { k:'robot', label:'机器人辅助肺叶切除', desc:'淋巴结清扫更精细', rev:9.8, cost:8.5, risk:0.05, cmi:0.10, sat:2 },
-        { k:'vats', label:'胸腔镜肺叶切除', desc:'便宜，视野受限', rev:8.5, cost:7.2, risk:0.06, cmi:0.06, sat:1 },
+        { k:'robot', label:'机器人辅助肺叶切除', desc:'淋巴结清扫更精细', rev:9.8, cost:8.5, risk:0.05, cmi:0.10, sat:2, load:0.06 },
+        { k:'vats', label:'胸腔镜肺叶切除', desc:'便宜，视野受限', rev:8.5, cost:7.2, risk:0.06, cmi:0.06, sat:1, load:0.07 },
         { k:'ref', label:'转诊', desc:'建议转胸外科中心', rev:0, cost:0, risk:0, rep:-5, sat:-6 }
       ] },
 
