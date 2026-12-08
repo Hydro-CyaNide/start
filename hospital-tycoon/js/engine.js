@@ -809,7 +809,7 @@
     const fresh = [];
     const add = id => { if (!has(id)) { s.achievements.push(id); fresh.push(id); } };
     if ((s.stats.cases || 0) > 0) add('first_case');
-    if (s.four >= 10) add('four_10');
+    if (s.four >= 15) add('four_15');
     if (s.four >= 20) add('four_20');
     if (s.ddd <= 40) add('ddd_40');
     if (s.ddd <= 35) add('ddd_35');
