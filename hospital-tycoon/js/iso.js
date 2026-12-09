@@ -1,4 +1,4 @@
-﻿/* =========================================================
+/* =========================================================
    仁心与 KPI — 等距院区渲染 v2
    ========================================================= */
 (function (global) {
@@ -169,11 +169,15 @@
       if (this._staticDirty || !this._off) this.rebuildStatic();
       ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
       ctx.clearRect(0, 0, this.cssW, this.cssH);
-      if (this._off) ctx.drawImage(this._off, 0, 0, this.cssW, this.cssH);
 
       const people = this.people.map(p => { const pos = this.personPos(p); return { d: pos.x + pos.y, p, pos }; });
-      people.sort((a, b) => a.d - b.d);
-      people.forEach(it => this.drawPerson(it.pos, it.p));
+      const back = people.filter(it => it.pos.y < 4.2);
+      const front = people.filter(it => it.pos.y >= 4.2);
+      back.sort((a, b) => a.d - b.d);
+      front.sort((a, b) => a.d - b.d);
+      back.forEach(it => this.drawPerson(it.pos, it.p));
+      if (this._off) ctx.drawImage(this._off, 0, 0, this.cssW, this.cssH);
+      front.forEach(it => this.drawPerson(it.pos, it.p));
     },
 
     rebuildStatic() {
