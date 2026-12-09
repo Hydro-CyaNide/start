@@ -1018,9 +1018,9 @@
     async importCode() {
       const el = $('#code-in');
       if (!el || !el.value.trim()) { this.toast('先粘贴存档码'); return; }
-      if (!confirm('导入将覆盖当前进度，确定吗？')) return;
       try {
         const s = await E.decodeAny(el.value.trim());
+        if (!s || typeof s !== 'object' || !s.depts) throw new Error('存档内容不完整');
         this.state = s;
         this.save();
         this.closeSheet();
