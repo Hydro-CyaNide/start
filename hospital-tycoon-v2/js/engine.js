@@ -232,6 +232,12 @@
     s.serviceRatio = clamp(s.serviceRatio + (srTarget - s.serviceRatio) * 0.12, 15, 48);
 
     s.margin = rev > 0 ? profit / rev : 0;
+    // 贷款周息（V2）：只对新借的贷款计息，付不起就滚进本金
+    const wkInterest = weeklyInterest(s);
+    if (wkInterest > 0) {
+      if (s.money >= wkInterest) s.money -= wkInterest;
+      else s.debt += wkInterest;
+    }
 
     // 满意度：向目标值回归，而不是单调下滑
     const patTarget = clamp(74 + s.serviceRatio * 0.3 + (9 - s.alos) * 1.2 + (s.rep - 50) * 0.1 + s.caseBonus.sat * 0.1
@@ -914,6 +920,41 @@
     }
     return { ok: true, msg: '引进 ' + t.name + '：' + t.desc, talent: t };
   }
+
+  /* ---------- 贷款（V2） ---------- */
+  const BASE_DEBT = 30600;
+  function loanLimit(s) {
+    const bld = Object.keys(s.buildings || {}).filter(k => ['research','maternal','cancer','rehab','international','robot'].includes(k)).length;
+    return Math.round(5000 + (s.rep || 60) * 50 + bld * 600);
+  }
+  function loanUsed(s) { return Math.max(0, (s.debt || 0) - BASE_DEBT); }
+  function loanRate(s) {
+    let r = 0.08;
+    if (s.rep >= 80) r -= 0.02;
+    if (s.comp >= 80) r -= 0.01;
+    return Math.max(0.05, r);
+  }
+  function takeLoan(s, amount) {
+    const avail = loanLimit(s) - loanUsed(s);
+    if (amount > avail) return { ok: false, msg: '额度不足：最多还能借 ' + Math.round(avail) + ' 万' };
+    if (amount <= 0) return { ok: false, msg: '金额无效' };
+    s.debt = (s.debt || 0) + amount;
+    s.money += amount;
+    return { ok: true, msg: '借款 ' + Math.round(amount) + ' 万，当前负债 ' + Math.round(s.debt) + ' 万' };
+  }
+  function repayLoan(s, amount) {
+    if (amount <= 0) return { ok: false, msg: '金额无效' };
+    const used = loanUsed(s);
+    if (used <= 0) return { ok: false, msg: '没有可还的贷款' };
+    const pay = Math.min(amount, used);
+    if (s.money < pay) return { ok: false, msg: '资金不足' };
+    s.money -= pay;
+    s.debt -= pay;
+    return { ok: true, msg: '还款 ' + Math.round(pay) + ' 万，剩余负债 ' + Math.round(s.debt) + ' 万' };
+  }
+  function weeklyInterest(s) {
+    return Math.round(loanUsed(s) * loanRate(s) / 52);
+  }
   /* ---------- 存档 ---------- */
   function serialize(s) {
     const copy = JSON.parse(JSON.stringify(s));
@@ -1094,6 +1135,7 @@
     materialControl, raiseSalary, toggleFocus, calcScore, gradeOf, snapshot,
     serialize, deserialize, encode, decode, encodeShort, decodeAny, checkAchievements, genCases,
     leaderSlotsUsed, leaderResearchBonus, leaderCmiBonus, drawTalent, recruitTalent,
+    loanLimit, loanUsed, loanRate, takeLoan, repayLoan, weeklyInterest, BASE_DEBT,
     quarterCheck, autoPick, caseLoad,
     subjectScore, subjectParts, applySpecialty, startResearch, setGroupTier, groupTier, fire, lowerSalary,  expertTotal, expertUsed, expertFree, GROUP_EXPERTS,
     DEPT_UPGRADE, clamp, round

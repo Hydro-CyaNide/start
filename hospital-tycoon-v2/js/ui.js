@@ -864,6 +864,7 @@
         '<button class="menu-item" onclick="HK_UI.openAchievements()"><span><i class="ic">★</i>成就</span><span>' + s.achievements.length + ' / ' + C.ACHIEVEMENTS.length + '</span></button>' +
         '<button class="menu-item" onclick="HK_UI.confirmRestart()"><span><i class="ic">↺</i>重新开始</span><span>清空当前进度</span></button>' +
         '<button class="menu-item" onclick="HK_UI.openTalentMarket()"><span><i class="ic">🎓</i>人才市场</span><span>抽卡引进领军专家</span></button>' +
+        '<button class="menu-item" onclick="HK_UI.openLoan()"><span><i class="ic">🏦</i>银行贷款</span><span>借钱扩张，付利息</span></button>' +
         '<button class="menu-item" onclick="HK_UI.confirmSkipEnding()"><span><i class="ic">⏭</i>跳过看结局</span><span>以现有状态结算</span></button>' +
         '<button class="menu-item" onclick="HK_UI.openGuide()"><span><i class="ic">?</i>怎么玩</span><span>3 分钟上手</span></button>' +
         '<button class="menu-item" onclick="HK_UI.openAbout()"><span><i class="ic">i</i>关于</span><span>v1.0</span></button>' +
@@ -1069,6 +1070,35 @@
       const r = E.recruitTalent(this.state, tier);
       this.toast(r.msg);
       if (r.ok) { this.state._talentDraw = null; this.save(); this.openTalentMarket(); }
+    },
+
+    openLoan() {
+      const s = this.state;
+      const avail = Math.max(0, E.loanLimit(s) - E.loanUsed(s));
+      const rate = (E.loanRate(s) * 100).toFixed(0);
+      let html = '<div class="sheet-title">银行贷款</div>' +
+        '<div class="sheet-sub">额度按声誉和楼宇规模评估，年息 ' + rate + '%（声誉 80+、合规 80+ 会降息）。只对新借部分计息。</div>' +
+        '<div class="card mt12">' +
+        '<div class="split"><span class="small muted">可借额度</span><b>' + Math.round(avail) + ' 万</b></div>' +
+        '<div class="split mt8"><span class="small muted">已借</span><b>' + Math.round(E.loanUsed(s)) + ' 万</b></div>' +
+        '<div class="split mt8"><span class="small muted">每周利息</span><b>' + E.weeklyInterest(s) + ' 万</b></div>' +
+        '<div class="split mt8"><span class="small muted">当前资金</span><b>' + Math.round(s.money) + ' 万</b></div>' +
+        '</div>' +
+        '<div class="section-title">借款</div>' +
+        '<div class="split mt8"><button class="btn sm" onclick="HK_UI.doLoan(1000)">借 1000</button><button class="btn sm" onclick="HK_UI.doLoan(3000)">借 3000</button><button class="btn sm" onclick="HK_UI.doLoan(' + Math.round(avail) + ')">借满</button></div>' +
+        '<div class="section-title">还款</div>' +
+        '<div class="split mt8"><button class="btn sm ghost" onclick="HK_UI.doRepay(1000)">还 1000</button><button class="btn sm ghost" onclick="HK_UI.doRepay(3000)">还 3000</button><button class="btn sm ghost" onclick="HK_UI.doRepay(' + Math.round(s.money) + ')">还清能还的</button></div>';
+      this.openSheet(html);
+    },
+    doLoan(amount) {
+      const r = E.takeLoan(this.state, amount);
+      this.toast(r.msg);
+      if (r.ok) { this.save(); this.openLoan(); }
+    },
+    doRepay(amount) {
+      const r = E.repayLoan(this.state, amount);
+      this.toast(r.msg);
+      if (r.ok) { this.save(); this.openLoan(); }
     },
 
     confirmSkipEnding() {
