@@ -573,7 +573,14 @@
         '<div class="small muted mt8">声誉乘在科室产出上（62 分约 +5%，95 分约 +16%），也影响患者满意度目标。每周向 65 回归，靠病例和事件维护。</div></div>' +
         '<div class="card mt12"><div class="split"><span class="small muted">医保总额执行</span><b class="' + (insPct > 100 ? 'down' : '') + '">' + insPct.toFixed(0) + '%</b></div>' +
         '<div class="bar mt8"><i style="width:' + Math.min(100, insPct) + '%;background:' + (insPct > 95 ? 'var(--red)' : insPct > 80 ? 'var(--warn)' : 'var(--green)') + '"></i></div>' +
-        '<div class="small muted mt8">已用 ' + fmt(s.insuranceUsed) + ' 万 / 预算 ' + fmt(s.insuranceBudget) + ' 万（按周进度折算）</div></div>' +
+        '<div class="small muted mt8">已用 ' + fmt(s.insuranceUsed) + ' 万 / 预算 ' + fmt(s.insuranceBudget) + ' 万（时间进度 ' + Math.round(Math.min(100, s.week / 52 * 100)) + '%）' +
+        (function () {
+          const frac = Math.max(0.05, Math.min(1, s.week / 52));
+          const est = s.insuranceUsed / frac;
+          const over = Math.max(0, est - s.insuranceBudget);
+          if (over > 100) return '<br><span style="color:#C0392B">按当前速度，年底预计超支 ' + fmt(over) + ' 万，医院承担 ' + fmt(over * 0.3) + ' 万。</span>';
+          return '<br>按当前速度，年底不会超支。';
+        })() + '</div></div>' +
         '<div class="card mt12"><div class="split"><span style="font-size:13px;font-weight:700">成就</span><span class="pill">' + s.achievements.length + ' / ' + C.ACHIEVEMENTS.length + '</span></div>' +
         '<div class="small muted mt8">' + (s.achievements.length ? s.achievements.map(id => { const a = C.ACHIEVEMENTS.find(x => x.id === id); return a ? a.name : ''; }).filter(Boolean).join(' · ') : '还没有解锁任何成就') + '</div></div>' +
         '<div class="section-title">最近动态</div>' +
