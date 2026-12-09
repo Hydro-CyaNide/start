@@ -91,7 +91,10 @@
     { id:'cancer', name:'肿瘤中心', w:2, d:2, h:2.2, gx:6, gy:8, cost:2000, fixed:false, desc:'日间化疗、放疗、核医学', effect:'肿瘤收入 + CMI' },
     { id:'rehab', name:'康复中心', w:2, d:2, h:1.4, gx:0, gy:8, cost:1200, fixed:false, desc:'康复、安宁疗护、医养', effect:'康复床位 + 满意度' },
     { id:'international', name:'国际医疗部', w:2, d:2, h:1.8, gx:3, gy:8, cost:3000, fixed:false, desc:'特需门诊、VIP 病房', effect:'高收入，低医保依赖' },
-    { id:'robot', name:'数智手术中心', w:2, d:2, h:2.0, gx:8, gy:8, cost:3600, fixed:false, desc:'手术机器人、杂交手术室、5G 远程', effect:'外科收入 +10%，解锁机器人手术' }
+    { id:'robot', name:'数智手术中心', w:2, d:2, h:2.0, gx:8, gy:8, cost:3600, fixed:false, desc:'手术机器人、杂交手术室、5G 远程', effect:'外科收入 +10%，解锁机器人手术' },
+    { id:'daycare', name:'日间手术中心', w:2, d:2, h:1.2, gx:0, gy:0, cost:1600, fixed:false, req:{ alos:9.2 }, desc:'日间手术、短程病房、麻醉复苏', effect:'平均住院日下降，手术台次增加' },
+    { id:'crc', name:'临床研究中心', w:2, d:1, h:1.0, gx:0, gy:2, cost:1800, fixed:false, req:{ research: 25 }, desc:'临床试验、IIT、GCP 病房', effect:'科研持续增长 + 转化收入' },
+    { id:'helipad', name:'直升机停机坪', w:1, d:1, h:0.4, gx:5, gy:0, cost:900, fixed:false, req:{ rep: 70 }, desc:'急危重症转运、器官转运', effect:'声誉 + 急诊收入' }
   ];
 
   /* 重点病例：每周抽 3 个让玩家决策 */

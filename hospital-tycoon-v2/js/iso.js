@@ -1,4 +1,4 @@
-/* =========================================================
+﻿/* =========================================================
    仁心与 KPI — 等距院区渲染 v2
    ========================================================= */
 (function (global) {
@@ -26,7 +26,10 @@
     maternal:    { roof: '#FFF9FC', right: '#EFDEE7', left: '#DBC4D1', glass: '#C77FA8', accent: '#C46A8C' },
     cancer:      { roof: '#FCFAFF', right: '#E4DEF0', left: '#CFC6DF', glass: '#8B7BC4', accent: '#6B7FD1' },
     rehab:       { roof: '#F9FDFB', right: '#DEEDE5', left: '#C6D9CD', glass: '#5FAFA0', accent: '#3FA66A' },
-    international: { roof: '#FFFCF4', right: '#EBE1CC', left: '#D6C8AC', glass: '#C9A227', accent: '#F08A3C' }
+    international: { roof: '#FFFCF4', right: '#EBE1CC', left: '#D6C8AC', glass: '#C9A227', accent: '#F08A3C' },
+    daycare: { roof: '#FFF8F0', right: '#F0E6D8', left: '#DCCFB8', glass: '#E0A458', accent: '#F08A3C' },
+    crc: { roof: '#F8F6FF', right: '#E2DEF0', left: '#C9C3DE', glass: '#8B7BC4', accent: '#6B7FD1' },
+    helipad: { roof: '#F5F7FA', right: '#DDE3EA', left: '#C5CDD8', glass: '#7A8A9E', accent: '#2E6FD9' }
   };
 
   const NAVY = 'rgba(27,42,65,';

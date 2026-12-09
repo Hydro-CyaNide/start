@@ -228,6 +228,9 @@
     dddDrift += (1 - clamp((s.pharm || 90) / 90, 0.4, 3)) * 0.12;
     if (s.flags.antibiotic > 0) { dddDrift -= 0.4; s.flags.antibiotic--; }
     if (s.buildings.research) s.research.score = Math.min(100, (s.research.score || 0) + 0.8);
+    if (s.buildings.crc) s.research.score = Math.min(120, (s.research.score || 0) + 0.3);
+    if (s.buildings.daycare) s.alos = clamp(s.alos - 0.04, 3.5, 16);
+    if (s.buildings.helipad) s.rep = clamp(s.rep + 0.03, 0, 100);
     if (leaderResearchBonus(s)) s.research.score = Math.min(120, (s.research.score || 0) + leaderResearchBonus(s) * 0.03);
     if (s.industryFusion) s.research.score = Math.min(120, (s.research.score || 0) + 0.8);
     s.ddd = clamp(s.ddd + dddDrift, 24, 62);
@@ -679,7 +682,10 @@
       robot: { ok: st => st.four >= 12.8, msg: '四级手术占比需达 12.8%' },
       maternal: { ok: st => st.patSat >= 68, msg: '患者满意度需达 68' },
       cancer: { ok: st => st.cmi >= 0.92, msg: 'CMI 需达 0.92' },
-      rehab: { ok: st => st.alos <= 9, msg: '平均住院日需 ≤ 9 天' }
+      rehab: { ok: st => st.alos <= 9, msg: '平均住院日需 ≤ 9 天' },
+      daycare: { ok: st => st.alos <= 9.2, msg: '平均住院日需 ≤ 9.2 天' },
+      crc: { ok: st => ((st.research && st.research.score) || 0) >= 25, msg: '科研分需达 25' },
+      helipad: { ok: st => st.rep >= 70, msg: '声誉需达 70' }
     };
     const req = REQ[id];
     if (req && !req.ok(s)) return { ok: false, msg: '审批未通过：' + req.msg };
