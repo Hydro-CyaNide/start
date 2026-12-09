@@ -126,10 +126,10 @@
       $('.hud-money').classList.toggle('neg', s.money < 0);
       const chips = [
         '<span class="chip grade">国考 ' + s.grade + '</span>',
-        '<span class="chip ' + (s.four >= 22 ? 'ok' : s.four >= 16.5 ? 'warn' : 'bad') + '" onclick="HK_UI.openFourDetail()" style="cursor:pointer"><i>四级</i><b>' + s.four.toFixed(1) + '%</b></span>',
-        '<span class="chip ' + (s.cmi >= 1.3 ? 'ok' : s.cmi >= 0.98 ? 'warn' : 'bad') + '"><i>CMI</i><b>' + s.cmi.toFixed(2) + '</b></span>',
-        '<span class="chip ' + (s.ddd <= 34 ? 'ok' : s.ddd <= 40 ? 'warn' : 'bad') + '" onclick="HK_UI.openDddTrend()" style="cursor:pointer"><i>DDDs</i><b>' + s.ddd.toFixed(1) + '</b></span>',
-        '<span class="chip ' + (s.comp >= 80 ? 'ok' : s.comp >= 60 ? 'warn' : 'bad') + '"><i>合规</i><b>' + Math.round(s.comp) + '</b></span>'
+        '<span class="chip" onclick="HK_UI.openFourDetail()" style="cursor:pointer"><i>四级</i><b class="' + (s.four >= 22 ? 'good' : s.four >= 13.2 ? 'warn' : 'bad') + '">' + s.four.toFixed(1) + '%</b></span>',
+        '<span class="chip"><i>CMI</i><b class="' + (s.cmi >= 1.3 ? 'good' : s.cmi >= 0.78 ? 'warn' : 'bad') + '">' + s.cmi.toFixed(2) + '</b></span>',
+        '<span class="chip" onclick="HK_UI.openDddTrend()" style="cursor:pointer"><i>DDDs</i><b class="' + (s.ddd <= 34 ? 'good' : s.ddd <= 40 ? 'warn' : 'bad') + '">' + s.ddd.toFixed(1) + '</b></span>',
+        '<span class="chip"><i>合规</i><b class="' + (s.comp >= 80 ? 'good' : s.comp >= 60 ? 'warn' : 'bad') + '">' + Math.round(s.comp) + '</b></span>'
       ];
       $('#hud-chips').innerHTML = chips.join('');
       const hs = document.getElementById('hud-staff');
@@ -453,8 +453,8 @@
         '<div class="small muted mt8">' + this.gradeHint(s) + '</div></div>' +
         '<div class="card mt12">' +
         '<div class="section-title" style="margin-top:0">核心指标</div>' +
-        this.metricRow('四级手术占比', s.four.toFixed(1) + '%', s.four / 22 * 100, '≥ 22%', s.four >= 22) +
-        this.metricRow('CMI 病例组合指数', s.cmi.toFixed(2), (s.cmi - 0.7) / 0.6 * 100, '≥ 1.30', s.cmi >= 1.3) +
+        this.metricRow('四级手术占比', s.four.toFixed(1) + '%', s.four / 22 * 100, '≥ 22%', s.four >= 22, false, 60) +
+        this.metricRow('CMI 病例组合指数', s.cmi.toFixed(2), (s.cmi - 0.7) / 0.6 * 100, '≥ 1.30', s.cmi >= 1.3, false, 60) +
         this.metricRow('抗菌药物使用强度', s.ddd.toFixed(1), (46 - s.ddd) / 12 * 100, '≤ 34', s.ddd <= 34, true) +
         this.metricRow('医疗服务收入占比', s.serviceRatio.toFixed(1) + '%', (s.serviceRatio - 18) / 13 * 100, '≥ 31%', s.serviceRatio >= 31) +
         this.metricRow('医疗盈余率', (s.margin * 100).toFixed(1) + '%', (s.margin + 0.05) / 0.11 * 100, '≥ 6%', s.margin >= 0.06) +
@@ -476,8 +476,8 @@
       $('#report-sub').textContent = this.dateLabel() + ' · 累计收入 ' + fmt(s.stats.rev) + ' 万';
     },
 
-    metricRow(name, val, pct, target, ok, inverse) {
-      const near = !ok && pct >= 75;
+    metricRow(name, val, pct, target, ok, inverse, nearAt) {
+      const near = !ok && pct >= (nearAt || 75);
       const color = ok ? 'var(--green)' : near ? 'var(--warn)' : 'var(--red)';
       const cls = ok ? 'good' : near ? 'warn' : 'bad';
       return '<div class="metric"><div class="mh"><span>' + name + ' <i style="font-style:normal;opacity:.6">目标 ' + target + '</i></span><b class="' + cls + '">' + val + '</b></div>' +
