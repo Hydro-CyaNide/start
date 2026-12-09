@@ -170,6 +170,7 @@ mark{background:var(--mark);color:inherit}
     });
     cnt.textContent = hit ? ('匹配 ' + hit + ' 条') : '没有匹配';
   }
+  clear();
   var timer = null;
   q.addEventListener('input', function(){
     clearTimeout(timer);
