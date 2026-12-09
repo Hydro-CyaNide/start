@@ -1,4 +1,4 @@
-﻿/* =========================================================
+/* =========================================================
    仁心与 KPI — UI 层
    ========================================================= */
 (function (global) {
@@ -476,6 +476,12 @@
       const r = E.fire(this.state, 'doc', 10, deptId);
       this.toast(r.msg);
       if (r.ok) { this.afterChange(); this.openFireDept(); }
+    },
+    doGov(type) {
+      const r = E.govNegotiate(this.state, type);
+      this.toast(r.msg);
+      if (r.ok) { this.save(); this.openPolicy(); }
+      else { this.save(); }
     },
     daycase() {
       const r = E.daycaseControl(this.state);
@@ -1260,7 +1266,11 @@
           '</div>';
         if (i < longNodes.length - 1) html += '<div style="text-align:center;color:#C9D2E0;font-size:12px;margin:2px 0">↓</div>';
       });
-      html += '<div class="section-title">临时政策</div>' +
+      html += '<div class="section-title">政府谈判</div>' +
+        '<div class="case-card"><div class="split"><span class="kicker blue">向政府要资源</span><span class="pill">成功率 ' + Math.round(E.govChance(s) * 100) + '%</span></div>' +
+        '<div class="case-stats"><span>要钱 / 要人 / 要设备，国考等级越高越容易批</span><span>' + (s._govWeek ? '距上次 ' + Math.max(0, s.week - s._govWeek) + ' 周' : '从未') + '</span></div>' +
+        '<div class="split mt8" style="gap:8px"><button class="btn sm" style="flex:1" onclick="HK_UI.doGov(\'money\')">要钱</button><button class="btn sm" style="flex:1" onclick="HK_UI.doGov(\'staff\')">要人</button><button class="btn sm" style="flex:1" onclick="HK_UI.doGov(\'equip\')">要设备</button></div></div>' +
+        '<div class="section-title">临时政策</div>' +
         '<div class="case-card"><div class="split"><span class="kicker">抗菌药物专项治理</span><span class="pill">20 万</span></div>' +
         '<div class="case-stats"><span>4 周内 DDDs 下降</span><span>' + ((s.flags.antibiotic || 0) > 0 ? '进行中 · 剩 ' + s.flags.antibiotic + ' 周' : '未启动') + '</span></div>' +
         ((s.flags.antibiotic || 0) > 0 ? '' : '<button class="btn block mt8" onclick="HK_UI.antibiotic()">启动</button>') + '</div>' +

@@ -1294,6 +1294,39 @@
     s.flags.daycase = 1;
     return { ok: true, msg: '日间手术推广：平均住院日每周 -0.08' };
   }
+
+  /* ---------- 政府谈判（V2） ---------- */
+  function govChance(s) {
+    return Math.max(0.2, Math.min(0.8, 0.25 + (s.gradeScore - 50) / 80));
+  }
+  function govNegotiate(s, type) {
+    if (s._govWeek && s.week - s._govWeek < 13) return { ok: false, msg: '距上次谈判不足 13 周' };
+    s._govWeek = s.week;
+    if (rnd(s) > govChance(s)) {
+      s.rep = Math.max(0, s.rep - 2);
+      return { ok: false, msg: '谈判失败：领导觉得你太急，声誉 -2' };
+    }
+    if (type === 'money') {
+      const amt = Math.round(500 + Math.max(0, s.gradeScore - 40) * 25);
+      s.money += amt;
+      return { ok: true, msg: '财政专项补贴到账：+' + amt + ' 万' };
+    }
+    if (type === 'staff') {
+      s.docs += 10;
+      return { ok: true, msg: '争取到 10 个医生编制（卫健委专项）' };
+    }
+    if (type === 'equip') {
+      const owned = s.equips || [];
+      const free = CONTENT().EQUIPMENT.find(e => !owned.includes(e.id));
+      if (!free) return { ok: true, msg: '设备额度批了，但你已经买齐了' };
+      s.equips = s.equips || [];
+      s.equips.push(free.id);
+      s.equipWeek = s.equipWeek || {};
+      s.equipWeek[free.id] = s.week;
+      return { ok: true, msg: '设备配置许可获批：免费获得 ' + free.name };
+    }
+    return { ok: false, msg: '无效的谈判类型' };
+  }
   /* ---------- 存档 ---------- */
   function serialize(s) {
     const copy = JSON.parse(JSON.stringify(s));
@@ -1479,7 +1512,7 @@
     campusCount, campusCost, newCampus, campusBonus, campusUpkeep, negotiateInsurance, toggleSync, syncBonus,
     sellEquipment, sellBuilding, sellCampus, cityRanking, myRank, myPower,
     acquireHospital, corporateDeal, industryFusion, toggleCommercial, bindingEquipment, bindingCost,
-    patientFlow, rivalAction, policyUnlocked, daycaseControl,
+    patientFlow, rivalAction, policyUnlocked, daycaseControl, govChance, govNegotiate,
     quarterCheck, autoPick, caseLoad,
     subjectScore, subjectParts, applySpecialty, startResearch, setGroupTier, groupTier, fire, lowerSalary,  expertTotal, expertUsed, expertFree, GROUP_EXPERTS,
     DEPT_UPGRADE, clamp, round
