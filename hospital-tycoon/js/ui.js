@@ -1,4 +1,4 @@
-﻿/* =========================================================
+/* =========================================================
    仁心与 KPI — UI 层
    ========================================================= */
 (function (global) {
@@ -1040,7 +1040,7 @@
       this.openModal(
         '<div class="center"><span class="kicker orange">跳过</span></div>' +
         '<div class="ending-title" style="font-size:20px">以现有状态看结局？</div>' +
-        '<div class="ending-text">当前是第 ' + s.week + ' 周。确认后会直接跳到三年结束，按现在的指标计算结局，不再结算后续周次。\\n\\n这个操作不可撤销。</div>' +
+        '<div class="ending-text">当前是第 ' + s.week + ' 周。确认后会直接跳到三年结束，按现在的指标计算结局，不再结算后续周次。\n\n这个操作不可撤销。</div>' +
         '<button class="btn block mt12" onclick="HK_UI.skipToEnding()">确认，看结局</button>' +
         '<button class="btn ghost block mt8" onclick="HK_UI.closeModal()">再想想</button>'
       );
