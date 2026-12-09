@@ -1044,6 +1044,61 @@
     s.comp -= 3;
     return { ok: false, msg: '谈判失败：被认定为不当公关，合规 -3' };
   }
+
+  /* ---------- 资产出售（V2） ---------- */
+  function sellEquipment(s, id) {
+    const e = CONTENT().EQUIPMENT.find(x => x.id === id);
+    if (!e || !(s.equips || []).includes(id)) return { ok: false, msg: '没有该设备' };
+    const price = Math.round(e.cost * 0.5);
+    s.money += price;
+    s.equips = s.equips.filter(x => x !== id);
+    return { ok: true, msg: '卖出 ' + e.name + '，回笼 ' + price + ' 万' };
+  }
+  function sellBuilding(s, id) {
+    const b = DATA().BUILDINGS.find(x => x.id === id);
+    if (!b || !s.buildings[id]) return { ok: false, msg: '没有该楼' };
+    if (b.fixed) return { ok: false, msg: '基础楼宇不可出售' };
+    const price = Math.round(b.cost * 0.6);
+    s.money += price;
+    delete s.buildings[id];
+    if (s.buildingLv) delete s.buildingLv[id];
+    return { ok: true, msg: '卖出 ' + b.name + '，回笼 ' + price + ' 万' };
+  }
+  function sellCampus(s) {
+    if (!s.campuses || !s.campuses.length) return { ok: false, msg: '只有一个院区，不能卖' };
+    const price = 4000;
+    s.money += price;
+    s.campuses.pop();
+    s.beds = Math.max(300, s.beds - 400);
+    return { ok: true, msg: '转让一个院区，回笼 ' + price + ' 万' };
+  }
+
+  /* ---------- 医院排行（V2） ---------- */
+  const RIVALS = [
+    { name: '申州市中心医院', base: 88, trend: 1 },
+    { name: '申州市第二人民医院', base: 72, trend: 1 },
+    { name: '申州市人民医院', base: 70, trend: 0 },
+    { name: '申州市中医院', base: 66, trend: -1 },
+    { name: '申州市妇幼保健院', base: 62, trend: 0 },
+    { name: '申州市区人民医院', base: 58, trend: 1 },
+    { name: '申州市骨科医院', base: 54, trend: -1 }
+  ];
+  function myPower(s) {
+    const bld = Object.keys(s.buildings || {}).filter(k => ['research','maternal','cancer','rehab','international','robot'].includes(k)).length;
+    const lv3 = Object.values(s.depts || {}).filter(d => d.level >= 3).length;
+    return Math.round(s.gradeScore * 0.55 + s.rep * 0.25 + Math.log10(Math.max(1000, s.money)) * 8 + bld * 2 + lv3 * 1.5 + campusCount(s) * 4);
+  }
+  function cityRanking(s) {
+    const weekF = s.week / 52;
+    const list = RIVALS.map(r => ({ name: r.name, power: Math.round(r.base + r.trend * weekF * 0.8 + (r.base > 80 ? weekF * 1.2 : 0)), me: false }));
+    list.push({ name: '申州市第一人民医院（你）', power: myPower(s), me: true });
+    list.sort((a, b) => b.power - a.power);
+    return list;
+  }
+  function myRank(s) {
+    const list = cityRanking(s);
+    return list.findIndex(x => x.me) + 1;
+  }
   /* ---------- 存档 ---------- */
   function serialize(s) {
     const copy = JSON.parse(JSON.stringify(s));
@@ -1227,6 +1282,7 @@
     loanLimit, loanUsed, loanRate, takeLoan, repayLoan, weeklyInterest, BASE_DEBT,
     equipmentBonus, buyEquipment, equipmentUpkeep, buildingLevel, upgradeBuilding,
     campusCount, campusCost, newCampus, campusBonus, campusUpkeep, negotiateInsurance,
+    sellEquipment, sellBuilding, sellCampus, cityRanking, myRank, myPower,
     quarterCheck, autoPick, caseLoad,
     subjectScore, subjectParts, applySpecialty, startResearch, setGroupTier, groupTier, fire, lowerSalary,  expertTotal, expertUsed, expertFree, GROUP_EXPERTS,
     DEPT_UPGRADE, clamp, round

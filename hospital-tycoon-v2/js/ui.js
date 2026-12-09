@@ -195,6 +195,11 @@
 
     /* ---------------- 院区 ---------------- */
 
+    doSellBuilding(id) {
+      const r = E.sellBuilding(this.state, id);
+      this.toast(r.msg);
+      if (r.ok) { this.save(); this.closeSheet(); this.renderHUD(); }
+    },
     doUpgradeBuilding(id) {
       const r = E.upgradeBuilding(this.state, id);
       this.toast(r.msg);
@@ -214,6 +219,7 @@
           '<div class="split mt8"><span class="small muted">当前等级</span><b>' + E.buildingLevel(s, id) + ' / 3</b></div>' +
           '<div class="split mt8"><span class="small muted">院区床位</span><b>' + s.beds + ' 张</b></div></div>' +
           (E.buildingLevel(s, id) < 3 ? '<button class="btn block mt8" onclick="HK_UI.doUpgradeBuilding(\'' + id + '\')">扩建到 ' + (E.buildingLevel(s, id) + 1) + ' 级（' + Math.round(b.cost * 0.6 * E.buildingLevel(s, id)) + ' 万，产出 +12%）</button>' : '') +
+          '<button class="btn ghost block mt8" onclick="HK_UI.doSellBuilding(\'' + id + '\')">卖出（回笼 ' + Math.round(b.cost * 0.6) + ' 万）</button>' +
           '<button class="btn block mt12" onclick="HK_UI.closeSheet();HK_UI.switchView(\'dept\')">查看科室</button>';
       } else {
         const price = (id === 'robot' && s.flags.robot) ? 1800 : b.cost;
@@ -874,6 +880,7 @@
         '<button class="menu-item" onclick="HK_UI.openEquip()"><span><i class="ic">🩻</i>设备采购</span><span>CT/MRI/DSA/加速器</span></button>' +
         '<button class="menu-item" onclick="HK_UI.openCampus()"><span><i class="ic">🏥</i>院区扩张</span><span>多院区运营</span></button>' +
         '<button class="menu-item" onclick="HK_UI.openNego()"><span><i class="ic">💰</i>医保谈判</span><span>提高总额度</span></button>' +
+        '<button class="menu-item" onclick="HK_UI.openRanking()"><span><i class="ic">🏆</i>医院排行</span><span>全市实力榜</span></button>' +
         '</div>' +
         '<div class="section-title">进度</div>' +
         '<div class="card">' +
@@ -1119,6 +1126,15 @@
       if (r.ok) { this.save(); this.openLoan(); }
     },
 
+    openRanking() {
+      const s = this.state;
+      const list = E.cityRanking(s);
+      const rows = list.map((x, i) => '<div class="split mt8" style="' + (x.me ? 'font-weight:700;color:#E08A2E' : '') + '"><span>' + (i + 1) + '. ' + x.name + '</span><b>' + x.power + '</b></div>').join('');
+      this.openSheet('<div class="sheet-title">全市医院实力榜</div>' +
+        '<div class="sheet-sub">综合分 = 国考 × 0.55 + 声誉 × 0.25 + 资金规模 + 楼宇/科室/院区。每季度更新。</div>' +
+        '<div class="card mt12">' + rows + '</div>');
+    },
+
     openNego() {
       const s = this.state;
       const last = s._insNegoWeek ? (s.week - s._insNegoWeek) : 999;
@@ -1158,10 +1174,16 @@
         '</div>';
       if (s.rep >= 75 && bld >= 2) {
         html += '<button class="btn block mt12" onclick="HK_UI.doNewCampus()">新建院区（' + cost + ' 万）</button>';
+        if (n > 1) html += '<button class="btn ghost block mt8" onclick="HK_UI.doSellCampus()">转让一个院区（回笼 4000 万）</button>';
       } else {
         html += '<div class="small muted mt12">还没满足新建条件：' + (s.rep < 75 ? '声誉不足 75；' : '') + (bld < 2 ? '新楼不足 2 座。' : '') + '</div>';
       }
       this.openSheet(html);
+    },
+    doSellCampus() {
+      const r = E.sellCampus(this.state);
+      this.toast(r.msg);
+      if (r.ok) { this.save(); this.openCampus(); }
     },
     doNewCampus() {
       const r = E.newCampus(this.state);
@@ -1176,11 +1198,16 @@
         const has = owned.includes(e.id);
         return '<div class="case-card"><div class="split"><span class="kicker ' + (has ? 'blue' : '') + '">' + e.name + '</span><span class="pill">' + (has ? '已购置' : e.cost + ' 万') + '</span></div>' +
           '<div class="case-stats"><span>' + e.desc + '</span><span>维护 <b>' + e.upkeep + ' 万/年</b></span></div>' +
-          (has ? '' : '<button class="btn block mt8" onclick="HK_UI.doBuyEquip(\'' + e.id + '\')">购置</button>') +
+          (has ? '<button class="btn ghost block mt8" onclick="HK_UI.doSellEquip(\'' + e.id + '\')">卖出（回笼 ' + Math.round(e.cost * 0.5) + ' 万）</button>' : '<button class="btn block mt8" onclick="HK_UI.doBuyEquip(\'' + e.id + '\')">购置</button>') +
           '</div>';
       }).join('');
       this.openSheet('<div class="sheet-title">设备采购</div>' +
         '<div class="sheet-sub">设备提升对应科室产出，每年有维护费。已购置 ' + owned.length + ' / ' + C.EQUIPMENT.length + '。</div>' + rows);
+    },
+    doSellEquip(id) {
+      const r = E.sellEquipment(this.state, id);
+      this.toast(r.msg);
+      if (r.ok) { this.save(); this.openEquip(); }
     },
     doBuyEquip(id) {
       const r = E.buyEquipment(this.state, id);
