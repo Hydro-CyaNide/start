@@ -1162,7 +1162,10 @@
           (canAcq ? ' <button class="btn sm ghost" onclick="HK_UI.doAcquire(' + x.rivalIdx + ')">兼并</button>' : '') + '</b></div>';
       }).join('');
       this.openSheet('<div class="sheet-title">全市医院实力榜</div>' +
-        '<div class="sheet-sub">综合分 = 国考 × 0.55 + 声誉 × 0.25 + 资金规模 + 楼宇/科室/院区。先兼并才能吃掉对手。</div>' +
+        '<div class="sheet-sub">综合分 = 国考 × 0.55 + 声誉 × 0.25 + 资金规模 + 楼宇/科室/院区。</div>' +
+        '<div class="card mt12"><div class="split"><span class="small muted">你的病人流</span><b>' + Math.round(E.patientFlow(s) * 100) + '%</b></div>' +
+        '<div class="small muted mt8">排名越高、声誉越好，病人越愿意来。对手会降价、挖人、扩建抢份额。</div>' +
+        '</div>' +
         '<div class="card mt12">' + rows + '</div>');
     },
 

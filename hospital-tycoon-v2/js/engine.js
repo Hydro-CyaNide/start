@@ -91,6 +91,7 @@
     bMul *= 1 + equipmentBonus(s, d.id);
     bMul *= 1 + campusBonus(s);
     bMul *= 1 - cityCompetition(s);
+    bMul *= patientFlow(s);
     bMul *= 1 + (buildingLevel(s, 'cancer') > 1 ? 0 : 0);
     ['research','maternal','cancer','rehab','international','robot'].forEach(k => { const lv2 = buildingLevel(s, k); if (lv2 > 1) bMul *= 1 + (lv2 - 1) * 0.12; });
     const out = d.out * lv * dm * bm * repM * focusM * bMul;
@@ -475,6 +476,12 @@
     }
     // 通胀：钱放着会贬值（每年 -3%）
     if (s.flags.inflation) s.money *= 0.97;
+    // 对手行为（V2）：每季度
+    const rival = rivalAction(s);
+    if (rival) {
+      report.msgs.push(rival.msg);
+      if (rival.kind === 'poach' && s.docs > 200) { s.docs -= 1; }
+    }
     // 设备故障判定（V2）
     const faults = equipmentFault(s);
     if (faults.length) { s.money -= faults.length * 30; }
@@ -1246,6 +1253,22 @@
   function bindingCost(s) {
     return Object.keys(s.binding || {}).length * 8;
   }
+
+  /* ---------- 竞争：病人分流 / 对手行为（V2） ---------- */
+  function patientFlow(s) {
+    const rank = myRank(s);
+    const base = 1 - (rank - 1) * 0.02;
+    const repAdj = (s.rep - 60) * 0.003;
+    return Math.max(0.7, Math.min(1.2, base + repAdj));
+  }
+  function rivalAction(s) {
+    if (s._rivalWeek && s.week - s._rivalWeek < 13) return null;
+    s._rivalWeek = s.week;
+    const r = rnd(s);
+    if (r < 0.35) return { kind: 'price', msg: '市中心医院降价抢病人：本月门诊量被分流 3%' };
+    if (r < 0.65) return { kind: 'poach', msg: '市中心医院来挖人：一名骨干医生被高薪挖走' };
+    return { kind: 'build', msg: '市中心医院扩建新院区：实力上升' };
+  }
   /* ---------- 存档 ---------- */
   function serialize(s) {
     const copy = JSON.parse(JSON.stringify(s));
@@ -1431,6 +1454,7 @@
     campusCount, campusCost, newCampus, campusBonus, campusUpkeep, negotiateInsurance,
     sellEquipment, sellBuilding, sellCampus, cityRanking, myRank, myPower,
     acquireHospital, corporateDeal, industryFusion, toggleCommercial, bindingEquipment, bindingCost,
+    patientFlow, rivalAction,
     quarterCheck, autoPick, caseLoad,
     subjectScore, subjectParts, applySpecialty, startResearch, setGroupTier, groupTier, fire, lowerSalary,  expertTotal, expertUsed, expertFree, GROUP_EXPERTS,
     DEPT_UPGRADE, clamp, round
