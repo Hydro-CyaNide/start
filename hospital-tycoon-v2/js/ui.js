@@ -449,27 +449,50 @@
     /* ---------------- 报表 ---------------- */
     renderBiz() {
       const s = this.state;
-      const cards = [
-        { icon: '🎓', title: '人才市场', desc: '抽卡引进领军专家', click: 'HK_UI.openTalentMarket()' },
-        { icon: '🏦', title: '银行贷款', desc: '可用额度 ' + Math.round(E.loanLimit(s) - E.loanUsed(s)) + ' 万', click: 'HK_UI.openLoan()' },
-        { icon: '🩻', title: '设备采购', desc: (s.equips || []).length + ' 台设备', click: 'HK_UI.openEquip()' },
-        { icon: '🏥', title: '院区扩张', desc: E.campusCount(s) + ' 个院区', click: 'HK_UI.openCampus()' },
-        { icon: '💰', title: '医保谈判', desc: '额度 ' + Math.round(s.insuranceBudget) + ' 万', click: 'HK_UI.openNego()' },
-        { icon: '🏆', title: '医院排行', desc: '全市第 ' + E.myRank(s) + ' 名', click: 'HK_UI.openRanking()' },
-        { icon: '🤝', title: '企业合作', desc: s.industryFusion ? '医产融合已建' : '药企 / 器械商', click: 'HK_UI.openCorp()' },
-        { icon: '📜', title: '专项治理', desc: (s.flags.collect ? '集采' : '') + (s.flags.material ? ' 耗材' : '') + (s.flags.daycase ? ' 日间' : '') || '政策树：抗菌 / 集采 / 耗材 / 日间', click: 'HK_UI.openPolicy()' },
-        { icon: '🔬', title: '科研项目', desc: '科研分 ' + ((s.research && s.research.score) || 0), click: 'HK_UI.openResearch()' },
-        { icon: '🏢', title: '医疗集团', desc: '第 ' + ((s.group && s.group.tier) || 0) + ' 档', click: 'HK_UI.openGroup()' },
-        { icon: '👥', title: '人才招聘', desc: '医生 / 护士', click: "HK_UI.switchView('staff')" }
+      const groups = [
+        {
+          name: '人才与科研', cards: [
+            { icon: '🎓', title: '人才市场', desc: '抽卡引进领军专家', click: 'HK_UI.openTalentMarket()' },
+            { icon: '👥', title: '人员招聘', desc: '医生 / 护士 / 技师', click: "HK_UI.switchView('staff')" },
+            { icon: '🔬', title: '科研项目', desc: '科研分 ' + ((s.research && s.research.score) || 0) + ' / 120', click: 'HK_UI.openResearch()' }
+          ]
+        },
+        {
+          name: '资金与资产', cards: [
+            { icon: '🏦', title: '银行贷款', desc: '可用额度 ' + Math.round(E.loanLimit(s) - E.loanUsed(s)) + ' 万', click: 'HK_UI.openLoan()' },
+            { icon: '💰', title: '医保谈判', desc: '额度 ' + Math.round(s.insuranceBudget) + ' 万', click: 'HK_UI.openNego()' }
+          ]
+        },
+        {
+          name: '设施与规模', cards: [
+            { icon: '🩻', title: '设备采购', desc: (s.equips || []).length + ' 台设备', click: 'HK_UI.openEquip()' },
+            { icon: '🏗️', title: '楼宇扩建', desc: '在院区视图里点楼升级', click: "HK_UI.switchView('yard')" },
+            { icon: '🏥', title: '院区扩张', desc: E.campusCount(s) + ' 个院区', click: 'HK_UI.openCampus()' },
+            { icon: '🏢', title: '医疗集团', desc: '第 ' + ((s.group && s.group.tier) || 0) + ' 档', click: 'HK_UI.openGroup()' }
+          ]
+        },
+        {
+          name: '外部关系', cards: [
+            { icon: '🤝', title: '企业合作', desc: s.industryFusion ? '医产融合已建' : '药企 / 器械商 / 特需部', click: 'HK_UI.openCorp()' },
+            { icon: '🏆', title: '医院排行', desc: '全市第 ' + E.myRank(s) + ' 名', click: 'HK_UI.openRanking()' }
+          ]
+        },
+        {
+          name: '政策', cards: [
+            { icon: '📜', title: '专项治理', desc: '抗菌 / 集采 / 耗材 / 日间', click: 'HK_UI.openPolicy()' }
+          ]
+        }
       ];
       let html = '<div class="kpis">' +
         '<div class="kpi"><div class="l">资金</div><div class="v">' + Math.round(s.money) + '<small> 万</small></div></div>' +
         '<div class="kpi"><div class="l">负债</div><div class="v">' + Math.round(s.debt) + '<small> 万</small></div></div>' +
         '<div class="kpi"><div class="l">床位</div><div class="v">' + s.beds + '</div></div>' +
         '</div>';
-      html += '<div class="card mt12"><div class="section-title" style="margin-top:0">经营模块</div>' +
-        cards.map(c => '<button class="menu-item" onclick="' + c.click + '"><span><i class="ic">' + c.icon + '</i>' + c.title + '</span><span>' + c.desc + '</span></button>').join('') +
-        '</div>';
+      groups.forEach(g => {
+        html += '<div class="card mt12"><div class="section-title" style="margin-top:0">' + g.name + '</div>' +
+          g.cards.map(c => '<button class="menu-item" onclick="' + c.click + '"><span><i class="ic">' + c.icon + '</i>' + c.title + '</span><span>' + c.desc + '</span></button>').join('') +
+          '</div>';
+      });
       $('#biz-body').innerHTML = html;
     },
 
