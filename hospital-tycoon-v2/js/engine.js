@@ -208,7 +208,7 @@
     s.four = clamp(s.four + (targetFour - s.four) * 0.2, 0, 60);
     s.caseBonus.four *= 0.8;
 
-    const baseCmi = (t.out > 1 ? (t.cmiSum / t.out) * 0.78 : s.cmi) * (1 + 0.03 * ((s.group && s.group.tier) || 0)) + (((s.research && s.research.score) || 0) * 0.0005);
+    const baseCmi = (t.out > 1 ? (t.cmiSum / t.out) * 0.78 : s.cmi) * (1 + 0.03 * ((s.group && s.group.tier) || 0)) + (((s.research && s.research.score) || 0) * 0.0005) + leaderCmiBonus(s);
     const targetCmi = baseCmi + s.caseBonus.cmi * 0.12;
     s.cmi = clamp(s.cmi + (targetCmi - s.cmi) * 0.14, 0.5, 1.8);
     s.caseBonus.cmi *= 0.8;
@@ -221,6 +221,7 @@
     dddDrift += (1 - clamp((s.pharm || 90) / 90, 0.4, 3)) * 0.12;
     if (s.flags.antibiotic > 0) { dddDrift -= 0.4; s.flags.antibiotic--; }
     if (s.buildings.research) s.research.score = Math.min(100, (s.research.score || 0) + 0.8);
+    if (leaderResearchBonus(s)) s.research.score = Math.min(120, (s.research.score || 0) + leaderResearchBonus(s) * 0.015);
     s.ddd = clamp(s.ddd + dddDrift, 24, 62);
     s.dddHist = s.dddHist || [];
     s.dddHist.push(s.ddd);
@@ -871,6 +872,48 @@
     return fresh;
   }
 
+
+  /* ---------- 人才抽卡（V2） ---------- */
+  function leaderSlotsUsed(s) {
+    return (s.leaders || []).reduce((a, l) => {
+      const t = CONTENT().TALENTS.find(x => x.tier === l.tier);
+      return a + (t ? t.slots : 0);
+    }, 0);
+  }
+  function leaderResearchBonus(s) {
+    return (s.leaders || []).reduce((a, l) => {
+      const t = CONTENT().TALENTS.find(x => x.tier === l.tier);
+      return a + (t ? t.research : 0);
+    }, 0);
+  }
+  function leaderCmiBonus(s) {
+    return (s.leaders || []).reduce((a, l) => {
+      const t = CONTENT().TALENTS.find(x => x.tier === l.tier);
+      return a + (t ? t.cmi : 0);
+    }, 0);
+  }
+  function drawTalent(s) {
+    const list = CONTENT().TALENTS.filter(t => t.tier !== 'none');
+    const total = list.reduce((a, t) => a + t.weight, 0) + 10;
+    let r = rnd(s) * total, acc = 0;
+    for (const t of list) { acc += t.weight; if (r < acc) return t; }
+    return CONTENT().TALENTS.find(t => t.tier === 'none');
+  }
+  function recruitTalent(s, tier) {
+    const t = CONTENT().TALENTS.find(x => x.tier === tier);
+    if (!t || tier === 'none') return { ok: false, msg: '这轮没有合适的人选' };
+    if (s.money < t.cost) return { ok: false, msg: '资金不足，需要 ' + t.cost + ' 万' };
+    if (expertFree(s) < t.slots) return { ok: false, msg: '专家池不够：引进需占 ' + t.slots + ' 名，当前空闲 ' + expertFree(s) };
+    s.money -= t.cost;
+    s.leaders = s.leaders || [];
+    s.leaders.push({ tier: t.tier, week: s.week });
+    if (t.deptUp) {
+      let best = null, bs = -1;
+      Object.keys(s.depts).forEach(id => { const d = DATA().DEPTS.find(x => x.id === id); if (!d || d.cat === '平台') return; if (s.depts[id].level >= 5) return; const sc = d.rev; if (sc > bs) { bs = sc; best = id; } });
+      if (best) { s.depts[best].level += 1; s.depts[best].docs += 6; s.docs += 6; }
+    }
+    return { ok: true, msg: '引进 ' + t.name + '：' + t.desc, talent: t };
+  }
   /* ---------- 存档 ---------- */
   function serialize(s) {
     const copy = JSON.parse(JSON.stringify(s));
@@ -1050,6 +1093,7 @@
     upgradeDept, buildBuilding, hire, trainDept, antibioticCampaign, collectProcurement,
     materialControl, raiseSalary, toggleFocus, calcScore, gradeOf, snapshot,
     serialize, deserialize, encode, decode, encodeShort, decodeAny, checkAchievements, genCases,
+    leaderSlotsUsed, leaderResearchBonus, leaderCmiBonus, drawTalent, recruitTalent,
     quarterCheck, autoPick, caseLoad,
     subjectScore, subjectParts, applySpecialty, startResearch, setGroupTier, groupTier, fire, lowerSalary,  expertTotal, expertUsed, expertFree, GROUP_EXPERTS,
     DEPT_UPGRADE, clamp, round

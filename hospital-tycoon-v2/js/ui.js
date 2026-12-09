@@ -1,4 +1,4 @@
-﻿/* =========================================================
+/* =========================================================
    仁心与 KPI — UI 层
    ========================================================= */
 (function (global) {
@@ -863,6 +863,7 @@
         '<button class="menu-item" onclick="HK_UI.openSave()"><span><i class="ic">⇄</i>存档码</span><span>跨设备继承</span></button>' +
         '<button class="menu-item" onclick="HK_UI.openAchievements()"><span><i class="ic">★</i>成就</span><span>' + s.achievements.length + ' / ' + C.ACHIEVEMENTS.length + '</span></button>' +
         '<button class="menu-item" onclick="HK_UI.confirmRestart()"><span><i class="ic">↺</i>重新开始</span><span>清空当前进度</span></button>' +
+        '<button class="menu-item" onclick="HK_UI.openTalentMarket()"><span><i class="ic">🎓</i>人才市场</span><span>抽卡引进领军专家</span></button>' +
         '<button class="menu-item" onclick="HK_UI.confirmSkipEnding()"><span><i class="ic">⏭</i>跳过看结局</span><span>以现有状态结算</span></button>' +
         '<button class="menu-item" onclick="HK_UI.openGuide()"><span><i class="ic">?</i>怎么玩</span><span>3 分钟上手</span></button>' +
         '<button class="menu-item" onclick="HK_UI.openAbout()"><span><i class="ic">i</i>关于</span><span>v1.0</span></button>' +
@@ -1033,6 +1034,41 @@
         '<div class="card mt12"><div style="display:flex;align-items:flex-end;gap:3px;height:120px">' + bars + '</div></div>' +
         '<div class="small muted mt12">红线 40 以上会扣国考分。抗菌药物专项治理能在 4 周内把它压下来，但一次只有 20 万，别等它涨到 50 再治。</div>';
       this.openSheet(html);
+    },
+
+    openTalentMarket() {
+      const s = this.state;
+      const leaders = (s.leaders || []).map(l => { const t = C.TALENTS.find(x => x.tier === l.tier); return t ? t.name : ''; }).filter(Boolean);
+      const drawn = s._talentDraw ? C.TALENTS.find(x => x.tier === s._talentDraw) : null;
+      let html = '<div class="sheet-title">人才市场</div>' +
+        '<div class="sheet-sub">领军专家占专家池名额（院士 4、杰青 3、长江 2、优青 1），科研加成永久生效。</div>' +
+        '<div class="card mt12"><div class="split"><span class="small muted">已引进</span><b>' + (leaders.length ? leaders.join('、') : '暂无') + '</b></div>' +
+        '<div class="split mt8"><span class="small muted">已占名额</span><b>' + E.leaderSlotsUsed(s) + ' / ' + E.expertTotal(s) + '</b></div></div>';
+      if (drawn) {
+        html += '<div class="case-card mt12"><div class="split"><span class="kicker blue">' + drawn.name + '</span><span class="pill">' + drawn.cost + ' 万</span></div>' +
+          '<div class="case-stats"><span>占 <b>' + drawn.slots + '</b> 名</span><span>科研 <b>+' + drawn.research + '</b></span><span>CMI <b>+' + (drawn.cmi * 100).toFixed(0) + '</b></span></div>' +
+          '<div class="small muted mt8">' + drawn.desc + '</div>' +
+          (drawn.tier === 'none' ? '<div class="small muted mt8">这轮没有遇到合适的人选。</div>' :
+            '<button class="btn block mt8" onclick="HK_UI.doRecruit(\'' + drawn.tier + '\')">招募</button>') +
+          '</div>';
+      } else {
+        html += '<button class="btn block mt12" onclick="HK_UI.drawMarket()">看看这轮市场（30 万）</button>';
+      }
+      this.openSheet(html);
+    },
+    drawMarket() {
+      const s = this.state;
+      if (s.money < 30) { this.toast('资金不足，需要 30 万'); return; }
+      s.money -= 30;
+      const t = E.drawTalent(s);
+      s._talentDraw = t.tier;
+      this.save();
+      this.openTalentMarket();
+    },
+    doRecruit(tier) {
+      const r = E.recruitTalent(this.state, tier);
+      this.toast(r.msg);
+      if (r.ok) { this.state._talentDraw = null; this.save(); this.openTalentMarket(); }
     },
 
     confirmSkipEnding() {

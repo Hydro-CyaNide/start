@@ -799,5 +799,13 @@
       text: '三年，你裁掉了一百多人。\n\n医院的账是平了，但走廊里遇见你，很多人会绕开走。\n\n离任审计那天，人事科递上来一摞材料，最上面那份是劳动仲裁。' }
   ];
 
-  global.HK_CONTENT = { EVENTS, POLICIES, ACHIEVEMENTS, QUOTES, RESEARCH, GROUP, SPECIALTY, ENDINGS };
+  // 人才抽卡：领军专家（占专家池名额，给加成）
+  const TALENTS = [
+    { tier:'academician', name:'院士', cost:800, weight:4, slots:4, research:15, cmi:0.03, deptUp:1, desc:'国家级领军人才，带团队、带项目' },
+    { tier:'jieqing', name:'杰青', cost:400, weight:14, slots:3, research:10, cmi:0.02, deptUp:0, desc:'国家杰出青年基金获得者' },
+    { tier:'changjiang', name:'长江学者', cost:220, weight:26, slots:2, research:6, cmi:0.01, deptUp:0, desc:'教育部特聘教授' },
+    { tier:'youqing', name:'优青', cost:100, weight:46, slots:1, research:3, cmi:0, deptUp:0, desc:'国家优秀青年基金获得者' },
+    { tier:'none', name:'没有合适的', cost:0, weight:10, slots:0, research:0, cmi:0, deptUp:0, desc:'这轮没有遇到合适的人选' }
+  ];
+  global.HK_CONTENT = { EVENTS, POLICIES, ACHIEVEMENTS, QUOTES, RESEARCH, GROUP, SPECIALTY, ENDINGS, TALENTS };
 })(typeof window !== 'undefined' ? window : globalThis);
