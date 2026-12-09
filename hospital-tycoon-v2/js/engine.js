@@ -470,6 +470,16 @@
     }
     // 通胀：钱放着会贬值（每年 -3%）
     if (s.flags.inflation) s.money *= 0.97;
+    // 领军人才：年度需求判定 + 进修结算（V2）
+    const lostLeaders = leaderLoseRoll(s);
+    (s.leaders || []).forEach(l => {
+      if (l.training && s.week >= l.training) {
+        l.training = 0;
+        const order = ['youqing', 'changjiang', 'jieqing'];
+        const i = order.indexOf(l.tier);
+        if (i >= 0 && rnd(s) < 0.5) { l.tier = i + 1 < order.length ? order[i + 1] : l.tier; s.rep += 2; }
+      }
+    });
     // 年度报告推送
     report.annual = {
       year, grade: s.grade, score: round(s.gradeScore, 1),
@@ -1141,6 +1151,40 @@
     s.research.score = Math.min(120, (s.research.score || 0) + 20);
     return { ok: true, msg: '医产融合中心建成：科研 +20，之后每周科研额外增长' };
   }
+
+  /* ---------- 领军人才：需求 / 流失 / 培养（V2） ---------- */
+  function leaderNeed(s, tier) {
+    if (tier === 'academician') return { label: '实验室（科研楼）+ 科研分 ≥ 80', ok: !!s.buildings.research && ((s.research && s.research.score) || 0) >= 80 };
+    if (tier === 'jieqing') return { label: '专家池空闲 ≥ 5', ok: expertFree(s) >= 5 };
+    if (tier === 'changjiang') return { label: '科室等级总和 ≥ 40', ok: Object.values(s.depts || {}).reduce((a, d) => a + d.level, 0) >= 40 };
+    if (tier === 'youqing') return { label: '床位 ≥ 1500', ok: s.beds >= 1500 };
+    return { label: '—', ok: true };
+  }
+  function leaderLoseRoll(s) {
+    const lost = [];
+    (s.leaders || []).forEach(l => {
+      const need = leaderNeed(s, l.tier);
+      if (!need.ok && rnd(s) < 0.3) lost.push(l);
+    });
+    if (lost.length) {
+      s.leaders = (s.leaders || []).filter(l => !lost.includes(l));
+      s.rep = Math.max(0, s.rep - 3 * lost.length);
+    }
+    return lost.map(l => {
+      const t = CONTENT().TALENTS.find(x => x.tier === l.tier);
+      return t ? t.name : l.tier;
+    });
+  }
+  function trainLeader(s, idx) {
+    const l = (s.leaders || [])[idx];
+    if (!l) return { ok: false, msg: '没有这个人' };
+    if (l.tier === 'academician') return { ok: false, msg: '院士不需要再培养了' };
+    if (l.training) return { ok: false, msg: '已经在进修' };
+    if (s.money < 300) return { ok: false, msg: '进修需要 300 万' };
+    s.money -= 300;
+    l.training = s.week + 52;
+    return { ok: true, msg: '送去进修：一年后有机会晋升一级（期间不占额外名额）' };
+  }
   /* ---------- 存档 ---------- */
   function serialize(s) {
     const copy = JSON.parse(JSON.stringify(s));
@@ -1320,7 +1364,7 @@
     upgradeDept, buildBuilding, hire, trainDept, antibioticCampaign, collectProcurement,
     materialControl, raiseSalary, toggleFocus, calcScore, gradeOf, snapshot,
     serialize, deserialize, encode, decode, encodeShort, decodeAny, checkAchievements, genCases,
-    leaderSlotsUsed, leaderResearchBonus, leaderCmiBonus, drawTalent, recruitTalent,
+    leaderSlotsUsed, leaderResearchBonus, leaderCmiBonus, drawTalent, recruitTalent, leaderNeed, leaderLoseRoll, trainLeader,
     loanLimit, loanUsed, loanRate, takeLoan, repayLoan, weeklyInterest, BASE_DEBT,
     equipmentBonus, buyEquipment, equipmentUpkeep, buildingLevel, upgradeBuilding,
     campusCount, campusCost, newCampus, campusBonus, campusUpkeep, negotiateInsurance,

@@ -1,4 +1,4 @@
-/* =========================================================
+﻿/* =========================================================
    仁心与 KPI — UI 层
    ========================================================= */
 (function (global) {
@@ -1077,9 +1077,21 @@
       const leaders = (s.leaders || []).map(l => { const t = C.TALENTS.find(x => x.tier === l.tier); return t ? t.name : ''; }).filter(Boolean);
       const drawn = s._talentDraw ? C.TALENTS.find(x => x.tier === s._talentDraw) : null;
       let html = '<div class="sheet-title">人才市场</div>' +
-        '<div class="sheet-sub">领军专家占专家池名额（院士 4、杰青 3、长江 2、优青 1），科研加成永久生效。</div>' +
+        '<div class="sheet-sub">领军专家占专家池名额（院士 4、杰青 3、长江 2、优青 1）。每年会检查需求，不满足有 30% 流失。</div>' +
         '<div class="card mt12"><div class="split"><span class="small muted">已引进</span><b>' + (leaders.length ? leaders.join('、') : '暂无') + '</b></div>' +
         '<div class="split mt8"><span class="small muted">已占名额</span><b>' + E.leaderSlotsUsed(s) + ' / ' + E.expertTotal(s) + '</b></div></div>';
+      if ((s.leaders || []).length) {
+        html += '<div class="card mt12"><div class="section-title" style="margin-top:0">团队状态</div>';
+        (s.leaders || []).forEach((l, i) => {
+          const t = C.TALENTS.find(x => x.tier === l.tier);
+          const need = E.leaderNeed(s, l.tier);
+          const training = l.training && l.training > s.week;
+          html += '<div class="split mt8"><span>' + (t ? t.name : l.tier) + (training ? '（进修中）' : '') + '</span><b class="' + (need.ok ? 'good' : 'bad') + '">' + need.label + '</b></div>';
+          if (!need.ok) html += '<div class="small muted" style="color:#C0392B">需求未满足：每年 30% 流失风险</div>';
+          if (!training && l.tier !== 'academician') html += '<button class="btn sm ghost mt4" onclick="HK_UI.doTrain(' + i + ')">送去进修（300 万，一年后可能晋升）</button>';
+        });
+        html += '</div>';
+      }
       if (drawn) {
         html += '<div class="case-card mt12"><div class="split"><span class="kicker blue">' + drawn.name + '</span><span class="pill">' + drawn.cost + ' 万</span></div>' +
           '<div class="case-stats"><span>占 <b>' + drawn.slots + '</b> 名</span><span>科研 <b>+' + drawn.research + '</b></span><span>CMI <b>+' + (drawn.cmi * 100).toFixed(0) + '</b></span></div>' +
@@ -1091,6 +1103,11 @@
         html += '<button class="btn block mt12" onclick="HK_UI.drawMarket()">看看这轮市场（30 万）</button>';
       }
       this.openSheet(html);
+    },
+    doTrain(idx) {
+      const r = E.trainLeader(this.state, idx);
+      this.toast(r.msg);
+      if (r.ok) { this.save(); this.openTalentMarket(); }
     },
     drawMarket() {
       const s = this.state;
