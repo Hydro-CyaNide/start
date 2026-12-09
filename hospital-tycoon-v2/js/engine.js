@@ -89,6 +89,7 @@
     if (d.cat === '外科' && s.buildings.robot) bMul *= 1.07 * grow('robot');
     if (s.buildings.international) bMul *= 1.025 * grow('international');
     bMul *= 1 + equipmentBonus(s, d.id);
+    bMul *= 1 + campusBonus(s);
     bMul *= 1 + (buildingLevel(s, 'cancer') > 1 ? 0 : 0);
     ['research','maternal','cancer','rehab','international','robot'].forEach(k => { const lv2 = buildingLevel(s, k); if (lv2 > 1) bMul *= 1 + (lv2 - 1) * 0.12; });
     const out = d.out * lv * dm * bm * repM * focusM * bMul;
@@ -235,6 +236,9 @@
     s.serviceRatio = clamp(s.serviceRatio + (srTarget - s.serviceRatio) * 0.12, 15, 48);
 
     s.margin = rev > 0 ? profit / rev : 0;
+    // 院区维护（V2）：每周扣维护费
+    const campUp = Math.round(campusUpkeep(s) / 52);
+    if (campUp > 0) { if (s.money >= campUp) s.money -= campUp; else s.debt += campUp; }
     // 设备维护（V2）：每周扣维护费
     const eqUp = Math.round(equipmentUpkeep(s) / 52);
     if (eqUp > 0) { if (s.money >= eqUp) s.money -= eqUp; else s.debt += eqUp; }
@@ -1004,6 +1008,24 @@
     s.buildingLv[id] = lv + 1;
     return { ok: true, msg: b.name + ' 扩建到 ' + (lv + 1) + ' 级，产出提升' };
   }
+
+  /* ---------- 院区扩张（V2） ---------- */
+  function campusCount(s) { return 1 + (s.campuses || []).length; }
+  function campusCost(s) { return 8000 + (s.campuses || []).length * 4000; }
+  function newCampus(s) {
+    if (s.rep < 75) return { ok: false, msg: '声誉不足：新建院区需要声誉 75 以上' };
+    const bld = Object.keys(s.buildings || {}).filter(k => ['research','maternal','cancer','rehab','international','robot'].includes(k)).length;
+    if (bld < 2) return { ok: false, msg: '需要至少 2 座新楼' };
+    const cost = campusCost(s);
+    if (s.money < cost) return { ok: false, msg: '资金不足，需要 ' + cost + ' 万' };
+    s.money -= cost;
+    s.campuses = s.campuses || [];
+    s.campuses.push({ week: s.week, name: '第 ' + (s.campuses.length + 2) + ' 院区' });
+    s.beds += 400;
+    return { ok: true, msg: '新院区启用：全资产出 +20%，床位 +400' };
+  }
+  function campusBonus(s) { return (campusCount(s) - 1) * 0.2; }
+  function campusUpkeep(s) { return (campusCount(s) - 1) * 150; }
   /* ---------- 存档 ---------- */
   function serialize(s) {
     const copy = JSON.parse(JSON.stringify(s));
@@ -1186,6 +1208,7 @@
     leaderSlotsUsed, leaderResearchBonus, leaderCmiBonus, drawTalent, recruitTalent,
     loanLimit, loanUsed, loanRate, takeLoan, repayLoan, weeklyInterest, BASE_DEBT,
     equipmentBonus, buyEquipment, equipmentUpkeep, buildingLevel, upgradeBuilding,
+    campusCount, campusCost, newCampus, campusBonus, campusUpkeep,
     quarterCheck, autoPick, caseLoad,
     subjectScore, subjectParts, applySpecialty, startResearch, setGroupTier, groupTier, fire, lowerSalary,  expertTotal, expertUsed, expertFree, GROUP_EXPERTS,
     DEPT_UPGRADE, clamp, round

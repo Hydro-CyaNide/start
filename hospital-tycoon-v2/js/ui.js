@@ -874,6 +874,7 @@
         '<button class="menu-item" onclick="HK_UI.openTalentMarket()"><span><i class="ic">🎓</i>人才市场</span><span>抽卡引进领军专家</span></button>' +
         '<button class="menu-item" onclick="HK_UI.openLoan()"><span><i class="ic">🏦</i>银行贷款</span><span>借钱扩张，付利息</span></button>' +
         '<button class="menu-item" onclick="HK_UI.openEquip()"><span><i class="ic">🩻</i>设备采购</span><span>CT/MRI/DSA/加速器</span></button>' +
+        '<button class="menu-item" onclick="HK_UI.openCampus()"><span><i class="ic">🏥</i>院区扩张</span><span>多院区运营</span></button>' +
         '<button class="menu-item" onclick="HK_UI.confirmSkipEnding()"><span><i class="ic">⏭</i>跳过看结局</span><span>以现有状态结算</span></button>' +
         '<button class="menu-item" onclick="HK_UI.openGuide()"><span><i class="ic">?</i>怎么玩</span><span>3 分钟上手</span></button>' +
         '<button class="menu-item" onclick="HK_UI.openAbout()"><span><i class="ic">i</i>关于</span><span>v1.0</span></button>' +
@@ -1108,6 +1109,32 @@
       const r = E.repayLoan(this.state, amount);
       this.toast(r.msg);
       if (r.ok) { this.save(); this.openLoan(); }
+    },
+
+    openCampus() {
+      const s = this.state;
+      const n = E.campusCount(s);
+      const cost = E.campusCost(s);
+      const bld = Object.keys(s.buildings || {}).filter(k => ['research','maternal','cancer','rehab','international','robot'].includes(k)).length;
+      let html = '<div class="sheet-title">院区扩张</div>' +
+        '<div class="sheet-sub">多院区运营：每多一个院区，全资产出 +20%，但每周有维护费。新建需要声誉 75+ 和至少 2 座新楼。</div>' +
+        '<div class="card mt12">' +
+        '<div class="split"><span class="small muted">当前院区</span><b>' + n + ' 个</b></div>' +
+        '<div class="split mt8"><span class="small muted">产出加成</span><b>+' + Math.round(E.campusBonus(s) * 100) + '%</b></div>' +
+        '<div class="split mt8"><span class="small muted">维护费</span><b>' + Math.round(E.campusUpkeep(s) / 52) + ' 万/周</b></div>' +
+        '<div class="split mt8"><span class="small muted">条件</span><b>声誉 ' + Math.round(s.rep) + ' / 新楼 ' + bld + '</b></div>' +
+        '</div>';
+      if (s.rep >= 75 && bld >= 2) {
+        html += '<button class="btn block mt12" onclick="HK_UI.doNewCampus()">新建院区（' + cost + ' 万）</button>';
+      } else {
+        html += '<div class="small muted mt12">还没满足新建条件：' + (s.rep < 75 ? '声誉不足 75；' : '') + (bld < 2 ? '新楼不足 2 座。' : '') + '</div>';
+      }
+      this.openSheet(html);
+    },
+    doNewCampus() {
+      const r = E.newCampus(this.state);
+      this.toast(r.msg);
+      if (r.ok) { this.save(); this.openCampus(); }
     },
 
     openEquip() {
