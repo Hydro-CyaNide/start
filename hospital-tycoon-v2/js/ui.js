@@ -1,4 +1,4 @@
-/* =========================================================
+﻿/* =========================================================
    仁心与 KPI — UI 层
    ========================================================= */
 (function (global) {
@@ -194,6 +194,12 @@
     },
 
     /* ---------------- 院区 ---------------- */
+
+    doUpgradeBuilding(id) {
+      const r = E.upgradeBuilding(this.state, id);
+      this.toast(r.msg);
+      if (r.ok) { this.save(); this.openBuilding(id); }
+    },
     openBuilding(id) {
       const s = this.state;
       const b = D.BUILDINGS.find(x => x.id === id);
@@ -205,7 +211,9 @@
           '<div class="sheet-title mt8">' + b.name + '</div>' +
           '<div class="sheet-sub">' + b.desc + '</div>' +
           '<div class="card mt12"><div class="split"><span class="small muted">建筑效果</span><b>' + b.effect + '</b></div>' +
+          '<div class="split mt8"><span class="small muted">当前等级</span><b>' + E.buildingLevel(s, id) + ' / 3</b></div>' +
           '<div class="split mt8"><span class="small muted">院区床位</span><b>' + s.beds + ' 张</b></div></div>' +
+          (E.buildingLevel(s, id) < 3 ? '<button class="btn block mt8" onclick="HK_UI.doUpgradeBuilding(\'' + id + '\')">扩建到 ' + (E.buildingLevel(s, id) + 1) + ' 级（' + Math.round(b.cost * 0.6 * E.buildingLevel(s, id)) + ' 万，产出 +12%）</button>' : '') +
           '<button class="btn block mt12" onclick="HK_UI.closeSheet();HK_UI.switchView(\'dept\')">查看科室</button>';
       } else {
         const price = (id === 'robot' && s.flags.robot) ? 1800 : b.cost;

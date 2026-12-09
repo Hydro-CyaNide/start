@@ -89,6 +89,8 @@
     if (d.cat === '外科' && s.buildings.robot) bMul *= 1.07 * grow('robot');
     if (s.buildings.international) bMul *= 1.025 * grow('international');
     bMul *= 1 + equipmentBonus(s, d.id);
+    bMul *= 1 + (buildingLevel(s, 'cancer') > 1 ? 0 : 0);
+    ['research','maternal','cancer','rehab','international','robot'].forEach(k => { const lv2 = buildingLevel(s, k); if (lv2 > 1) bMul *= 1 + (lv2 - 1) * 0.12; });
     const out = d.out * lv * dm * bm * repM * focusM * bMul;
     const op = d.op * lv * dm * repM * focusM * bMul;
     const rev = d.rev * lv * dm * bm * repM * focusM * (1 + specRev) * bMul;
@@ -983,6 +985,25 @@
       return a + (e ? e.upkeep : 0);
     }, 0);
   }
+
+  /* ---------- 楼宇扩建（V2） ---------- */
+  function buildingLevel(s, id) {
+    if (s.buildingLv && s.buildingLv[id]) return s.buildingLv[id];
+    return s.buildings && s.buildings[id] ? 1 : 0;
+  }
+  function upgradeBuilding(s, id) {
+    const b = DATA().BUILDINGS.find(x => x.id === id);
+    if (!b || b.fixed) return { ok: false, msg: '不可扩建' };
+    if (!s.buildings || !s.buildings[id]) return { ok: false, msg: '还没建成' };
+    const lv = buildingLevel(s, id);
+    if (lv >= 3) return { ok: false, msg: '已经满级（3 级）' };
+    const cost = Math.round(b.cost * 0.6 * lv);
+    if (s.money < cost) return { ok: false, msg: '资金不足，需要 ' + cost + ' 万' };
+    s.money -= cost;
+    s.buildingLv = s.buildingLv || {};
+    s.buildingLv[id] = lv + 1;
+    return { ok: true, msg: b.name + ' 扩建到 ' + (lv + 1) + ' 级，产出提升' };
+  }
   /* ---------- 存档 ---------- */
   function serialize(s) {
     const copy = JSON.parse(JSON.stringify(s));
@@ -1164,7 +1185,7 @@
     serialize, deserialize, encode, decode, encodeShort, decodeAny, checkAchievements, genCases,
     leaderSlotsUsed, leaderResearchBonus, leaderCmiBonus, drawTalent, recruitTalent,
     loanLimit, loanUsed, loanRate, takeLoan, repayLoan, weeklyInterest, BASE_DEBT,
-    equipmentBonus, buyEquipment, equipmentUpkeep,
+    equipmentBonus, buyEquipment, equipmentUpkeep, buildingLevel, upgradeBuilding,
     quarterCheck, autoPick, caseLoad,
     subjectScore, subjectParts, applySpecialty, startResearch, setGroupTier, groupTier, fire, lowerSalary,  expertTotal, expertUsed, expertFree, GROUP_EXPERTS,
     DEPT_UPGRADE, clamp, round
