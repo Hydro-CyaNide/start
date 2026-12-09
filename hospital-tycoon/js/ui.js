@@ -861,6 +861,7 @@
         '<button class="menu-item" onclick="HK_UI.openSave()"><span><i class="ic">⇄</i>存档码</span><span>跨设备继承</span></button>' +
         '<button class="menu-item" onclick="HK_UI.openAchievements()"><span><i class="ic">★</i>成就</span><span>' + s.achievements.length + ' / ' + C.ACHIEVEMENTS.length + '</span></button>' +
         '<button class="menu-item" onclick="HK_UI.confirmRestart()"><span><i class="ic">↺</i>重新开始</span><span>清空当前进度</span></button>' +
+        '<button class="menu-item" onclick="HK_UI.confirmSkipEnding()"><span><i class="ic">⏭</i>跳过看结局</span><span>以现有状态结算</span></button>' +
         '<button class="menu-item" onclick="HK_UI.openGuide()"><span><i class="ic">?</i>怎么玩</span><span>3 分钟上手</span></button>' +
         '<button class="menu-item" onclick="HK_UI.openAbout()"><span><i class="ic">i</i>关于</span><span>v1.0</span></button>' +
         '</div>');
@@ -1030,6 +1031,28 @@
         '<div class="card mt12"><div style="display:flex;align-items:flex-end;gap:3px;height:120px">' + bars + '</div></div>' +
         '<div class="small muted mt12">红线 40 以上会扣国考分。抗菌药物专项治理能在 4 周内把它压下来，但一次只有 20 万，别等它涨到 50 再治。</div>';
       this.openSheet(html);
+    },
+
+    confirmSkipEnding() {
+      const s = this.state;
+      this.openModal(
+        '<div class="center"><span class="kicker orange">跳过</span></div>' +
+        '<div class="ending-title" style="font-size:20px">以现有状态看结局？</div>' +
+        '<div class="ending-text">当前是第 ' + s.week + ' 周。确认后会直接跳到三年结束，按现在的指标计算结局，不再结算后续周次。\\n\\n这个操作不可撤销。</div>' +
+        '<button class="btn block mt12" onclick="HK_UI.skipToEnding()">确认，看结局</button>' +
+        '<button class="btn ghost block mt8" onclick="HK_UI.closeModal()">再想想</button>'
+      );
+    },
+
+    skipToEnding() {
+      const s = this.state;
+      s.week = 157;
+      s.flags.endless = 0;
+      E.advance(s, this.strategy);
+      this.save();
+      this.closeModal();
+      this.renderHUD();
+      this.showEnding();
     },
 
     openGuide() {
