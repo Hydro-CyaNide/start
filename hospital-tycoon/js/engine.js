@@ -340,8 +340,22 @@
       s.apps = s.apps.filter(a => a.weeks > 0);
     }
 
-    // 医保预警
+    // 医保预警（A：进度提示 + E：年底预览）
     const weekBudget = s.insuranceBudget / 52;
+    const insPct = s.insuranceUsed / Math.max(1, s.insuranceBudget);
+    if (insPct >= 0.85 && !s.flags.insWarn85) {
+      s.flags.insWarn85 = 1;
+      report.msgs.push('医保已用 ' + Math.round(insPct * 100) + '%（' + Math.round(s.insuranceUsed) + ' / ' + s.insuranceBudget + ' 万），注意控量。');
+    }
+    if (insPct >= 0.95) {
+      const over = s.insuranceUsed - s.insuranceBudget;
+      report.msgs.push('⚠ 医保已用 ' + Math.round(insPct * 100) + '%，按当前速度年底将超支 ' + Math.round(over) + ' 万，医院承担 ' + Math.round(over * 0.3) + ' 万。');
+    }
+    if (s.week >= 36 && s.week % 4 === 0) {
+      const est = s.insuranceUsed / Math.max(1, s.week) * 52;
+      const estOver = Math.max(0, est - s.insuranceBudget);
+      if (estOver > 500) report.msgs.push('医保年度预告：按当前用量，年底预计超支 ' + Math.round(estOver) + ' 万，将扣 ' + Math.round(estOver * 0.3) + ' 万。');
+    }
     if (s.insuranceUsed > weekBudget * s.week * 1.08 && s.week > 4 && !s.flags.insWarned) {
       s.flags.insWarned = 1;
       report.msgs.push('医保总额消耗偏快，年底可能超支。');
@@ -418,6 +432,7 @@
     s.insuranceUsed = 0;
     s.insuranceBudget = Math.round(budget * 1.04);
     s.flags.insWarned = 0;
+    s.flags.insWarn85 = 0;
     s.flags.daycase = 0;
     // 人才流失
     if (s.staffSat < 50) {      const lose = Math.max(1, Math.round(s.docs * 0.04));
