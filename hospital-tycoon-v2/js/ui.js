@@ -190,6 +190,7 @@
       if (v === 'dept') this.renderDept();
       if (v === 'staff') this.renderStaff();
       if (v === 'report') this.renderReport();
+      if (v === 'biz') this.renderBiz();
       if (v === 'yard') setTimeout(() => global.HK_ISO.resize(), 40);
     },
 
@@ -450,6 +451,29 @@
     material() { const r = E.materialControl(this.state); this.toast(r.msg); if (r.ok) this.afterChange(); },
 
     /* ---------------- 报表 ---------------- */
+    renderBiz() {
+      const s = this.state;
+      const cards = [
+        { icon: '🎓', title: '人才市场', desc: '抽卡引进领军专家', click: 'HK_UI.openTalentMarket()' },
+        { icon: '🏦', title: '银行贷款', desc: '可用额度 ' + Math.round(E.loanLimit(s) - E.loanUsed(s)) + ' 万', click: 'HK_UI.openLoan()' },
+        { icon: '🩻', title: '设备采购', desc: (s.equips || []).length + ' 台设备', click: 'HK_UI.openEquip()' },
+        { icon: '🏥', title: '院区扩张', desc: E.campusCount(s) + ' 个院区', click: 'HK_UI.openCampus()' },
+        { icon: '💰', title: '医保谈判', desc: '额度 ' + Math.round(s.insuranceBudget) + ' 万', click: 'HK_UI.openNego()' },
+        { icon: '🏆', title: '医院排行', desc: '全市第 ' + E.myRank(s) + ' 名', click: 'HK_UI.openRanking()' },
+        { icon: '🤝', title: '企业合作', desc: s.industryFusion ? '医产融合已建' : '药企 / 器械商', click: 'HK_UI.openCorp()' },
+        { icon: '👥', title: '人才招聘', desc: '医生 / 护士', click: "HK_UI.switchView('staff')" }
+      ];
+      let html = '<div class="kpis">' +
+        '<div class="kpi"><div class="l">资金</div><div class="v">' + Math.round(s.money) + '<small> 万</small></div></div>' +
+        '<div class="kpi"><div class="l">负债</div><div class="v">' + Math.round(s.debt) + '<small> 万</small></div></div>' +
+        '<div class="kpi"><div class="l">床位</div><div class="v">' + s.beds + '</div></div>' +
+        '</div>';
+      html += '<div class="card mt12"><div class="section-title" style="margin-top:0">经营模块</div>' +
+        cards.map(c => '<button class="menu-item" onclick="' + c.click + '"><span><i class="ic">' + c.icon + '</i>' + c.title + '</span><span>' + c.desc + '</span></button>').join('') +
+        '</div>';
+      $('#biz-body').innerHTML = html;
+    },
+
     renderReport() {
       const s = this.state;
       const r = s.weekReport;
@@ -873,16 +897,6 @@
     openMenu() {
       const s = this.state;
       this.openSheet('<div class="sheet-title">更多</div>' +
-        '<div class="section-title">经营</div>' +
-        '<div class="card">' +
-        '<button class="menu-item" onclick="HK_UI.openTalentMarket()"><span><i class="ic">🎓</i>人才市场</span><span>抽卡引进领军专家</span></button>' +
-        '<button class="menu-item" onclick="HK_UI.openLoan()"><span><i class="ic">🏦</i>银行贷款</span><span>借钱扩张，付利息</span></button>' +
-        '<button class="menu-item" onclick="HK_UI.openEquip()"><span><i class="ic">🩻</i>设备采购</span><span>CT/MRI/DSA/加速器</span></button>' +
-        '<button class="menu-item" onclick="HK_UI.openCampus()"><span><i class="ic">🏥</i>院区扩张</span><span>多院区运营</span></button>' +
-        '<button class="menu-item" onclick="HK_UI.openNego()"><span><i class="ic">💰</i>医保谈判</span><span>提高总额度</span></button>' +
-        '<button class="menu-item" onclick="HK_UI.openRanking()"><span><i class="ic">🏆</i>医院排行</span><span>全市实力榜</span></button>' +
-        '<button class="menu-item" onclick="HK_UI.openCorp()"><span><i class="ic">🤝</i>企业合作</span><span>药企/器械商/医产融合</span></button>' +
-        '</div>' +
         '<div class="section-title">进度</div>' +
         '<div class="card">' +
         '<button class="menu-item" onclick="HK_UI.openSave()"><span><i class="ic">⇄</i>存档码</span><span>跨设备继承</span></button>' +
@@ -893,7 +907,7 @@
         '<div class="section-title">帮助</div>' +
         '<div class="card">' +
         '<button class="menu-item" onclick="HK_UI.openGuide()"><span><i class="ic">?</i>怎么玩</span><span>3 分钟上手</span></button>' +
-        '<button class="menu-item" onclick="HK_UI.openAbout()"><span><i class="ic">i</i>关于</span><span>v1.0</span></button>' +
+        '<button class="menu-item" onclick="HK_UI.openAbout()"><span><i class="ic">i</i>关于</span><span>v2.0</span></button>' +
         '</div>');
     },
 
