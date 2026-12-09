@@ -1,0 +1,97 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#F4F1EA">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>重生之我是三甲院长 V2</title>
+<link rel="stylesheet" href="css/style.css?v=201">
+</head>
+<body>
+<div id="boot">
+  <div class="boot-logo">仁心<span>与</span>KPI</div>
+  <div class="boot-sub">一家三甲医院的经营手记</div>
+  <div class="boot-bar"><i></i></div>
+</div>
+
+<div id="app" aria-hidden="true">
+  <header id="hud">
+    <div class="hud-row">
+      <div class="hud-title">
+        <div class="hosp-name">申州市第一人民医院</div>
+        <div class="hosp-sub"><span id="hud-week">第 1 周</span><span class="dot">·</span><span id="hud-date">2027 年 1 月</span></div>
+      </div>
+      <div class="hud-money"><span id="hud-money">3,000</span><small>万</small></div>
+    </div>
+    <div class="hud-chips" id="hud-chips"></div>
+    <div class="hud-alert" id="hud-alert"></div>
+    <div class="hud-actions" style="justify-content:space-between">
+      <div class="hud-left">
+        <button class="hud-icon" onclick="HK_UI.undo()" aria-label="重开本回合" title="重开本回合"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
+        <span class="mini-stat" id="hud-staff"><i>员工满意度</i><b>54</b></span>
+        <span class="mini-stat" id="hud-pat"><i>患者满意度</i><b>78</b></span>
+      </div>
+      <div style="display:flex;gap:6px">
+        <button class="hud-icon" onclick="HK_UI.openResearch()" aria-label="科研">研</button>
+        <button class="hud-icon" onclick="HK_UI.openGroup()" aria-label="医疗集团">联</button>
+        <button class="hud-icon" onclick="HK_UI.openMenu()" aria-label="更多">⋯</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="view">
+    <section class="view on" id="view-yard">
+      <canvas id="scene"></canvas>
+      <div class="yard-panel" id="yard-panel" onclick="HK_UI.advanceFlow()">
+        <div class="yp-main">
+          <div class="yp-item"><span>床位使用</span><b id="yp-bed">—</b></div>
+          <div class="yp-item"><span>本周手术</span><b id="yp-op">—</b></div>
+          <div class="yp-item"><span>待决策</span><b id="yp-case">—</b></div>
+        </div>
+        <div class="yp-note" id="yp-note">点击楼栋查看 · 空地为待建</div>
+      </div>
+    </section>
+
+    <section class="view" id="view-dept">
+      <div class="view-head">
+        <div><h2>科室</h2><p id="dept-summary"></p></div>
+        <button class="ghost" id="dept-sort">按收入</button>
+      </div>
+      <div class="scroll" id="dept-list"></div>
+    </section>
+
+    <section class="view" id="view-staff">
+      <div class="view-head"><div><h2>人才</h2><p>医生不是资源，是会跑的资源</p></div></div>
+      <div class="scroll" id="staff-body"></div>
+    </section>
+
+    <section class="view" id="view-report">
+      <div class="view-head"><div><h2>报表</h2><p id="report-sub">第 1 周</p></div></div>
+      <div class="scroll" id="report-body"></div>
+    </section>
+  </main>
+
+  <nav id="nav">
+    <button class="navbtn on" data-view="yard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 20V6.5A1.5 1.5 0 0 1 6 5h7.5A1.5 1.5 0 0 1 15 6.5V20"/><path d="M15 11h3.2A1.8 1.8 0 0 1 20 12.8V20"/><path d="M2.5 20h19"/><path d="M7.5 9h4M7.5 13h4M7.5 17h4"/></svg><span>院区</span></button>
+    <button class="navbtn" data-view="dept"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/></svg><span>科室</span></button>
+    <button id="btn-advance" class="go"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8.5 5.5v13a1 1 0 0 0 1.53.85l10-6.5a1 1 0 0 0 0-1.7l-10-6.5A1 1 0 0 0 8.5 5.5z"/></svg><span>推进</span></button>
+    <button class="navbtn" data-view="staff"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="3.6"/><path d="M5.5 20c0-3.6 2.9-6.5 6.5-6.5s6.5 2.9 6.5 6.5"/></svg><span>人才</span></button>
+    <button class="navbtn" data-view="report"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 20V13M9.3 20V8M14.7 20V11M20 20V5"/></svg><span>报表</span></button>
+  </nav>
+
+  <div id="sheet-wrap" class="layer"><div id="sheet"></div></div>
+  <div id="modal-wrap" class="layer"><div id="modal"></div></div>
+  <div id="toast"></div>
+  <div id="ach-toast"></div>
+</div>
+
+<script src="js/data.js?v=201"></script>
+<script src="js/content.js?v=201"></script>
+<script src="js/engine.js?v=201"></script>
+<script src="js/iso.js?v=201"></script>
+<script src="js/ui.js?v=201"></script>
+<script src="js/main.js?v=201"></script>
+</body>
+</html>

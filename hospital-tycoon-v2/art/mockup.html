@@ -1,0 +1,298 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>UI Mockup</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-font-smoothing:antialiased; }
+  body {
+    font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+    background: #14171d;
+    display:flex; align-items:center; justify-content:center;
+    min-height:100vh; padding:28px; gap:26px;
+  }
+  .phone {
+    width:390px; height:844px; border-radius:46px; overflow:hidden;
+    position:relative; background:#F4F1EA; flex:none;
+    box-shadow: 0 30px 60px rgba(0,0,0,.55), 0 0 0 9px #2a2e36, 0 0 0 11px #4a505c;
+  }
+  .scene { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+  .scrim { position:absolute; inset:0; background:
+    linear-gradient(180deg, rgba(10,20,35,.55) 0%, rgba(10,20,35,0) 26%, rgba(10,20,35,0) 62%, rgba(10,20,35,.62) 100%); }
+
+  /* ---------- HUD ---------- */
+  .hud { position:absolute; top:0; left:0; right:0; padding:18px 16px 0; color:#fff; }
+  .row1 { display:flex; justify-content:space-between; align-items:flex-start; }
+  .hosp { font-size:15px; font-weight:700; letter-spacing:.5px; text-shadow:0 1px 6px rgba(0,0,0,.35); }
+  .date { font-size:11px; opacity:.85; margin-top:3px; }
+  .money { font-size:22px; font-weight:800; font-variant-numeric:tabular-nums; text-shadow:0 1px 8px rgba(0,0,0,.4); }
+  .money span { font-size:11px; font-weight:500; opacity:.8; margin-left:2px; }
+  .chips { display:flex; gap:6px; margin-top:10px; flex-wrap:wrap; }
+  .chip {
+    font-size:11px; padding:4px 9px; border-radius:20px;
+    background:rgba(255,255,255,.18); backdrop-filter:blur(8px);
+    border:1px solid rgba(255,255,255,.22);
+  }
+  .chip.grade { background:rgba(240,138,60,.9); border-color:rgba(255,255,255,.3); font-weight:700; }
+  .chip.warn { background:rgba(214,69,69,.82); }
+  .chip.ok { background:rgba(63,166,106,.82); }
+
+  /* ---------- floating tags ---------- */
+  .tag {
+    position:absolute; font-size:10.5px; color:#fff; padding:4px 8px; border-radius:8px;
+    background:rgba(27,42,65,.78); backdrop-filter:blur(6px);
+    border:1px solid rgba(255,255,255,.18);
+    box-shadow:0 4px 12px rgba(0,0,0,.25);
+  }
+  .tag::after {
+    content:''; position:absolute; left:50%; bottom:-5px; transform:translateX(-50%);
+    border-left:5px solid transparent; border-right:5px solid transparent;
+    border-top:5px solid rgba(27,42,65,.78);
+  }
+  .t1 { left:26px; top:330px; }
+  .t2 { right:22px; top:392px; }
+  .t3 { left:34px; top:470px; }
+
+  /* ---------- bottom nav ---------- */
+  .nav {
+    position:absolute; left:0; right:0; bottom:0; height:92px;
+    background:rgba(244,241,234,.94); backdrop-filter:blur(18px);
+    border-top:1px solid rgba(27,42,65,.08);
+    display:flex; align-items:flex-start; justify-content:space-around;
+    padding-top:10px;
+  }
+  .navitem { font-size:10.5px; color:#8A94A6; text-align:center; width:56px; }
+  .navitem b { display:block; font-size:17px; line-height:22px; font-weight:600; }
+  .navitem.active { color:#2E6FD9; }
+  .go {
+    width:62px; height:62px; border-radius:50%; margin-top:-24px;
+    background:linear-gradient(160deg,#F5A25D,#F08A3C);
+    box-shadow:0 8px 18px rgba(240,138,60,.45), inset 0 -2px 0 rgba(0,0,0,.12);
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    color:#fff; font-size:10px; font-weight:700; letter-spacing:.5px;
+  }
+  .go i { font-style:normal; font-size:19px; line-height:20px; }
+
+  /* ---------- event sheet ---------- */
+  .dim { position:absolute; inset:0; background:rgba(10,16,26,.62); backdrop-filter:blur(2px); }
+  .sheet {
+    position:absolute; left:0; right:0; bottom:0;
+    background:#F4F1EA; border-radius:26px 26px 0 0; padding:22px 20px 26px;
+    box-shadow:0 -12px 40px rgba(0,0,0,.4);
+  }
+  .sheet::before {
+    content:''; position:absolute; top:9px; left:50%; transform:translateX(-50%);
+    width:40px; height:4px; border-radius:4px; background:#d8d3c8;
+  }
+  .kicker { display:inline-block; font-size:10.5px; font-weight:700; color:#fff; background:#D64545;
+    padding:3px 9px; border-radius:6px; letter-spacing:1px; }
+  .sheet h2 { font-size:21px; color:#1B2A41; margin:11px 0 8px; letter-spacing:.3px; }
+  .sheet p { font-size:12.5px; line-height:1.75; color:#5b6577; }
+  .opt {
+    margin-top:12px; border:1.5px solid #e2ddd2; border-radius:14px; padding:11px 13px;
+    background:#fff; display:flex; justify-content:space-between; align-items:center; gap:10px;
+  }
+  .opt:first-of-type { border-color:#2E6FD9; background:#eef4fd; }
+  .opt .t { font-size:13px; font-weight:700; color:#1B2A41; }
+  .opt .d { font-size:10.5px; color:#8A94A6; margin-top:3px; }
+  .opt .r { font-size:10px; white-space:nowrap; padding:3px 7px; border-radius:5px; }
+  .r.bad { background:#fbe9e9; color:#c23b3b; }
+  .r.mid { background:#fdf3e0; color:#b07a13; }
+  .r.good { background:#e8f5ee; color:#2f855a; }
+  .later { text-align:center; font-size:11.5px; color:#9aa3b2; margin-top:14px; }
+
+  /* ---------- report ---------- */
+  .report { position:absolute; inset:0; background:#F4F1EA; padding:22px 18px 100px; overflow:hidden; }
+  .rtop { display:flex; justify-content:space-between; align-items:center; }
+  .rtop h3 { font-size:18px; color:#1B2A41; }
+  .rtop span { font-size:11px; color:#8A94A6; }
+  .kpis { display:grid; grid-template-columns:1fr 1fr 1fr; gap:9px; margin-top:14px; }
+  .kpi { background:#fff; border-radius:14px; padding:11px 10px; box-shadow:0 2px 8px rgba(27,42,65,.05); }
+  .kpi .l { font-size:10px; color:#8A94A6; }
+  .kpi .v { font-size:18px; font-weight:800; color:#1B2A41; margin-top:2px; font-variant-numeric:tabular-nums; }
+  .kpi .v small { font-size:10px; font-weight:500; color:#8A94A6; }
+  .kpi .up { font-size:9.5px; color:#3FA66A; }
+  .kpi .down { font-size:9.5px; color:#D64545; }
+
+  .block { background:#fff; border-radius:16px; padding:14px; margin-top:12px; box-shadow:0 2px 8px rgba(27,42,65,.05); }
+  .block .bt { font-size:11px; font-weight:700; color:#1B2A41; margin-bottom:9px; display:flex; justify-content:space-between; }
+  .block .bt em { font-style:normal; color:#8A94A6; font-weight:500; }
+  .metric { margin-bottom:9px; }
+  .metric .mh { display:flex; justify-content:space-between; font-size:10.5px; color:#5b6577; margin-bottom:4px; }
+  .metric .mh b { color:#1B2A41; font-variant-numeric:tabular-nums; }
+  .bar { height:6px; background:#eef0f3; border-radius:4px; overflow:hidden; }
+  .bar i { display:block; height:100%; border-radius:4px; }
+  .b1 { width:71%; background:#2E6FD9; }
+  .b2 { width:93%; background:#D64545; }
+  .b3 { width:52%; background:#E0A72E; }
+  .b4 { width:63%; background:#3FA66A; }
+  .note { display:flex; gap:8px; align-items:flex-start; margin-top:12px; }
+  .note .dot { width:6px; height:6px; border-radius:50%; background:#F08A3C; margin-top:6px; flex:none; }
+  .note p { font-size:11px; color:#5b6577; line-height:1.6; }
+  .radar { display:flex; align-items:center; gap:6px; }
+  .radar svg { flex:none; }
+  .legend { font-size:9.5px; color:#8A94A6; line-height:1.9; }
+  .legend b { color:#2E6FD9; }
+</style>
+</head>
+<body>
+
+<!-- ============ Screen 1: main ============ -->
+<div class="phone">
+  <img class="scene" src="01-hospital-day.jpg" alt="">
+  <div class="scrim"></div>
+
+  <div class="hud">
+    <div class="row1">
+      <div>
+        <div class="hosp">申州市第一人民医院</div>
+        <div class="date">第 12 周 · 周一 08:10</div>
+      </div>
+      <div class="money">1,284<span>万</span></div>
+    </div>
+    <div class="chips">
+      <span class="chip grade">国考 C+</span>
+      <span class="chip">声誉 62</span>
+      <span class="chip warn">员工满意 54</span>
+      <span class="chip ok">患者满意 78</span>
+    </div>
+  </div>
+
+  <div class="tag t1">急诊 · 待分诊 7 人</div>
+  <div class="tag t2">手术中心 6/8 台</div>
+  <div class="tag t3">床位使用率 97%</div>
+
+  <div class="nav">
+    <div class="navitem active"><b>▦</b>建造</div>
+    <div class="navitem"><b>✚</b>科室</div>
+    <div class="go"><i>▶</i>推进</div>
+    <div class="navitem"><b>☺</b>人才</div>
+    <div class="navitem"><b>◔</b>报表</div>
+  </div>
+</div>
+
+<!-- ============ Screen 2: event ============ -->
+<div class="phone">
+  <img class="scene" src="01-hospital-day.jpg" alt="">
+  <div class="scrim"></div>
+  <div class="dim"></div>
+
+  <div class="hud">
+    <div class="row1">
+      <div>
+        <div class="hosp">申州市第一人民医院</div>
+        <div class="date">第 12 周 · 周三 16:40</div>
+      </div>
+      <div class="money">1,284<span>万</span></div>
+    </div>
+  </div>
+
+  <div class="sheet">
+    <span class="kicker">突发事件 · 医保基金监管</span>
+    <h2>飞检组明天上午到</h2>
+    <p>市医保局通知：明早 8 点进驻，抽查近 6 个月病历与收费。高主任说，上次自查发现 37 份病历存在「分解住院」风险。</p>
+
+    <div class="opt">
+      <div>
+        <div class="t">通宵自查，主动整改</div>
+        <div class="d">医务处 + 医保办 + 病案室全员加班</div>
+      </div>
+      <span class="r mid">员工 -3</span>
+    </div>
+    <div class="opt">
+      <div>
+        <div class="t">正常迎检，见招拆招</div>
+        <div class="d">赌一把运气，也可能赌出个大新闻</div>
+      </div>
+      <span class="r bad">风险</span>
+    </div>
+    <div class="opt">
+      <div>
+        <div class="t">请老同学「协调一下」</div>
+        <div class="d">你想起纪委上周刚发的通知</div>
+      </div>
+      <span class="r bad">合规 -12</span>
+    </div>
+    <div class="later">稍后决定 · 但明天不会等你</div>
+  </div>
+</div>
+
+<!-- ============ Screen 3: report ============ -->
+<div class="phone">
+  <div class="report">
+    <div class="rtop">
+      <h3>第 12 周 · 周报</h3>
+      <span>10.21 – 10.27</span>
+    </div>
+
+    <div class="kpis">
+      <div class="kpi"><div class="l">门诊人次</div><div class="v">8,420</div><div class="up">↑ 4.2%</div></div>
+      <div class="kpi"><div class="l">出院人次</div><div class="v">912</div><div class="up">↑ 1.8%</div></div>
+      <div class="kpi"><div class="l">手术台次</div><div class="v">386</div><div class="down">↓ 2.1%</div></div>
+    </div>
+
+    <div class="block">
+      <div class="bt">国考核心指标 <em>目标值</em></div>
+      <div class="metric">
+        <div class="mh"><span>四级手术占比</span><b>14.2% / 20%</b></div>
+        <div class="bar"><i class="b1"></i></div>
+      </div>
+      <div class="metric">
+        <div class="mh"><span>抗菌药物使用强度</span><b>43.1 / 40</b></div>
+        <div class="bar"><i class="b2"></i></div>
+      </div>
+      <div class="metric">
+        <div class="mh"><span>医疗服务收入占比</span><b>26.4% / 32%</b></div>
+        <div class="bar"><i class="b3"></i></div>
+      </div>
+      <div class="metric">
+        <div class="mh"><span>医疗盈余率</span><b>-1.8% / 0%</b></div>
+        <div class="bar"><i class="b4"></i></div>
+      </div>
+    </div>
+
+    <div class="block">
+      <div class="bt">国考五维雷达 <em>全国百分位</em></div>
+      <div class="radar">
+        <svg width="150" height="150" viewBox="0 0 180 180">
+          <g fill="none" stroke="#e6e2d8" stroke-width="1">
+            <polygon points="90,20 156.6,68.4 131.1,146.6 48.9,146.6 23.4,68.4"/>
+            <polygon points="90,44 136.6,77.9 118.9,131.9 61.1,131.9 43.4,77.9"/>
+            <polygon points="90,67 116.6,86.4 106.4,117.1 73.6,117.1 63.4,86.4"/>
+          </g>
+          <polygon points="90,57.5 128.2,82.2 113.2,120.6 66.8,120.6 50.8,82.2"
+                   fill="rgba(46,111,217,.28)" stroke="#2E6FD9" stroke-width="2"/>
+          <g fill="#2E6FD9">
+            <circle cx="90" cy="57.5" r="3"/><circle cx="128.2" cy="82.2" r="3"/>
+            <circle cx="113.2" cy="120.6" r="3"/><circle cx="66.8" cy="120.6" r="3"/>
+            <circle cx="50.8" cy="82.2" r="3"/>
+          </g>
+          <g font-size="9" fill="#8A94A6" text-anchor="middle" font-family="Microsoft YaHei">
+            <text x="90" y="12">医疗质量</text><text x="168" y="66">运营效率</text>
+            <text x="136" y="162">持续发展</text><text x="44" y="162">满意度</text>
+            <text x="12" y="66">合规</text>
+          </g>
+        </svg>
+        <div class="legend">
+          医疗质量 <b>58</b><br>运营效率 <b>41</b><br>持续发展 <b>47</b><br>满意度 <b>66</b><br>合规 <b>52</b>
+        </div>
+      </div>
+    </div>
+
+    <div class="note">
+      <div class="dot"></div>
+      <p>国考排名 ↑ 3 位。但 DDDs 已连续 4 周越线，卫健委的提醒函下周可能就到。</p>
+    </div>
+  </div>
+
+  <div class="nav">
+    <div class="navitem"><b>▦</b>建造</div>
+    <div class="navitem"><b>✚</b>科室</div>
+    <div class="go"><i>▶</i>推进</div>
+    <div class="navitem"><b>☺</b>人才</div>
+    <div class="navitem active"><b>◔</b>报表</div>
+  </div>
+</div>
+
+</body>
+</html>
