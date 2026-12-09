@@ -92,6 +92,7 @@
     bMul *= 1 + campusBonus(s) + syncBonus(s);
     bMul *= 1 - cityCompetition(s);
     bMul *= patientFlow(s);
+    bMul *= 1 + (s.acquireBonus || 0);
     bMul *= 1 + (buildingLevel(s, 'cancer') > 1 ? 0 : 0);
     ['research','maternal','cancer','rehab','international','robot'].forEach(k => { const lv2 = buildingLevel(s, k); if (lv2 > 1) bMul *= 1 + (lv2 - 1) * 0.12; });
     const out = d.out * lv * dm * bm * repM * focusM * bMul;
@@ -227,7 +228,7 @@
     dddDrift += (1 - clamp((s.pharm || 90) / 90, 0.4, 3)) * 0.12;
     if (s.flags.antibiotic > 0) { dddDrift -= 0.4; s.flags.antibiotic--; }
     if (s.buildings.research) s.research.score = Math.min(100, (s.research.score || 0) + 0.8);
-    if (leaderResearchBonus(s)) s.research.score = Math.min(120, (s.research.score || 0) + leaderResearchBonus(s) * 0.015);
+    if (leaderResearchBonus(s)) s.research.score = Math.min(120, (s.research.score || 0) + leaderResearchBonus(s) * 0.03);
     if (s.industryFusion) s.research.score = Math.min(120, (s.research.score || 0) + 0.35);
     s.ddd = clamp(s.ddd + dddDrift, 24, 62);
     s.dddHist = s.dddHist || [];
@@ -1143,7 +1144,8 @@
     s.rep += 3;
     s.acquired = s.acquired || [];
     s.acquired.push(r.name);
-    return { ok: true, msg: '兼并 ' + r.name + '：床位 +200，声誉 +3' };
+    s.acquireBonus = (s.acquireBonus || 0) + 0.06;
+    return { ok: true, msg: '兼并 ' + r.name + '：床位 +200，声誉 +3，全院产出 +6%' };
   }
   function corporateDeal(s) {
     if (s._corpWeek && s.week - s._corpWeek < 8) return { ok: false, msg: '距离上次企业谈判不足 8 周' };
@@ -1174,8 +1176,8 @@
   /* ---------- 领军人才：需求 / 流失 / 培养（V2） ---------- */
   function leaderNeed(s, tier) {
     if (tier === 'academician') return { label: '实验室（科研楼）+ 科研分 ≥ 80', ok: !!s.buildings.research && ((s.research && s.research.score) || 0) >= 80 };
-    if (tier === 'jieqing') return { label: '专家池空闲 ≥ 5', ok: expertFree(s) >= 5 };
-    if (tier === 'changjiang') return { label: '科室等级总和 ≥ 40', ok: Object.values(s.depts || {}).reduce((a, d) => a + d.level, 0) >= 40 };
+    if (tier === 'jieqing') return { label: '专家池总量 ≥ 30', ok: expertTotal(s) >= 30 };
+    if (tier === 'changjiang') return { label: '科室等级总和 ≥ 32', ok: Object.values(s.depts || {}).reduce((a, d) => a + d.level, 0) >= 32 };
     if (tier === 'youqing') return { label: '床位 ≥ 1500', ok: s.beds >= 1500 };
     return { label: '—', ok: true };
   }
@@ -1209,10 +1211,11 @@
   function equipmentUtil(s, id) {
     const e = CONTENT().EQUIPMENT.find(x => x.id === id);
     if (!e) return 0;
-    const dept = s.depts[e.dept];
     const d = DATA().DEPTS.find(x => x.id === e.dept);
-    if (!dept || !d) return 0;
-    return Math.min(100, Math.round(dept.docs / Math.max(1, d.docs) * 100));
+    if (!d) return 0;
+    const t = deptOutput(s, d);
+    const capacity = e.cost * 0.12;
+    return Math.max(20, Math.min(100, Math.round(t.rev / Math.max(1, capacity) * 100)));
   }
   function equipmentValue(s, id) {
     const e = CONTENT().EQUIPMENT.find(x => x.id === id);
