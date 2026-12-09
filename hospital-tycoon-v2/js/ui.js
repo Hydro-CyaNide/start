@@ -1,4 +1,4 @@
-/* =========================================================
+﻿/* =========================================================
    仁心与 KPI — UI 层
    ========================================================= */
 (function (global) {
@@ -512,7 +512,7 @@
         {
           name: '设施与规模', cards: [
             { icon: '🩻', title: '设备采购', desc: (s.equips || []).length + ' 台设备', click: 'HK_UI.openEquip()' },
-            { icon: '🏗️', title: '楼宇扩建', desc: '在院区视图里点楼升级', click: "HK_UI.switchView('yard')" },
+            { icon: '🏗️', title: '楼宇建设', desc: '9 座可建，扩建/卖出', click: 'HK_UI.openBuildings()' },
             { icon: '🏥', title: '院区扩张', desc: E.campusCount(s) + ' 个院区', click: 'HK_UI.openCampus()' },
             { icon: '🏢', title: '医疗集团', desc: '第 ' + ((s.group && s.group.tier) || 0) + ' 档', click: 'HK_UI.openGroup()' }
           ]
@@ -1246,6 +1246,36 @@
       const r = E.acquireHospital(this.state, idx);
       this.toast(r.msg);
       if (r.ok) { this.save(); this.openRanking(); }
+    },
+
+    openBuildings() {
+      const s = this.state;
+      const list = D.BUILDINGS.filter(b => !b.fixed);
+      const rows = list.map(b => {
+        const built = !!s.buildings[b.id];
+        const lv = E.buildingLevel(s, b.id);
+        let reqTxt = '';
+        const reqMap = {
+          research: ['科研分 ≥ 10', ((s.research && s.research.score) || 0) >= 10],
+          maternal: ['患者满意度 ≥ 68', s.patSat >= 68],
+          cancer: ['CMI ≥ 0.92', s.cmi >= 0.92],
+          rehab: ['ALOS ≤ 9', s.alos <= 9],
+          international: ['声誉 ≥ 62', s.rep >= 62],
+          robot: ['四级 ≥ 12.8%', s.four >= 12.8],
+          daycare: ['ALOS ≤ 9.2', s.alos <= 9.2],
+          crc: ['科研分 ≥ 25', ((s.research && s.research.score) || 0) >= 25],
+          helipad: ['声誉 ≥ 70', s.rep >= 70]
+        };
+        const rq = reqMap[b.id];
+        if (rq) reqTxt = (rq[1] ? '✅ ' : '⛔ ') + rq[0];
+        return '<div class="case-card"><div class="split"><span class="kicker ' + (built ? 'green' : rq && !rq[1] ? '' : 'blue') + '">' + b.name + '</span><span class="pill">' + (built ? (lv + ' 级') : b.cost + ' 万') + '</span></div>' +
+          '<div class="case-stats"><span>' + b.effect + '</span><span>' + (built ? '已建成' : reqTxt) + '</span></div>' +
+          (built ? '<div class="split mt8" style="gap:8px"><button class="btn sm ghost" style="flex:1" onclick="HK_UI.doUpgradeBuilding(\'' + b.id + '\')">扩建</button><button class="btn sm ghost" style="flex:1" onclick="HK_UI.doSellBuilding(\'' + b.id + '\')">卖出</button></div>'
+            : '<button class="btn block mt8" onclick="HK_UI.build(\'' + b.id + '\')">建设（' + b.cost + ' 万）</button>') +
+          '</div>';
+      }).join('');
+      this.openSheet('<div class="sheet-title">楼宇建设</div>' +
+        '<div class="sheet-sub">共 ' + list.length + ' 座可建楼宇，已建 ' + list.filter(b => s.buildings[b.id]).length + ' 座。点击建设或扩建。</div>' + rows);
     },
 
     openPolicy() {
