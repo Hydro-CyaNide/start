@@ -1069,8 +1069,8 @@
     },
 
     openAbout() {
-      this.openSheet('<div class="sheet-title">仁心与 KPI</div>' +
-        '<div class="sheet-sub">v1.5 · 一个关于公立三甲医院经营的游戏</div>' +
+      this.openSheet('<div class="sheet-title">重生之我是三甲院长</div>' +
+        '<div class="sheet-sub">三年，从 C 到 A++ · v1.5</div>' +
         '<div class="card mt12"><div class="small" style="line-height:1.9">' +
         '这里没有反派。医生、患者、医保、监管，每个人都在自己的 KPI 里挣扎。<br><br>' +
         '所有科室、疾病、手术、药品、政策均参考现实，但不指向任何真实机构或个人。<br><br>' +
@@ -1154,7 +1154,9 @@
     /* ---------------- 开场 ---------------- */
     showIntro() {
       this.openModal('<div class="center"><span class="kicker orange">2027 年 1 月 · 申州</span></div>' +
-        '<div class="ending-title" style="font-size:21px;margin-top:10px">你被任命为院长</div>' +
+        '<div class="ending-title" style="font-size:23px;margin-top:8px">重生之我是三甲院长</div>' +
+        '<div class="ending-sub" style="font-size:13px;color:#6B7A8F;margin-top:2px">三年，从 C 到 A++</div>' +
+        '<div class="ending-title" style="font-size:16px;margin-top:16px">你被任命为院长</div>' +
         '<div class="ending-text" style="text-align:left;font-size:12.5px">' +
         '任期三年。桌上三样东西：一份 327 页的三甲复评标准、一份比上年少 4% 的医保总额预算、一张 51 分的职工满意度调查——评语第一条是「食堂」。<br><br>' +
         '老院长临走前拍了拍你肩膀：「小同志，这医院底子好。」<br><br>' +
