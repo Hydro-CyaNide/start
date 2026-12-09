@@ -229,7 +229,7 @@
     if (s.flags.antibiotic > 0) { dddDrift -= 0.4; s.flags.antibiotic--; }
     if (s.buildings.research) s.research.score = Math.min(100, (s.research.score || 0) + 0.8);
     if (leaderResearchBonus(s)) s.research.score = Math.min(120, (s.research.score || 0) + leaderResearchBonus(s) * 0.03);
-    if (s.industryFusion) s.research.score = Math.min(120, (s.research.score || 0) + 0.35);
+    if (s.industryFusion) s.research.score = Math.min(120, (s.research.score || 0) + 0.8);
     s.ddd = clamp(s.ddd + dddDrift, 24, 62);
     s.dddHist = s.dddHist || [];
     s.dddHist.push(s.ddd);
@@ -493,7 +493,7 @@
         l.training = 0;
         const order = ['youqing', 'changjiang', 'jieqing'];
         const i = order.indexOf(l.tier);
-        if (i >= 0 && rnd(s) < 0.5) { l.tier = i + 1 < order.length ? order[i + 1] : l.tier; s.rep += 2; }
+        if (i >= 0 && rnd(s) < 0.7) { l.tier = i + 1 < order.length ? order[i + 1] : l.tier; s.rep += 2; }
       }
     });
     // 年度报告推送
@@ -1068,7 +1068,7 @@
     s._insNegoWeek = s.week;
     const roll = rnd(s);
     if (roll < 0.55) {
-      const gain = Math.round(spend * (0.6 + roll * 1.4));
+      const gain = Math.round(spend * (2.2 + roll * 1.6));
       s.insuranceBudget += gain;
       return { ok: true, msg: '谈判成功：医保总额度 +' + gain + ' 万' };
     }
@@ -1135,7 +1135,7 @@
   function acquireHospital(s, idx) {
     const r = RIVALS[idx];
     if (!r) return { ok: false, msg: '无效目标' };
-    const cost = Math.round(r.base * 100);
+    const cost = Math.round(r.base * 65);
     if (s.money < cost) return { ok: false, msg: '资金不足，收购 ' + r.name + ' 需要 ' + cost + ' 万' };
     if (s.rep < 70) return { ok: false, msg: '声誉不足：兼并需要声誉 70 以上' };
     if ((s.acquired || []).includes(r.name)) return { ok: false, msg: '已经兼并过' };
@@ -1152,7 +1152,7 @@
     s._corpWeek = s.week;
     const roll = rnd(s);
     if (roll < 0.5) {
-      const gain = 300 + Math.round(rnd(s) * 400);
+      const gain = 200 + Math.round(rnd(s) * 300);
       s.money += gain;
       return { ok: true, msg: '药企赞助谈成：+ ' + gain + ' 万（合规 +1）', comp: 1 };
     } else if (roll < 0.8) {
@@ -1169,8 +1169,8 @@
     if (((s.research && s.research.score) || 0) < 60) return { ok: false, msg: '科研分需达 60' };
     s.money -= 4000;
     s.industryFusion = true;
-    s.research.score = Math.min(120, (s.research.score || 0) + 20);
-    return { ok: true, msg: '医产融合中心建成：科研 +20，之后每周科研额外增长' };
+    s.research.score = Math.min(120, (s.research.score || 0) + 40);
+    return { ok: true, msg: '医产融合中心建成：科研 +40，之后每周科研额外增长' };
   }
 
   /* ---------- 领军人才：需求 / 流失 / 培养（V2） ---------- */
@@ -1201,8 +1201,8 @@
     if (!l) return { ok: false, msg: '没有这个人' };
     if (l.tier === 'academician') return { ok: false, msg: '院士不需要再培养了' };
     if (l.training) return { ok: false, msg: '已经在进修' };
-    if (s.money < 300) return { ok: false, msg: '进修需要 300 万' };
-    s.money -= 300;
+    if (s.money < 200) return { ok: false, msg: '进修需要 200 万' };
+    s.money -= 200;
     l.training = s.week + 52;
     return { ok: true, msg: '送去进修：一年后有机会晋升一级（期间不占额外名额）' };
   }
@@ -1214,7 +1214,7 @@
     const d = DATA().DEPTS.find(x => x.id === e.dept);
     if (!d) return 0;
     const t = deptOutput(s, d);
-    const capacity = e.cost * 0.12;
+    const capacity = e.cost * 0.07;
     return Math.max(20, Math.min(100, Math.round(t.rev / Math.max(1, capacity) * 100)));
   }
   function equipmentValue(s, id) {
@@ -1253,10 +1253,10 @@
     s.equips.push(id);
     s.binding = s.binding || {};
     s.binding[id] = s.week;
-    return { ok: true, msg: '器械商免费投放 ' + e.name + '，但每周绑耗材成本 8 万' };
+    return { ok: true, msg: '器械商免费投放 ' + e.name + '，但每周绑耗材成本 5 万' };
   }
   function bindingCost(s) {
-    return Object.keys(s.binding || {}).length * 8;
+    return Object.keys(s.binding || {}).length * 5;
   }
 
   /* ---------- 竞争：病人分流 / 对手行为（V2） ---------- */
