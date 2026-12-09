@@ -1191,14 +1191,28 @@
     openCorp() {
       const s = this.state;
       let html = '<div class="sheet-title">企业合作</div>' +
-        '<div class="sheet-sub">药企赞助、器械商合作研究、医产融合。企业有条件，踩线会有合规代价。</div>' +
+        '<div class="sheet-sub">药企赞助、器械商合作研究、医产融合、商业保险。企业有条件，踩线会有合规代价。</div>' +
         '<div class="card mt12"><div class="split"><span class="small muted">上次谈判</span><b>' + (s._corpWeek ? (s.week - s._corpWeek) + ' 周前' : '从未') + '</b></div>' +
-        '<div class="split mt8"><span class="small muted">医产融合</span><b>' + (s.industryFusion ? '已建成' : '未建') + '</b></div></div>' +
+        '<div class="split mt8"><span class="small muted">医产融合</span><b>' + (s.industryFusion ? '已建成' : '未建') + '</b></div>' +
+        '<div class="split mt8"><span class="small muted">特需部</span><b>' + (s.commercial ? '开诊中（服务收入 +8）' : '未开') + '</b></div></div>' +
         '<button class="btn block mt12" onclick="HK_UI.doCorp()">谈一笔企业合作</button>' +
+        '<button class="btn ghost block mt8" onclick="HK_UI.doToggleCommercial()">' + (s.commercial ? '关闭特需部' : '开特需部（声誉 85 + 患者 90）') + '</button>' +
+        '<div class="section-title">器械绑定</div>' +
+        C.EQUIPMENT.map(e => (!(s.equips || []).includes(e.id) ? '<button class="btn ghost block mt8" onclick="HK_UI.doBind(\'' + e.id + '\')">器械商免费投放 ' + e.name + '（绑耗材 8 万/周）</button>' : '')).join('') +
         (s.industryFusion ? '' : '<button class="btn ghost block mt8" onclick="HK_UI.doFusion()">建医产融合中心（4000 万）</button>');
       this.openSheet(html);
     },
 
+    doToggleCommercial() {
+      const r = E.toggleCommercial(this.state);
+      this.toast(r.msg);
+      if (r.ok) { this.save(); this.openCorp(); }
+    },
+    doBind(id) {
+      const r = E.bindingEquipment(this.state, id);
+      this.toast(r.msg);
+      if (r.ok) { this.save(); this.openCorp(); }
+    },
     doCorp() {
       const r = E.corporateDeal(this.state);
       this.toast(r.msg);

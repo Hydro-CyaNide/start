@@ -1,4 +1,4 @@
-/* =========================================================
+﻿/* =========================================================
    仁心与 KPI — 核心引擎（无 DOM 依赖）
    ========================================================= */
 (function (global) {
@@ -234,13 +234,16 @@
     if (s.dddHist.length > 16) s.dddHist.shift();
 
     // 服务收入占比
-    const srTarget = clamp(24 + (0.28 - (s.flags.collect ? 0.235 : 0.28)) * 110 + (s.flags.material ? 2 : 0) + s.four * 0.08, 18, 45);
+    const srTarget = clamp(24 + (0.28 - (s.flags.collect ? 0.235 : 0.28)) * 110 + (s.flags.material ? 2 : 0) + s.four * 0.08 + (s.commercial ? 8 : 0), 18, 45);
     s.serviceRatio = clamp(s.serviceRatio + (srTarget - s.serviceRatio) * 0.12, 15, 48);
 
     s.margin = rev > 0 ? profit / rev : 0;
     // 院区维护（V2）：每周扣维护费
     const campUp = Math.round(campusUpkeep(s) / 52);
     if (campUp > 0) { if (s.money >= campUp) s.money -= campUp; else s.debt += campUp; }
+    // 器械绑定耗材（V2）
+    const bindCost = bindingCost(s);
+    if (bindCost > 0) { if (s.money >= bindCost) s.money -= bindCost; else s.debt += bindCost; }
     // 设备维护（V2）：每周扣维护费
     const eqUp = Math.round(equipmentUpkeep(s) / 52);
     if (eqUp > 0) { if (s.money >= eqUp) s.money -= eqUp; else s.debt += eqUp; }
@@ -1221,6 +1224,28 @@
     if (leader && !leader.me && leader.power >= 95) return 0.05;
     return 0;
   }
+
+  /* ---------- 企业合作深挖（V2） ---------- */
+  function toggleCommercial(s) {
+    if (s.commercial) { s.commercial = false; return { ok: true, msg: '特需部关闭，恢复普通门诊' }; }
+    if (s.rep < 85) return { ok: false, msg: '声誉需达 85' };
+    if (s.patSat < 90) return { ok: false, msg: '患者满意度需达 90（特需部对服务要求更高）' };
+    s.commercial = true;
+    return { ok: true, msg: '特需部开诊：服务收入占比上升，但患者满意度压力大' };
+  }
+  function bindingEquipment(s, id) {
+    const e = CONTENT().EQUIPMENT.find(x => x.id === id);
+    if (!e) return { ok: false, msg: '无效设备' };
+    if ((s.equips || []).includes(id)) return { ok: false, msg: '已有该设备' };
+    s.equips = s.equips || [];
+    s.equips.push(id);
+    s.binding = s.binding || {};
+    s.binding[id] = s.week;
+    return { ok: true, msg: '器械商免费投放 ' + e.name + '，但每周绑耗材成本 8 万' };
+  }
+  function bindingCost(s) {
+    return Object.keys(s.binding || {}).length * 8;
+  }
   /* ---------- 存档 ---------- */
   function serialize(s) {
     const copy = JSON.parse(JSON.stringify(s));
@@ -1405,7 +1430,7 @@
     equipmentBonus, buyEquipment, equipmentUpkeep, equipmentUtil, equipmentValue, equipmentFault, cityCompetition, buildingLevel, upgradeBuilding,
     campusCount, campusCost, newCampus, campusBonus, campusUpkeep, negotiateInsurance,
     sellEquipment, sellBuilding, sellCampus, cityRanking, myRank, myPower,
-    acquireHospital, corporateDeal, industryFusion,
+    acquireHospital, corporateDeal, industryFusion, toggleCommercial, bindingEquipment, bindingCost,
     quarterCheck, autoPick, caseLoad,
     subjectScore, subjectParts, applySpecialty, startResearch, setGroupTier, groupTier, fire, lowerSalary,  expertTotal, expertUsed, expertFree, GROUP_EXPERTS,
     DEPT_UPGRADE, clamp, round
