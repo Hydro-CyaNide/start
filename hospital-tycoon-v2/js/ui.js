@@ -1,4 +1,4 @@
-/* =========================================================
+﻿/* =========================================================
    仁心与 KPI — UI 层
    ========================================================= */
 (function (global) {
@@ -326,6 +326,41 @@
     },
 
     /* ---------------- 人才 ---------------- */
+    openStaffSheet() {
+      const s = this.state;
+      const ratio = (s.nurses / s.docs).toFixed(1);
+      const html =
+        '<div class="sheet-title">人员招聘</div>' +
+        '<div class="sheet-sub">医生 / 护士 / 技师 / 药师，以及专家池状态。</div>' +
+        '<div class="card mt12">' +
+        '<div class="stat-row"><div class="k">医生<small>全院执业医师</small></div><div class="v">' + s.docs + '<small> 人</small></div></div>' +
+        '<div class="stat-row"><div class="k">护士<small>医护比 1:' + ratio + '</small></div><div class="v">' + s.nurses + '<small> 人</small></div></div>' +
+        '<div class="stat-row"><div class="k">技师 / 药师<small>检验、影像、病理、药学</small></div><div class="v">' + s.tech + ' / ' + s.pharm + '</div></div>' +
+        '</div>' +
+        '<div class="card mt12">' +
+        '<div class="split"><span style="font-size:13px;font-weight:700">专家池</span><b>' + E.expertFree(s) + ' / ' + E.expertTotal(s) + ' 空闲</b></div>' +
+        '<div class="small muted mt8">医疗集团输出、科研项目、重点专科申报都要占用高年资专家。</div>' +
+        '<div class="bar mt8"><i style="width:' + Math.round(E.expertUsed(s) / Math.max(1, E.expertTotal(s)) * 100) + '%;background:var(--orange)"></i></div>' +
+        '</div>' +
+        '<div class="section-title">招聘</div>' +
+        '<div class="split" style="gap:8px">' +
+        '<button class="btn line" style="flex:1;font-size:13px" onclick="HK_UI.openHire(\'doc\',10)">医生 10 名 · 180 万</button>' +
+        '<button class="btn line" style="flex:1;font-size:13px" onclick="HK_UI.hire(\'nurse\',20)">护士 20 名 · 160 万</button>' +
+        '</div>' +
+        '<div class="split mt8" style="gap:8px">' +
+        '<button class="btn line" style="flex:1;font-size:13px" onclick="HK_UI.hire(\'tech\',5)">技师 5 名 · 50 万</button>' +
+        '<button class="btn line" style="flex:1;font-size:13px" onclick="HK_UI.hire(\'pharm\',5)">药师 5 名 · 40 万</button>' +
+        '</div>' +
+        '<button class="btn ghost block mt8" onclick="HK_UI.openFire()">解雇人员</button>' +
+        '<div class="section-title">薪酬与激励</div>' +
+        '<div class="card"><div style="font-size:13px;font-weight:700">绩效总量</div><div class="small muted mt8">当前 +' + ((s.flags.salaryRaise || 0) * 5) + '%。</div>' +
+        '<div class="split mt12" style="gap:8px">' +
+        '<button class="btn sm orange" style="flex:1" onclick="HK_UI.raise()">上调 5%</button>' +
+        '<button class="btn sm ghost" style="flex:1" onclick="HK_UI.lower()">下调 5%</button>' +
+        '</div></div>';
+      this.openSheet(html);
+    },
+
     renderStaff() {
       const s = this.state;
       const ratio = (s.nurses / s.docs).toFixed(1);
@@ -453,7 +488,7 @@
         {
           name: '人才与科研', cards: [
             { icon: '🎓', title: '人才市场', desc: '抽卡引进领军专家', click: 'HK_UI.openTalentMarket()' },
-            { icon: '👥', title: '人员招聘', desc: '医生 / 护士 / 技师', click: "HK_UI.switchView('staff')" },
+            { icon: '👥', title: '人员招聘', desc: '医生 / 护士 / 技师', click: 'HK_UI.openStaffSheet()' },
             { icon: '🔬', title: '科研项目', desc: '科研分 ' + ((s.research && s.research.score) || 0) + ' / 120', click: 'HK_UI.openResearch()' }
           ]
         },
