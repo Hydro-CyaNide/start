@@ -865,6 +865,7 @@
         '<button class="menu-item" onclick="HK_UI.confirmRestart()"><span><i class="ic">↺</i>重新开始</span><span>清空当前进度</span></button>' +
         '<button class="menu-item" onclick="HK_UI.openTalentMarket()"><span><i class="ic">🎓</i>人才市场</span><span>抽卡引进领军专家</span></button>' +
         '<button class="menu-item" onclick="HK_UI.openLoan()"><span><i class="ic">🏦</i>银行贷款</span><span>借钱扩张，付利息</span></button>' +
+        '<button class="menu-item" onclick="HK_UI.openEquip()"><span><i class="ic">🩻</i>设备采购</span><span>CT/MRI/DSA/加速器</span></button>' +
         '<button class="menu-item" onclick="HK_UI.confirmSkipEnding()"><span><i class="ic">⏭</i>跳过看结局</span><span>以现有状态结算</span></button>' +
         '<button class="menu-item" onclick="HK_UI.openGuide()"><span><i class="ic">?</i>怎么玩</span><span>3 分钟上手</span></button>' +
         '<button class="menu-item" onclick="HK_UI.openAbout()"><span><i class="ic">i</i>关于</span><span>v1.0</span></button>' +
@@ -1099,6 +1100,25 @@
       const r = E.repayLoan(this.state, amount);
       this.toast(r.msg);
       if (r.ok) { this.save(); this.openLoan(); }
+    },
+
+    openEquip() {
+      const s = this.state;
+      const owned = s.equips || [];
+      const rows = C.EQUIPMENT.map(e => {
+        const has = owned.includes(e.id);
+        return '<div class="case-card"><div class="split"><span class="kicker ' + (has ? 'blue' : '') + '">' + e.name + '</span><span class="pill">' + (has ? '已购置' : e.cost + ' 万') + '</span></div>' +
+          '<div class="case-stats"><span>' + e.desc + '</span><span>维护 <b>' + e.upkeep + ' 万/年</b></span></div>' +
+          (has ? '' : '<button class="btn block mt8" onclick="HK_UI.doBuyEquip(\'' + e.id + '\')">购置</button>') +
+          '</div>';
+      }).join('');
+      this.openSheet('<div class="sheet-title">设备采购</div>' +
+        '<div class="sheet-sub">设备提升对应科室产出，每年有维护费。已购置 ' + owned.length + ' / ' + C.EQUIPMENT.length + '。</div>' + rows);
+    },
+    doBuyEquip(id) {
+      const r = E.buyEquipment(this.state, id);
+      this.toast(r.msg);
+      if (r.ok) { this.save(); this.openEquip(); }
     },
 
     confirmSkipEnding() {

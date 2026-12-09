@@ -88,6 +88,7 @@
     if (d.id === 'rehab' && s.buildings.rehab) bMul *= 1.25 * grow('rehab');
     if (d.cat === '外科' && s.buildings.robot) bMul *= 1.07 * grow('robot');
     if (s.buildings.international) bMul *= 1.025 * grow('international');
+    bMul *= 1 + equipmentBonus(s, d.id);
     const out = d.out * lv * dm * bm * repM * focusM * bMul;
     const op = d.op * lv * dm * repM * focusM * bMul;
     const rev = d.rev * lv * dm * bm * repM * focusM * (1 + specRev) * bMul;
@@ -232,6 +233,9 @@
     s.serviceRatio = clamp(s.serviceRatio + (srTarget - s.serviceRatio) * 0.12, 15, 48);
 
     s.margin = rev > 0 ? profit / rev : 0;
+    // 设备维护（V2）：每周扣维护费
+    const eqUp = Math.round(equipmentUpkeep(s) / 52);
+    if (eqUp > 0) { if (s.money >= eqUp) s.money -= eqUp; else s.debt += eqUp; }
     // 贷款周息（V2）：只对新借的贷款计息，付不起就滚进本金
     const wkInterest = weeklyInterest(s);
     if (wkInterest > 0) {
@@ -955,6 +959,30 @@
   function weeklyInterest(s) {
     return Math.round(loanUsed(s) * loanRate(s) / 52);
   }
+
+  /* ---------- 设备系统（V2） ---------- */
+  function equipmentBonus(s, deptId) {
+    return (s.equips || []).reduce((a, id) => {
+      const e = CONTENT().EQUIPMENT.find(x => x.id === id);
+      return a + (e && e.dept === deptId ? e.bonus : 0);
+    }, 0);
+  }
+  function buyEquipment(s, id) {
+    const e = CONTENT().EQUIPMENT.find(x => x.id === id);
+    if (!e) return { ok: false, msg: '无效设备' };
+    if ((s.equips || []).includes(id)) return { ok: false, msg: '已购置' };
+    if (s.money < e.cost) return { ok: false, msg: '资金不足，需要 ' + e.cost + ' 万' };
+    s.money -= e.cost;
+    s.equips = s.equips || [];
+    s.equips.push(id);
+    return { ok: true, msg: '购置 ' + e.name + '：' + e.desc };
+  }
+  function equipmentUpkeep(s) {
+    return (s.equips || []).reduce((a, id) => {
+      const e = CONTENT().EQUIPMENT.find(x => x.id === id);
+      return a + (e ? e.upkeep : 0);
+    }, 0);
+  }
   /* ---------- 存档 ---------- */
   function serialize(s) {
     const copy = JSON.parse(JSON.stringify(s));
@@ -1136,6 +1164,7 @@
     serialize, deserialize, encode, decode, encodeShort, decodeAny, checkAchievements, genCases,
     leaderSlotsUsed, leaderResearchBonus, leaderCmiBonus, drawTalent, recruitTalent,
     loanLimit, loanUsed, loanRate, takeLoan, repayLoan, weeklyInterest, BASE_DEBT,
+    equipmentBonus, buyEquipment, equipmentUpkeep,
     quarterCheck, autoPick, caseLoad,
     subjectScore, subjectParts, applySpecialty, startResearch, setGroupTier, groupTier, fire, lowerSalary,  expertTotal, expertUsed, expertFree, GROUP_EXPERTS,
     DEPT_UPGRADE, clamp, round

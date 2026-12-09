@@ -799,6 +799,13 @@
       text: '三年，你裁掉了一百多人。\n\n医院的账是平了，但走廊里遇见你，很多人会绕开走。\n\n离任审计那天，人事科递上来一摞材料，最上面那份是劳动仲裁。' }
   ];
 
+  // 设备系统（V2）
+  const EQUIPMENT = [
+    { id:'ct', name:'64 排 CT', cost:500, dept:'imaging', bonus:0.15, upkeep:25, desc:'影像科产出 +15%' },
+    { id:'mri', name:'3.0T MRI', cost:1500, dept:'imaging', bonus:0.25, upkeep:75, desc:'影像科产出 +25%' },
+    { id:'dsa', name:'DSA 血管造影', cost:1200, dept:'cardio', bonus:0.2, upkeep:60, desc:'心内产出 +20%' },
+    { id:'linac', name:'直线加速器', cost:3000, dept:'onco', bonus:0.25, upkeep:150, desc:'肿瘤科产出 +25%' }
+  ];
   // 人才抽卡：领军专家（占专家池名额，给加成）
   const TALENTS = [
     { tier:'academician', name:'院士', cost:800, weight:4, slots:4, research:15, cmi:0.03, deptUp:1, desc:'国家级领军人才，带团队、带项目' },
@@ -807,5 +814,5 @@
     { tier:'youqing', name:'优青', cost:100, weight:46, slots:1, research:3, cmi:0, deptUp:0, desc:'国家优秀青年基金获得者' },
     { tier:'none', name:'没有合适的', cost:0, weight:10, slots:0, research:0, cmi:0, deptUp:0, desc:'这轮没有遇到合适的人选' }
   ];
-  global.HK_CONTENT = { EVENTS, POLICIES, ACHIEVEMENTS, QUOTES, RESEARCH, GROUP, SPECIALTY, ENDINGS, TALENTS };
+  global.HK_CONTENT = { EVENTS, POLICIES, ACHIEVEMENTS, QUOTES, RESEARCH, GROUP, SPECIALTY, ENDINGS, TALENTS, EQUIPMENT };
 })(typeof window !== 'undefined' ? window : globalThis);
