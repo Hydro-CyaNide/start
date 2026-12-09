@@ -52,7 +52,7 @@
       this.loop();
     },
 
-    setState(s) { this.state = s; },
+    setState(s) { this.state = s; this._staticDirty = true; },
 
     bind() {
       const c = this.canvas;
@@ -96,6 +96,7 @@
       const bh = maxH * this.scale;
       this.oy = Math.max(bh + 8, (r.height - 90 - (mapH + bh)) / 2 + bh - 38);
       this.ready = true;
+      this._staticDirty = true;
       this.draw();
     },
 
@@ -165,32 +166,42 @@
     draw() {
       const ctx = this.ctx;
       if (!ctx || !this.state) return;
+      if (this._staticDirty || !this._off) this.rebuildStatic();
+      ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+      ctx.clearRect(0, 0, this.cssW, this.cssH);
+      if (this._off) ctx.drawImage(this._off, 0, 0, this.cssW, this.cssH);
+
+      const people = this.people.map(p => { const pos = this.personPos(p); return { d: pos.x + pos.y, p, pos }; });
+      people.sort((a, b) => a.d - b.d);
+      people.forEach(it => this.drawPerson(it.pos, it.p));
+    },
+
+    rebuildStatic() {
+      const off = this._off || (this._off = document.createElement('canvas'));
+      off.width = Math.round(this.cssW * this.dpr);
+      off.height = Math.round(this.cssH * this.dpr);
+      const real = this.ctx;
+      this.ctx = off.getContext('2d');
+      const ctx = this.ctx;
       ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
       ctx.clearRect(0, 0, this.cssW, this.cssH);
       this.drawGround();
       this.drawRoads();
-
       const s = this.state;
       const items = [];
-      global.HK_DATA.BUILDINGS.forEach(b => {
-        items.push({ d: b.gx + b.gy + b.w + b.d, kind: 'b', b, built: !!s.buildings[b.id] });
-      });
+      global.HK_DATA.BUILDINGS.forEach(b => { items.push({ d: b.gx + b.gy + b.w + b.d, kind: 'b', b }); });
       const trees = [[0.4, 0.4], [1.4, 1.2], [9.5, 0.5], [0.5, 9.5], [2.6, 9.4], [5.6, 9.4], [0.6, 6.4]];
       trees.forEach(t => items.push({ d: t[0] + t[1] + 0.1, kind: 't', x: t[0], y: t[1] }));
       items.push({ d: 10.4 + 4.8, kind: 'amb', x: 8.85, y: 4.55 });
-      this.people.forEach(p => {
-        const pos = this.personPos(p);
-        items.push({ d: pos.x + pos.y + 0.01, kind: 'p', p, pos });
-      });
       items.sort((a, b) => a.d - b.d);
-
       this.spots = [];
       items.forEach(it => {
-        if (it.kind === 'b') this.drawBuilding(it.b, it.built);
+        if (it.kind === 'b') this.drawBuilding(it.b, !!s.buildings[it.b.id]);
         else if (it.kind === 't') this.drawTree(it.x, it.y);
-        else if (it.kind === 'amb') this.drawAmbulance(it.x, it.y);
-        else this.drawPerson(it.pos, it.p);
+        else this.drawAmbulance(it.x, it.y);
       });
+      this.ctx = real;
+      this._staticDirty = false;
     },
 
     /* ---------------- 地面 ---------------- */
