@@ -875,6 +875,7 @@
         '<button class="menu-item" onclick="HK_UI.openLoan()"><span><i class="ic">🏦</i>银行贷款</span><span>借钱扩张，付利息</span></button>' +
         '<button class="menu-item" onclick="HK_UI.openEquip()"><span><i class="ic">🩻</i>设备采购</span><span>CT/MRI/DSA/加速器</span></button>' +
         '<button class="menu-item" onclick="HK_UI.openCampus()"><span><i class="ic">🏥</i>院区扩张</span><span>多院区运营</span></button>' +
+        '<button class="menu-item" onclick="HK_UI.openNego()"><span><i class="ic">💰</i>医保谈判</span><span>提高总额度</span></button>' +
         '<button class="menu-item" onclick="HK_UI.confirmSkipEnding()"><span><i class="ic">⏭</i>跳过看结局</span><span>以现有状态结算</span></button>' +
         '<button class="menu-item" onclick="HK_UI.openGuide()"><span><i class="ic">?</i>怎么玩</span><span>3 分钟上手</span></button>' +
         '<button class="menu-item" onclick="HK_UI.openAbout()"><span><i class="ic">i</i>关于</span><span>v1.0</span></button>' +
@@ -1109,6 +1110,30 @@
       const r = E.repayLoan(this.state, amount);
       this.toast(r.msg);
       if (r.ok) { this.save(); this.openLoan(); }
+    },
+
+    openNego() {
+      const s = this.state;
+      const last = s._insNegoWeek ? (s.week - s._insNegoWeek) : 999;
+      let html = '<div class="sheet-title">医保谈判</div>' +
+        '<div class="sheet-sub">年度调整窗口：投入公关/谈判资源，可能提高医保总额度，也可能被认定为不当公关（合规 -3）。每 26 周一次。</div>' +
+        '<div class="card mt12">' +
+        '<div class="split"><span class="small muted">当前额度</span><b>' + Math.round(s.insuranceBudget) + ' 万</b></div>' +
+        '<div class="split mt8"><span class="small muted">距离上次</span><b>' + (last >= 999 ? '从未谈过' : last + ' 周') + '</b></div>' +
+        '<div class="split mt8"><span class="small muted">成功率</span><b>55%</b></div>' +
+        '</div>';
+      if (last < 26) {
+        html += '<div class="small muted mt12">还需要 ' + (26 - last) + ' 周才能再谈。</div>';
+      } else {
+        html += '<div class="section-title">投入</div>' +
+          '<div class="split mt8"><button class="btn sm" onclick="HK_UI.doNego(500)">500 万</button><button class="btn sm" onclick="HK_UI.doNego(1000)">1000 万</button><button class="btn sm" onclick="HK_UI.doNego(2000)">2000 万</button></div>';
+      }
+      this.openSheet(html);
+    },
+    doNego(amount) {
+      const r = E.negotiateInsurance(this.state, amount);
+      this.toast(r.msg);
+      if (r.ok) { this.save(); this.openNego(); }
     },
 
     openCampus() {

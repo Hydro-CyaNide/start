@@ -1026,6 +1026,24 @@
   }
   function campusBonus(s) { return (campusCount(s) - 1) * 0.2; }
   function campusUpkeep(s) { return (campusCount(s) - 1) * 150; }
+
+  /* ---------- 医保谈判（V2） ---------- */
+  function negotiateInsurance(s, spend) {
+    if (s.week < 20) return { ok: false, msg: '太早了，医保局还没进入年度调整窗口' };
+    if (s.money < spend) return { ok: false, msg: '资金不足' };
+    if (spend < 200) return { ok: false, msg: '低于 200 万的投入没有意义' };
+    if (s._insNegoWeek && s.week - s._insNegoWeek < 26) return { ok: false, msg: '距离上次谈判不足 26 周' };
+    s.money -= spend;
+    s._insNegoWeek = s.week;
+    const roll = rnd(s);
+    if (roll < 0.55) {
+      const gain = Math.round(spend * (0.6 + roll * 1.4));
+      s.insuranceBudget += gain;
+      return { ok: true, msg: '谈判成功：医保总额度 +' + gain + ' 万' };
+    }
+    s.comp -= 3;
+    return { ok: false, msg: '谈判失败：被认定为不当公关，合规 -3' };
+  }
   /* ---------- 存档 ---------- */
   function serialize(s) {
     const copy = JSON.parse(JSON.stringify(s));
@@ -1208,7 +1226,7 @@
     leaderSlotsUsed, leaderResearchBonus, leaderCmiBonus, drawTalent, recruitTalent,
     loanLimit, loanUsed, loanRate, takeLoan, repayLoan, weeklyInterest, BASE_DEBT,
     equipmentBonus, buyEquipment, equipmentUpkeep, buildingLevel, upgradeBuilding,
-    campusCount, campusCost, newCampus, campusBonus, campusUpkeep,
+    campusCount, campusCost, newCampus, campusBonus, campusUpkeep, negotiateInsurance,
     quarterCheck, autoPick, caseLoad,
     subjectScore, subjectParts, applySpecialty, startResearch, setGroupTier, groupTier, fire, lowerSalary,  expertTotal, expertUsed, expertFree, GROUP_EXPERTS,
     DEPT_UPGRADE, clamp, round
