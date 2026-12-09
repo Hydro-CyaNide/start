@@ -766,6 +766,7 @@
   }
 
   function materialControl(s) {
+    if (!s.flags.collect) return { ok: false, msg: '需要先落地集采' };
     if (s.flags.material) return { ok: false, msg: '已在控耗材' };
     s.flags.material = 1;
     s.staffSat = clamp(s.staffSat - 4, 0, 99);
@@ -1279,6 +1280,20 @@
     return { ok: true, msg: '专家下沉：全资产出 +8%，占 2 名专家' };
   }
   function syncBonus(s) { return s.syncExperts ? 0.08 : 0; }
+
+  /* ---------- 政策树前置（V2） ---------- */
+  function policyUnlocked(s, id) {
+    if (id === 'material') return !!s.flags.collect;
+    if (id === 'daycase') return !!s.flags.material;
+    return true;
+  }
+
+  function daycaseControl(s) {
+    if (s.flags.daycase) return { ok: false, msg: '已推广' };
+    if (!s.flags.material) return { ok: false, msg: '需要先整治高值耗材' };
+    s.flags.daycase = 1;
+    return { ok: true, msg: '日间手术推广：平均住院日每周 -0.08' };
+  }
   /* ---------- 存档 ---------- */
   function serialize(s) {
     const copy = JSON.parse(JSON.stringify(s));
@@ -1464,7 +1479,7 @@
     campusCount, campusCost, newCampus, campusBonus, campusUpkeep, negotiateInsurance, toggleSync, syncBonus,
     sellEquipment, sellBuilding, sellCampus, cityRanking, myRank, myPower,
     acquireHospital, corporateDeal, industryFusion, toggleCommercial, bindingEquipment, bindingCost,
-    patientFlow, rivalAction,
+    patientFlow, rivalAction, policyUnlocked, daycaseControl,
     quarterCheck, autoPick, caseLoad,
     subjectScore, subjectParts, applySpecialty, startResearch, setGroupTier, groupTier, fire, lowerSalary,  expertTotal, expertUsed, expertFree, GROUP_EXPERTS,
     DEPT_UPGRADE, clamp, round

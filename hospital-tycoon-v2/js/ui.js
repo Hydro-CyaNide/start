@@ -477,6 +477,11 @@
       this.toast(r.msg);
       if (r.ok) { this.afterChange(); this.openFireDept(); }
     },
+    daycase() {
+      const r = E.daycaseControl(this.state);
+      this.toast(r.msg);
+      if (r.ok) { this.save(); this.openPolicy(); }
+    },
     antibiotic() { const r = E.antibioticCampaign(this.state); this.toast(r.msg); if (r.ok) this.afterChange(); },
     collect() { const r = E.collectProcurement(this.state); this.toast(r.msg); if (r.ok) this.afterChange(); },
     material() { const r = E.materialControl(this.state); this.toast(r.msg); if (r.ok) this.afterChange(); },
@@ -1239,18 +1244,30 @@
 
     openPolicy() {
       const s = this.state;
-      const nodes = [
-        { id: 'antibiotic', name: '抗菌药物专项治理', cost: '20 万', desc: '4 周内 DDDs 下降，红线 40', on: (s.flags.antibiotic || 0) > 0, state: (s.flags.antibiotic || 0) > 0 ? '进行中 · 剩 ' + s.flags.antibiotic + ' 周' : '未启动', click: 'HK_UI.antibiotic()' },
-        { id: 'collect', name: '集采品种全面落地', cost: '免费', desc: '药占比 27.8% → 25%，服务收入上升', on: !!s.flags.collect, state: s.flags.collect ? '已落地' : '未启动', click: 'HK_UI.collect()' },
-        { id: 'material', name: '高值耗材专项整治', cost: '免费', desc: '耗占比 14.7% → 12.5%', on: !!s.flags.material, state: s.flags.material ? '已整治' : '未启动', click: 'HK_UI.material()' },
-        { id: 'daycase', name: '日间手术推广', cost: '免费', desc: '平均住院日每周 -0.08，长期显著', on: !!s.flags.daycase, state: s.flags.daycase ? '已推广' : '未启动', click: 'HK_UI.daycase()' }
+      const longNodes = [
+        { id: 'collect', name: '集采品种全面落地', cost: '免费', desc: '药占比 27.8% → 25%，服务收入上升', on: !!s.flags.collect, unlock: true, req: '无前置', click: 'HK_UI.collect()' },
+        { id: 'material', name: '高值耗材专项整治', cost: '免费', desc: '耗占比 14.7% → 12.5%', on: !!s.flags.material, unlock: E.policyUnlocked(s, 'material'), req: '需先落地集采', click: 'HK_UI.material()' },
+        { id: 'daycase', name: '日间手术推广', cost: '免费', desc: '平均住院日每周 -0.08', on: !!s.flags.daycase, unlock: E.policyUnlocked(s, 'daycase'), req: '需先整治耗材', click: 'HK_UI.daycase()' }
       ];
-      const rows = nodes.map(n => '<div class="case-card"><div class="split"><span class="kicker ' + (n.on ? 'green' : '') + '">' + n.name + '</span><span class="pill">' + n.cost + '</span></div>' +
-        '<div class="case-stats"><span>' + n.desc + '</span><span>' + n.state + '</span></div>' +
-        (n.on ? '' : '<button class="btn block mt8" onclick="' + n.click + '">启动</button>') +
-        '</div>').join('');
-      this.openSheet('<div class="sheet-title">专项治理</div>' +
-        '<div class="sheet-sub">专项治理是政策树：先治理政策环境，指标才会跟着动。全部免费或低成本，但有代价（患者/员工/科室）。</div>' + rows);
+      let html = '<div class="sheet-title">政策</div>' +
+        '<div class="sheet-sub">长期政策是树：按顺序解锁，效果永久。临时政策是短期措施。</div>' +
+        '<div class="section-title">长期政策（树）</div>';
+      longNodes.forEach((n, i) => {
+        html += '<div class="case-card"><div class="split"><span class="kicker ' + (n.on ? 'green' : n.unlock ? 'blue' : '') + '">' + (i + 1) + '. ' + n.name + '</span><span class="pill">' + n.cost + '</span></div>' +
+          '<div class="case-stats"><span>' + n.desc + '</span><span>' + (n.on ? '已落地' : n.unlock ? '可落地' : '未解锁') + '</span></div>' +
+          (!n.on && n.unlock ? '<button class="btn block mt8" onclick="' + n.click + '">启动</button>' : '') +
+          (!n.on && !n.unlock ? '<div class="small muted mt8">' + n.req + '</div>' : '') +
+          '</div>';
+        if (i < longNodes.length - 1) html += '<div style="text-align:center;color:#C9D2E0;font-size:12px;margin:2px 0">↓</div>';
+      });
+      html += '<div class="section-title">临时政策</div>' +
+        '<div class="case-card"><div class="split"><span class="kicker">抗菌药物专项治理</span><span class="pill">20 万</span></div>' +
+        '<div class="case-stats"><span>4 周内 DDDs 下降</span><span>' + ((s.flags.antibiotic || 0) > 0 ? '进行中 · 剩 ' + s.flags.antibiotic + ' 周' : '未启动') + '</span></div>' +
+        ((s.flags.antibiotic || 0) > 0 ? '' : '<button class="btn block mt8" onclick="HK_UI.antibiotic()">启动</button>') + '</div>' +
+        '<div class="case-card"><div class="split"><span class="kicker">绩效总量调整</span><span class="pill">当前 +' + ((s.flags.salaryRaise || 0) * 5) + '%</span></div>' +
+        '<div class="case-stats"><span>上调提员工满意度，下调省钱</span><span>每次 ±5%</span></div>' +
+        '<div class="split mt8" style="gap:8px"><button class="btn sm orange" style="flex:1" onclick="HK_UI.raise()">上调 5%</button><button class="btn sm ghost" style="flex:1" onclick="HK_UI.lower()">下调 5%</button></div></div>';
+      this.openSheet(html);
     },
 
     openCorp() {
