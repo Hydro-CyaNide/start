@@ -1,4 +1,4 @@
-﻿/* =========================================================
+/* =========================================================
    仁心与 KPI — 核心引擎（无 DOM 依赖）
    ========================================================= */
 (function (global) {
@@ -428,9 +428,10 @@
       s.money -= selfPay;
       report.msgs.push(`年度医保超支 ${Math.round(over)} 万，医院承担 ${Math.round(selfPay)} 万。`);
     } else {
-      const save = Math.min(2500, Math.max(0, (budget - s.insuranceUsed) * 0.25));
-      s.money += save;
-      report.msgs.push(`年度医保结余留用 ${Math.round(save)} 万。`);
+      const saved = Math.max(0, budget - s.insuranceUsed);
+      const keep = Math.round(saved * 0.4);
+      s.money += keep;
+      report.msgs.push('医保结余留用：' + Math.round(saved) + ' 万结余，医院留用 ' + keep + ' 万。');
     }
     // 债务
     s.debt = Math.max(0, s.debt - (s.money > 0 ? s.money * 0.15 : 0));
