@@ -98,6 +98,12 @@ footer p{margin:.4rem 0}
 section.sec{contain:layout style}
 body.searching .top,body.searching nav.toc,body.searching footer{display:none}
 body.searching .wrap{padding-top:.6rem}
+body.searching details.fold{margin:.5rem 0 0;border-top:1px solid var(--rule)}
+body.searching details.fold>summary{padding:.12rem 0}
+body.searching .fold-h{font-size:1.05rem}
+body.searching .fold-body{padding:0 0 .2rem}
+body.searching h3.sub{margin:.7rem 0 .15rem}
+body.searching .e{padding:.15rem 0}
 mark{background:var(--mark);color:inherit}
 @media (max-width:640px){
   body{font-size:16px;line-height:1.85}
@@ -14456,6 +14462,7 @@ mark{background:var(--mark);color:inherit}
     sections.forEach(function(s){ s.classList.remove('hidden'); });
     entries.forEach(function(e){ e.classList.remove('hidden'); });
     [].slice.call(document.querySelectorAll(BLOCK_SEL)).forEach(function(e){ e.classList.remove('hidden'); });
+    [].slice.call(document.querySelectorAll('.gnote')).forEach(function(e){ e.classList.remove('hidden'); });
     foldDefaults();
     cnt.textContent = '共 ' + total + ' 条词目';
   }
@@ -14463,7 +14470,7 @@ mark{background:var(--mark);color:inherit}
     var v = q.value.trim().toLowerCase();
     if(!v){ clear(); return; }
     document.body.classList.add('searching');
-    var hit = 0;
+    var hit = 0, extra = 0;
     sections.forEach(function(sec){
       if(sec.classList.contains('nosearch')){ sec.classList.add('hidden'); return; }
       var any = false;
@@ -14473,15 +14480,28 @@ mark{background:var(--mark);color:inherit}
         if(ok){ any = true; hit++; }
       });
       sec.querySelectorAll(BLOCK_SEL).forEach(function(e){
+        if(e.parentNode && e.parentNode.closest && e.parentNode.closest('.gnote')){ return; }
         var ok = e.textContent.toLowerCase().indexOf(v) > -1;
         e.classList.toggle('hidden', !ok);
-        if(ok){ any = true; }
+        if(ok){ any = true; extra++; }
+      });
+      // 语法块整体判定：命中就整块显示，不命中整块隐藏（避免留下空壳）
+      sec.querySelectorAll('.gnote').forEach(function(g){
+        var ok = g.textContent.toLowerCase().indexOf(v) > -1;
+        g.classList.toggle('hidden', !ok);
+        if(ok){
+          any = true; extra++;
+          [].slice.call(g.querySelectorAll('p')).forEach(function(x){ x.classList.remove('hidden'); });
+        }
       });
       sec.classList.toggle('hidden', !any);
       var d = sec.querySelector('details.fold');
       if(d){ d.open = any; }
     });
-    cnt.textContent = hit ? ('匹配 ' + hit + ' 条') : '没有匹配';
+    if(hit && extra){ cnt.textContent = '匹配 ' + hit + ' 条词目，另有 ' + extra + ' 处段落'; }
+    else if(hit){ cnt.textContent = '匹配 ' + hit + ' 条词目'; }
+    else if(extra){ cnt.textContent = '另有 ' + extra + ' 处段落匹配'; }
+    else { cnt.textContent = '没有匹配'; }
   }
   document.addEventListener('DOMContentLoaded', function(){
     var b = document.getElementById('boot');
