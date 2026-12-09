@@ -90,6 +90,7 @@
     if (s.buildings.international) bMul *= 1.025 * grow('international');
     bMul *= 1 + equipmentBonus(s, d.id);
     bMul *= 1 + campusBonus(s);
+    bMul *= 1 - cityCompetition(s);
     bMul *= 1 + (buildingLevel(s, 'cancer') > 1 ? 0 : 0);
     ['research','maternal','cancer','rehab','international','robot'].forEach(k => { const lv2 = buildingLevel(s, k); if (lv2 > 1) bMul *= 1 + (lv2 - 1) * 0.12; });
     const out = d.out * lv * dm * bm * repM * focusM * bMul;
@@ -470,6 +471,9 @@
     }
     // 通胀：钱放着会贬值（每年 -3%）
     if (s.flags.inflation) s.money *= 0.97;
+    // 设备故障判定（V2）
+    const faults = equipmentFault(s);
+    if (faults.length) { s.money -= faults.length * 30; }
     // 领军人才：年度需求判定 + 进修结算（V2）
     const lostLeaders = leaderLoseRoll(s);
     (s.leaders || []).forEach(l => {
@@ -992,6 +996,8 @@
     s.money -= e.cost;
     s.equips = s.equips || [];
     s.equips.push(id);
+    s.equipWeek = s.equipWeek || {};
+    s.equipWeek[id] = s.week;
     return { ok: true, msg: '购置 ' + e.name + '：' + e.desc };
   }
   function equipmentUpkeep(s) {
@@ -1060,7 +1066,7 @@
   function sellEquipment(s, id) {
     const e = CONTENT().EQUIPMENT.find(x => x.id === id);
     if (!e || !(s.equips || []).includes(id)) return { ok: false, msg: '没有该设备' };
-    const price = Math.round(e.cost * 0.5);
+    const price = equipmentValue(s, id);
     s.money += price;
     s.equips = s.equips.filter(x => x !== id);
     return { ok: true, msg: '卖出 ' + e.name + '，回笼 ' + price + ' 万' };
@@ -1184,6 +1190,35 @@
     s.money -= 300;
     l.training = s.week + 52;
     return { ok: true, msg: '送去进修：一年后有机会晋升一级（期间不占额外名额）' };
+  }
+
+  /* ---------- 设备：利用率 / 折旧 / 竞争（V2） ---------- */
+  function equipmentUtil(s, id) {
+    const e = CONTENT().EQUIPMENT.find(x => x.id === id);
+    if (!e) return 0;
+    const dept = s.depts[e.dept];
+    const d = DATA().DEPTS.find(x => x.id === e.dept);
+    if (!dept || !d) return 0;
+    return Math.min(100, Math.round(dept.docs / Math.max(1, d.docs) * 100));
+  }
+  function equipmentValue(s, id) {
+    const e = CONTENT().EQUIPMENT.find(x => x.id === id);
+    if (!e) return 0;
+    const bought = (s.equipWeek && s.equipWeek[id]) || s.week;
+    const years = Math.max(0, (s.week - bought) / 52);
+    return Math.round(e.cost * Math.max(0.3, 1 - years * 0.12));
+  }
+  function equipmentFault(s) {
+    const faults = [];
+    (s.equips || []).forEach(id => {
+      if (rnd(s) < 0.08) faults.push(id);
+    });
+    return faults;
+  }
+  function cityCompetition(s) {
+    const leader = cityRanking(s)[0];
+    if (leader && !leader.me && leader.power >= 95) return 0.05;
+    return 0;
   }
   /* ---------- 存档 ---------- */
   function serialize(s) {
@@ -1366,7 +1401,7 @@
     serialize, deserialize, encode, decode, encodeShort, decodeAny, checkAchievements, genCases,
     leaderSlotsUsed, leaderResearchBonus, leaderCmiBonus, drawTalent, recruitTalent, leaderNeed, leaderLoseRoll, trainLeader,
     loanLimit, loanUsed, loanRate, takeLoan, repayLoan, weeklyInterest, BASE_DEBT,
-    equipmentBonus, buyEquipment, equipmentUpkeep, buildingLevel, upgradeBuilding,
+    equipmentBonus, buyEquipment, equipmentUpkeep, equipmentUtil, equipmentValue, equipmentFault, cityCompetition, buildingLevel, upgradeBuilding,
     campusCount, campusCost, newCampus, campusBonus, campusUpkeep, negotiateInsurance,
     sellEquipment, sellBuilding, sellCampus, cityRanking, myRank, myPower,
     acquireHospital, corporateDeal, industryFusion,

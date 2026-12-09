@@ -1274,7 +1274,8 @@
         const has = owned.includes(e.id);
         return '<div class="case-card"><div class="split"><span class="kicker ' + (has ? 'blue' : '') + '">' + e.name + '</span><span class="pill">' + (has ? '已购置' : e.cost + ' 万') + '</span></div>' +
           '<div class="case-stats"><span>' + e.desc + '</span><span>维护 <b>' + e.upkeep + ' 万/年</b></span></div>' +
-          (has ? '<button class="btn ghost block mt8" onclick="HK_UI.doSellEquip(\'' + e.id + '\')">卖出（回笼 ' + Math.round(e.cost * 0.5) + ' 万）</button>' : '<button class="btn block mt8" onclick="HK_UI.doBuyEquip(\'' + e.id + '\')">购置</button>') +
+          (has ? '<div class="case-stats"><span>利用率 <b>' + E.equipmentUtil(s, e.id) + '%</b></span><span>残值 <b>' + E.equipmentValue(s, e.id) + ' 万</b></span></div>' : '') +
+          (has ? '<button class="btn ghost block mt8" onclick="HK_UI.doSellEquip(\'' + e.id + '\')">卖出（回笼 ' + E.equipmentValue(s, e.id) + ' 万）</button>' : '<button class="btn block mt8" onclick="HK_UI.doBuyEquip(\'' + e.id + '\')">购置</button>') +
           '</div>';
       }).join('');
       this.openSheet('<div class="sheet-title">设备采购</div>' +
