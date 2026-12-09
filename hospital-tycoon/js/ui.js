@@ -126,10 +126,10 @@
       $('.hud-money').classList.toggle('neg', s.money < 0);
       const chips = [
         '<span class="chip grade">国考 ' + s.grade + '</span>',
-        '<span class="chip ' + (s.four < 15 ? 'warn' : '') + '" onclick="HK_UI.openFourDetail()" style="cursor:pointer"><i>四级</i><b>' + s.four.toFixed(1) + '%</b></span>',
-        '<span class="chip ' + (s.cmi < 1.0 ? 'warn' : 'ok') + '"><i>CMI</i><b>' + s.cmi.toFixed(2) + '</b></span>',
-        '<span class="chip ' + (s.ddd > 40 ? 'warn' : 'ok') + '" onclick="HK_UI.openDddTrend()" style="cursor:pointer"><i>DDDs</i><b>' + s.ddd.toFixed(1) + '</b></span>',
-        '<span class="chip ' + (s.comp < 40 ? 'warn' : 'ok') + '"><i>合规</i><b>' + Math.round(s.comp) + '</b></span>'
+        '<span class="chip ' + (s.four >= 22 ? 'ok' : s.four >= 16.5 ? 'warn' : 'bad') + '" onclick="HK_UI.openFourDetail()" style="cursor:pointer"><i>四级</i><b>' + s.four.toFixed(1) + '%</b></span>',
+        '<span class="chip ' + (s.cmi >= 1.3 ? 'ok' : s.cmi >= 0.98 ? 'warn' : 'bad') + '"><i>CMI</i><b>' + s.cmi.toFixed(2) + '</b></span>',
+        '<span class="chip ' + (s.ddd <= 34 ? 'ok' : s.ddd <= 40 ? 'warn' : 'bad') + '" onclick="HK_UI.openDddTrend()" style="cursor:pointer"><i>DDDs</i><b>' + s.ddd.toFixed(1) + '</b></span>',
+        '<span class="chip ' + (s.comp >= 80 ? 'ok' : s.comp >= 60 ? 'warn' : 'bad') + '"><i>合规</i><b>' + Math.round(s.comp) + '</b></span>'
       ];
       $('#hud-chips').innerHTML = chips.join('');
       const hs = document.getElementById('hud-staff');
@@ -477,8 +477,10 @@
     },
 
     metricRow(name, val, pct, target, ok, inverse) {
-      const color = ok ? 'var(--green)' : 'var(--red)';
-      return '<div class="metric"><div class="mh"><span>' + name + ' <i style="font-style:normal;opacity:.6">目标 ' + target + '</i></span><b class="' + (ok ? 'good' : 'bad') + '">' + val + '</b></div>' +
+      const near = !ok && pct >= 75;
+      const color = ok ? 'var(--green)' : near ? 'var(--warn)' : 'var(--red)';
+      const cls = ok ? 'good' : near ? 'warn' : 'bad';
+      return '<div class="metric"><div class="mh"><span>' + name + ' <i style="font-style:normal;opacity:.6">目标 ' + target + '</i></span><b class="' + cls + '">' + val + '</b></div>' +
         '<div class="bar"><i style="width:' + clamp(pct, 3, 100) + '%;background:' + color + '"></i></div></div>';
     },
 
