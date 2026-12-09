@@ -528,7 +528,7 @@
       if (s.eventHist.indexOf(e.id) >= 0) return false;
       if (e.id === 'robot' && (s.flags.robot || s.buildings.robot)) return false;
       if (e.id === 'costcut' && s.flags.collect && s.flags.material) return false;
-      if (e.id === 'stent' && s.flags.material) return false;
+      if (e.id === 'stent' && (!s.flags.collect || s.flags.material)) return false;
       return true;
     });
     if (!pool.length) { s.eventHist = []; return; }
