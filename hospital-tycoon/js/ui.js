@@ -453,14 +453,14 @@
         '<div class="small muted mt8">' + this.gradeHint(s) + '</div></div>' +
         '<div class="card mt12">' +
         '<div class="section-title" style="margin-top:0">核心指标</div>' +
-        this.metricRow('四级手术占比', s.four.toFixed(1) + '%', s.four / 20 * 100, '≥ 20%', s.four >= 20) +
-        this.metricRow('CMI 病例组合指数', s.cmi.toFixed(2), (s.cmi - 0.6) / 0.9 * 100, '≥ 1.10', s.cmi >= 1.1) +
-        this.metricRow('抗菌药物使用强度', s.ddd.toFixed(1), (60 - s.ddd) / 25 * 100, '≤ 40', s.ddd <= 40, true) +
-        this.metricRow('医疗服务收入占比', s.serviceRatio.toFixed(1) + '%', s.serviceRatio / 40 * 100, '≥ 32%', s.serviceRatio >= 32) +
-        this.metricRow('医疗盈余率', (s.margin * 100).toFixed(1) + '%', (s.margin + 0.08) / 0.12 * 100, '≥ 0%', s.margin >= 0) +
-        this.metricRow('平均住院日', s.alos.toFixed(1) + ' 天', (14 - s.alos) / 8 * 100, '≤ 8 天', s.alos <= 8, true) +
-        this.metricRow('患者满意度', Math.round(s.patSat) + '', s.patSat, '≥ 90', s.patSat >= 90) +
-        this.metricRow('员工满意度', Math.round(s.staffSat) + '', s.staffSat, '≥ 80', s.staffSat >= 80) +
+        this.metricRow('四级手术占比', s.four.toFixed(1) + '%', s.four / 22 * 100, '≥ 22%', s.four >= 22) +
+        this.metricRow('CMI 病例组合指数', s.cmi.toFixed(2), (s.cmi - 0.7) / 0.6 * 100, '≥ 1.30', s.cmi >= 1.3) +
+        this.metricRow('抗菌药物使用强度', s.ddd.toFixed(1), (46 - s.ddd) / 12 * 100, '≤ 34', s.ddd <= 34, true) +
+        this.metricRow('医疗服务收入占比', s.serviceRatio.toFixed(1) + '%', (s.serviceRatio - 18) / 13 * 100, '≥ 31%', s.serviceRatio >= 31) +
+        this.metricRow('医疗盈余率', (s.margin * 100).toFixed(1) + '%', (s.margin + 0.05) / 0.11 * 100, '≥ 6%', s.margin >= 0.06) +
+        this.metricRow('平均住院日', s.alos.toFixed(1) + ' 天', (11 - s.alos) / 4.5 * 100, '≤ 6.5 天', s.alos <= 6.5, true) +
+        this.metricRow('患者满意度', Math.round(s.patSat) + '', (s.patSat - 62) / 24 * 100, '≥ 86', s.patSat >= 86) +
+        this.metricRow('员工满意度', Math.round(s.staffSat) + '', (s.staffSat - 45) / 28 * 100, '≥ 73', s.staffSat >= 73) +
         '</div>' +
         '<div class="card mt12"><div class="split"><span class="small muted">社会声誉</span><b class="' + (s.rep < 60 ? 'down' : '') + '">' + Math.round(s.rep) + '<small class="muted" style="font-weight:500"> / 100</small></b></div>' +
         '<div class="bar mt8"><i style="width:' + Math.min(100, s.rep) + '%;background:' + (s.rep < 60 ? 'var(--red)' : s.rep < 78 ? 'var(--warn)' : 'var(--green)') + '"></i></div>' +
