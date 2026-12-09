@@ -123,6 +123,8 @@
       $('#hud-week').textContent = '第 ' + s.week + ' 周';
       $('#hud-date').textContent = this.dateLabel();
       $('#hud-money').textContent = fmt(s.money);
+      const hd = $('#hud-debt');
+      if (hd) hd.textContent = '负债 ' + fmt(s.debt) + ' 万';
       $('.hud-money').classList.toggle('neg', s.money < 0);
       const chips = [
         '<span class="chip grade">国考 ' + s.grade + '</span>',
@@ -456,6 +458,8 @@
         { icon: '🏆', title: '医院排行', desc: '全市第 ' + E.myRank(s) + ' 名', click: 'HK_UI.openRanking()' },
         { icon: '🤝', title: '企业合作', desc: s.industryFusion ? '医产融合已建' : '药企 / 器械商', click: 'HK_UI.openCorp()' },
         { icon: '📜', title: '专项治理', desc: (s.flags.collect ? '集采' : '') + (s.flags.material ? ' 耗材' : '') + (s.flags.daycase ? ' 日间' : '') || '政策树：抗菌 / 集采 / 耗材 / 日间', click: 'HK_UI.openPolicy()' },
+        { icon: '🔬', title: '科研项目', desc: '科研分 ' + ((s.research && s.research.score) || 0), click: 'HK_UI.openResearch()' },
+        { icon: '🏢', title: '医疗集团', desc: '第 ' + ((s.group && s.group.tier) || 0) + ' 档', click: 'HK_UI.openGroup()' },
         { icon: '👥', title: '人才招聘', desc: '医生 / 护士', click: "HK_UI.switchView('staff')" }
       ];
       let html = '<div class="kpis">' +

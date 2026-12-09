@@ -413,3 +413,5 @@ body.static #modal { opacity: 1 !important; transform: translate(-50%, -50%) sca
 .chip b.good { color: #2E7D4F; }
 .chip b.warn { color: #C77F0A; }
 .chip b.bad { color: #C0392B; }
+.hud-debt { font-size:10.5px; color:#8A94A6; margin-top:1px; }
+.hud-debt.warn { color:#E0A72E; }
