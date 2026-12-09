@@ -1,4 +1,4 @@
-﻿/* =========================================================
+/* =========================================================
    仁心与 KPI — 等距院区渲染 v2
    ========================================================= */
 (function (global) {
@@ -166,52 +166,38 @@
     draw() {
       const ctx = this.ctx;
       if (!ctx || !this.state) return;
-      if (this._staticDirty || !this._off) this.rebuildStatic();
+      if (this._staticDirty || !this._off0) this.rebuildStatic();
       ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
       ctx.clearRect(0, 0, this.cssW, this.cssH);
-
+      if (this._off0) ctx.drawImage(this._off0, 0, 0, this.cssW, this.cssH);
+      if (this._off1) ctx.drawImage(this._off1, 0, 0, this.cssW, this.cssH);
       const people = this.people.map(p => { const pos = this.personPos(p); return { d: pos.x + pos.y, p, pos }; });
-      const back = people.filter(it => this._behindBuilding(it.pos));
-      const front = people.filter(it => !this._behindBuilding(it.pos));
-      back.sort((a, b) => a.d - b.d);
-      front.sort((a, b) => a.d - b.d);
-      back.forEach(it => this.drawPerson(it.pos, it.p));
-      if (this._off) ctx.drawImage(this._off, 0, 0, this.cssW, this.cssH);
-      front.forEach(it => this.drawPerson(it.pos, it.p));
-    },
-
-    _behindBuilding(pos) {
-      const d = pos.x + pos.y;
-      return (global.HK_DATA.BUILDINGS || []).some(b => {
-        if (!this.state.buildings[b.id] && !b.fixed) return false;
-        return d < b.gx + b.gy + b.w + b.d;
-      });
+      people.sort((a, b) => a.d - b.d);
+      people.forEach(it => this.drawPerson(it.pos, it.p));
+      [[0.4, 0.4], [1.4, 1.2], [9.5, 0.5], [0.5, 9.5], [2.6, 9.4], [5.6, 9.4], [0.6, 6.4]].forEach(t => this.drawTree(t[0], t[1]));
+      if (this._off4) ctx.drawImage(this._off4, 0, 0, this.cssW, this.cssH);
     },
 
     rebuildStatic() {
-      const off = this._off || (this._off = document.createElement('canvas'));
-      off.width = Math.round(this.cssW * this.dpr);
-      off.height = Math.round(this.cssH * this.dpr);
+      const mk = (key) => {
+        let cv = this[key] || (this[key] = document.createElement('canvas'));
+        cv.width = Math.round(this.cssW * this.dpr);
+        cv.height = Math.round(this.cssH * this.dpr);
+        return cv;
+      };
+      const c0 = mk('_off0'), c1 = mk('_off1'), c4 = mk('_off4');
       const real = this.ctx;
-      this.ctx = off.getContext('2d');
-      const ctx = this.ctx;
-      ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
-      ctx.clearRect(0, 0, this.cssW, this.cssH);
+      const prep = (cv) => { this.ctx = cv.getContext('2d'); this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0); this.ctx.clearRect(0, 0, this.cssW, this.cssH); return this.ctx; };
+      const s = this.state;
+      const list = (global.HK_DATA.BUILDINGS || []).slice().sort((a, b) => (a.gx + a.gy + a.w + a.d) - (b.gx + b.gy + b.w + b.d));
+      prep(c0);
       this.drawGround();
       this.drawRoads();
-      const s = this.state;
-      const items = [];
-      global.HK_DATA.BUILDINGS.forEach(b => { items.push({ d: b.gx + b.gy + b.w + b.d, kind: 'b', b }); });
-      const trees = [[0.4, 0.4], [1.4, 1.2], [9.5, 0.5], [0.5, 9.5], [2.6, 9.4], [5.6, 9.4], [0.6, 6.4]];
-      trees.forEach(t => items.push({ d: t[0] + t[1] + 0.1, kind: 't', x: t[0], y: t[1] }));
-      items.push({ d: 10.4 + 4.8, kind: 'amb', x: 8.85, y: 4.55 });
-      items.sort((a, b) => a.d - b.d);
+      prep(c1);
       this.spots = [];
-      items.forEach(it => {
-        if (it.kind === 'b') this.drawBuilding(it.b, !!s.buildings[it.b.id]);
-        else if (it.kind === 't') this.drawTree(it.x, it.y);
-        else this.drawAmbulance(it.x, it.y);
-      });
+      list.forEach(b => this.drawBuilding(b, !!s.buildings[b.id], 'base'));
+      prep(c4);
+      list.forEach(b => this.drawBuilding(b, !!s.buildings[b.id], 'top'));
       this.ctx = real;
       this._staticDirty = false;
     },
@@ -274,8 +260,9 @@
     },
 
     /* ---------------- 建筑 ---------------- */
-    drawBuilding(b, built) {
+    drawBuilding(b, built, mode) {
       const ctx = this.ctx, s = this.scale;
+      const isTop = mode === 'top', isBase = mode === 'base';
       const pal = PAL[b.id] || PAL.admin;
       const h = b.h * H * s;
       const inset = 0.08;
@@ -283,8 +270,10 @@
       const A = this.iso(gx0, gy0), B = this.iso(gx0 + gw, gy0);
       const C = this.iso(gx0 + gw, gy0 + gd), D = this.iso(gx0, gy0 + gd);
       const A2 = this.up(A, h), B2 = this.up(B, h), C2 = this.up(C, h), D2 = this.up(D, h);
+      const baseH = 4 * s;
 
       if (!built) {
+        if (isTop) return;
         ctx.save();
         ctx.globalAlpha = 0.5;
         this.quad(A, B, C, D, 'rgba(244,241,234,.5)', 'rgba(27,42,65,.16)', true);
@@ -300,40 +289,38 @@
         return;
       }
 
-      // 投影
-      ctx.save();
-      ctx.fillStyle = 'rgba(27,42,65,.10)';
-      ctx.beginPath();
-      const off = 9 * s;
-      ctx.moveTo(A.x + off, A.y + off * 0.5); ctx.lineTo(B.x + off, B.y + off * 0.5);
-      ctx.lineTo(C.x + off, C.y + off * 0.5); ctx.lineTo(D.x + off, D.y + off * 0.5);
-      ctx.closePath(); ctx.fill();
-      ctx.restore();
+      if (isBase) {
+        // 层1：投影 + 基座 + 入口
+        ctx.save();
+        ctx.fillStyle = 'rgba(27,42,65,.10)';
+        ctx.beginPath();
+        const off = 9 * s;
+        ctx.moveTo(A.x + off, A.y + off * 0.5); ctx.lineTo(B.x + off, B.y + off * 0.5);
+        ctx.lineTo(C.x + off, C.y + off * 0.5); ctx.lineTo(D.x + off, D.y + off * 0.5);
+        ctx.closePath(); ctx.fill();
+        ctx.restore();
+        this.quad(D, C, this.up(C, baseH), this.up(D, baseH), '#C9C2B1', 'rgba(27,42,65,.12)');
+        this.quad(B, C, this.up(C, baseH), this.up(B, baseH), '#D6CFBE', 'rgba(27,42,65,.12)');
+        this.entrance(b, B, C, h, pal, s);
+        const pad = 3;
+        this.spots.push({
+          id: b.id, built: true, b,
+          x0: Math.min(A.x, B.x, C.x, D.x) - pad,
+          x1: Math.max(A.x, B.x, C.x, D.x) + pad,
+          y0: Math.min(A.y, B.y, C.y, D.y) - pad,
+          y1: Math.max(A.y, B.y, C.y, D.y) + pad
+        });
+        return;
+      }
 
-      // 基座
-      const baseH = 4 * s;
-      this.quad(D, C, this.up(C, baseH), this.up(D, baseH), '#C9C2B1', 'rgba(27,42,65,.12)');
-      this.quad(B, C, this.up(C, baseH), this.up(B, baseH), '#D6CFBE', 'rgba(27,42,65,.12)');
-
-      // 左面 / 右面 / 顶面
-      this.quad(this.up(D, baseH), this.up(C, baseH), this.up(C2, -baseH + baseH), this.up(D2, 0), pal.left, 'rgba(27,42,65,.12)');
+      // 层4：完整立面（从基座起）+ 屋顶
+      this.quad(this.up(D, baseH), this.up(C, baseH), C2, D2, pal.left, 'rgba(27,42,65,.12)');
       this.quad(this.up(B, baseH), this.up(C, baseH), C2, B2, pal.right, 'rgba(27,42,65,.12)');
       this.quad(A2, B2, C2, D2, pal.roof, 'rgba(27,42,65,.16)');
-
-      // 立面
       this.facade(this.up(D, baseH), this.up(C, baseH), C2, D2, b, pal, true);
       this.facade(this.up(B, baseH), this.up(C, baseH), C2, B2, b, pal, false);
-
-      // 女儿墙
       this.quad(A2, B2, C2, D2, null, 'rgba(27,42,65,.22)');
-
-      // 屋顶设备
       this.roofStuff(b, A2, B2, C2, D2, pal);
-
-      // 入口
-      this.entrance(b, B, C, h, pal, s);
-
-      // 名称
       const label = b.name.replace('楼', '').replace('中心', '');
       const tx = A2.x + (C2.x - A2.x) * 0.18;
       const ty = A2.y + (C2.y - A2.y) * 0.18;
@@ -343,15 +330,6 @@
       ctx.fillStyle = 'rgba(27,42,65,.62)';
       ctx.fillText(label, tx, ty + 3 * s);
       ctx.restore();
-
-      const pad = 3;
-      this.spots.push({
-        id: b.id, built: true, b,
-        x0: Math.min(A.x, B.x, C.x, D.x) - pad,
-        x1: Math.max(A.x, B.x, C.x, D.x) + pad,
-        y0: Math.min(A.y, B.y, C.y, D.y, A2.y, D2.y) - pad,
-        y1: Math.max(A.y, B.y, C.y, D.y) + pad
-      });
     },
 
     facade(p1, p2, p3, p4, b, pal, isLeft) {
