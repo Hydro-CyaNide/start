@@ -1,4 +1,4 @@
-﻿/* =========================================================
+/* =========================================================
    仁心与 KPI — 等距院区渲染 v2
    ========================================================= */
 (function (global) {
@@ -458,6 +458,43 @@
         const rw = 8 * s, rh = 5 * s;
         this.box(cx + 10 * s, cy - 14 * s, rw, rh, 4 * s);
         this.box(cx - 14 * s, cy + 4 * s, rw * 0.8, rh * 0.8, 3 * s);
+        ctx.restore();
+      }
+
+      // 卫星锅（科研 / 临床研究中心）
+      if (b.id === 'research' || b.id === 'crc') {
+        ctx.save();
+        ctx.fillStyle = '#E8EDF5';
+        ctx.strokeStyle = 'rgba(27,42,65,.3)';
+        ctx.lineWidth = 1 * s;
+        ctx.beginPath();
+        ctx.ellipse(cx - 10 * s, cy - 10 * s, 5 * s, 3.4 * s, -0.5, 0, 6.3);
+        ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = 'rgba(27,42,65,.35)';
+        ctx.beginPath(); ctx.moveTo(cx - 10 * s, cy - 8 * s); ctx.lineTo(cx - 10 * s, cy - 2 * s); ctx.stroke();
+        ctx.restore();
+      }
+
+      // 太阳能板（住院楼）
+      if (b.id === 'inpatient' || b.id === 'inpatient2') {
+        ctx.save();
+        for (let i = 0; i < 3; i++) {
+          const px = cx - 16 * s + i * 8 * s;
+          ctx.fillStyle = 'rgba(52,84,140,.55)';
+          ctx.strokeStyle = 'rgba(255,255,255,.5)';
+          ctx.lineWidth = 0.8 * s;
+          ctx.beginPath();
+          ctx.moveTo(px, cy + 12 * s); ctx.lineTo(px + 6 * s, cy + 12 * s);
+          ctx.lineTo(px + 6 * s, cy + 7 * s); ctx.lineTo(px, cy + 7 * s);
+          ctx.closePath(); ctx.fill(); ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // 屋顶楼梯间
+      if (b.h > 1.4) {
+        ctx.save();
+        this.box(cx - 5 * s, cy - 20 * s, 7 * s, 4 * s, 5 * s);
         ctx.restore();
       }
     },
