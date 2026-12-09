@@ -89,7 +89,7 @@
     if (d.cat === '外科' && s.buildings.robot) bMul *= 1.07 * grow('robot');
     if (s.buildings.international) bMul *= 1.025 * grow('international');
     bMul *= 1 + equipmentBonus(s, d.id);
-    bMul *= 1 + campusBonus(s);
+    bMul *= 1 + campusBonus(s) + syncBonus(s);
     bMul *= 1 - cityCompetition(s);
     bMul *= patientFlow(s);
     bMul *= 1 + (buildingLevel(s, 'cancer') > 1 ? 0 : 0);
@@ -1040,19 +1040,20 @@
   /* ---------- 院区扩张（V2） ---------- */
   function campusCount(s) { return 1 + (s.campuses || []).length; }
   function campusCost(s) { return 8000 + (s.campuses || []).length * 4000; }
-  function newCampus(s) {
+  function newCampus(s, site) {
     if (s.rep < 75) return { ok: false, msg: '声誉不足：新建院区需要声誉 75 以上' };
     const bld = Object.keys(s.buildings || {}).filter(k => ['research','maternal','cancer','rehab','international','robot'].includes(k)).length;
     if (bld < 2) return { ok: false, msg: '需要至少 2 座新楼' };
-    const cost = campusCost(s);
+    const urban = site !== 'suburb';
+    const cost = urban ? 12000 : 6000;
     if (s.money < cost) return { ok: false, msg: '资金不足，需要 ' + cost + ' 万' };
     s.money -= cost;
     s.campuses = s.campuses || [];
-    s.campuses.push({ week: s.week, name: '第 ' + (s.campuses.length + 2) + ' 院区' });
-    s.beds += 400;
-    return { ok: true, msg: '新院区启用：全资产出 +20%，床位 +400' };
+    s.campuses.push({ week: s.week, site: urban ? 'urban' : 'suburb', name: (urban ? '城区' : '郊区') + '第 ' + (s.campuses.length + 2) + ' 院区' });
+    s.beds += urban ? 400 : 300;
+    return { ok: true, msg: (urban ? '城区' : '郊区') + '新院区启用：床位 +' + (urban ? 400 : 300) + '，产出 +' + (urban ? 25 : 12) + '%' };
   }
-  function campusBonus(s) { return (campusCount(s) - 1) * 0.2; }
+  function campusBonus(s) { return (s.campuses || []).reduce((a, c) => a + (c.site === 'suburb' ? 0.12 : 0.25), 0); }
   function campusUpkeep(s) { return (campusCount(s) - 1) * 150; }
 
   /* ---------- 医保谈判（V2） ---------- */
@@ -1269,6 +1270,15 @@
     if (r < 0.65) return { kind: 'poach', msg: '市中心医院来挖人：一名骨干医生被高薪挖走' };
     return { kind: 'build', msg: '市中心医院扩建新院区：实力上升' };
   }
+
+  /* ---------- 院区协同（V2） ---------- */
+  function toggleSync(s) {
+    if (s.syncExperts) { s.syncExperts = false; return { ok: true, msg: '停止专家下沉，专家回到总院' }; }
+    if (expertFree(s) < 2) return { ok: false, msg: '专家池空闲不足 2 名' };
+    s.syncExperts = true;
+    return { ok: true, msg: '专家下沉：全资产出 +8%，占 2 名专家' };
+  }
+  function syncBonus(s) { return s.syncExperts ? 0.08 : 0; }
   /* ---------- 存档 ---------- */
   function serialize(s) {
     const copy = JSON.parse(JSON.stringify(s));
@@ -1451,7 +1461,7 @@
     leaderSlotsUsed, leaderResearchBonus, leaderCmiBonus, drawTalent, recruitTalent, leaderNeed, leaderLoseRoll, trainLeader,
     loanLimit, loanUsed, loanRate, takeLoan, repayLoan, weeklyInterest, BASE_DEBT,
     equipmentBonus, buyEquipment, equipmentUpkeep, equipmentUtil, equipmentValue, equipmentFault, cityCompetition, buildingLevel, upgradeBuilding,
-    campusCount, campusCost, newCampus, campusBonus, campusUpkeep, negotiateInsurance,
+    campusCount, campusCost, newCampus, campusBonus, campusUpkeep, negotiateInsurance, toggleSync, syncBonus,
     sellEquipment, sellBuilding, sellCampus, cityRanking, myRank, myPower,
     acquireHospital, corporateDeal, industryFusion, toggleCommercial, bindingEquipment, bindingCost,
     patientFlow, rivalAction,

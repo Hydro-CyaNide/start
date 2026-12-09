@@ -1,4 +1,4 @@
-﻿/* =========================================================
+/* =========================================================
    仁心与 KPI — UI 层
    ========================================================= */
 (function (global) {
@@ -1266,11 +1266,15 @@
         '<div class="split mt8"><span class="small muted">条件</span><b>声誉 ' + Math.round(s.rep) + ' / 新楼 ' + bld + '</b></div>' +
         '</div>';
       if (s.rep >= 75 && bld >= 2) {
-        html += '<button class="btn block mt12" onclick="HK_UI.doNewCampus()">新建院区（' + cost + ' 万）</button>';
+        html += '<div class="section-title">新建院区</div>' +
+          '<button class="btn block mt8" onclick="HK_UI.doNewCampus(\'urban\')">城区院区（12000 万，床位 +400，产出 +25%）</button>' +
+          '<button class="btn ghost block mt8" onclick="HK_UI.doNewCampus(\'suburb\')">郊区院区（6000 万，床位 +300，产出 +12%）</button>';
         if (n > 1) html += '<button class="btn ghost block mt8" onclick="HK_UI.doSellCampus()">转让一个院区（回笼 4000 万）</button>';
       } else {
         html += '<div class="small muted mt12">还没满足新建条件：' + (s.rep < 75 ? '声誉不足 75；' : '') + (bld < 2 ? '新楼不足 2 座。' : '') + '</div>';
       }
+      html += '<div class="section-title">协同</div>' +
+        '<button class="btn ghost block mt8" onclick="HK_UI.doToggleSync()">' + (s.syncExperts ? '停止专家下沉（当前 +8%）' : '专家下沉分院（+8%，占 2 名专家）') + '</button>';
       this.openSheet(html);
     },
     doSellCampus() {
@@ -1278,8 +1282,13 @@
       this.toast(r.msg);
       if (r.ok) { this.save(); this.openCampus(); }
     },
-    doNewCampus() {
-      const r = E.newCampus(this.state);
+    doToggleSync() {
+      const r = E.toggleSync(this.state);
+      this.toast(r.msg);
+      if (r.ok) { this.save(); this.openCampus(); }
+    },
+    doNewCampus(site) {
+      const r = E.newCampus(this.state, site || 'urban');
       this.toast(r.msg);
       if (r.ok) { this.save(); this.openCampus(); }
     },
