@@ -1,4 +1,4 @@
-/* =========================================================
+﻿/* =========================================================
    仁心与 KPI — 等距院区渲染 v2
    ========================================================= */
 (function (global) {
@@ -171,13 +171,21 @@
       ctx.clearRect(0, 0, this.cssW, this.cssH);
 
       const people = this.people.map(p => { const pos = this.personPos(p); return { d: pos.x + pos.y, p, pos }; });
-      const back = people.filter(it => it.pos.y < 4.2);
-      const front = people.filter(it => it.pos.y >= 4.2);
+      const back = people.filter(it => this._behindBuilding(it.pos));
+      const front = people.filter(it => !this._behindBuilding(it.pos));
       back.sort((a, b) => a.d - b.d);
       front.sort((a, b) => a.d - b.d);
       back.forEach(it => this.drawPerson(it.pos, it.p));
       if (this._off) ctx.drawImage(this._off, 0, 0, this.cssW, this.cssH);
       front.forEach(it => this.drawPerson(it.pos, it.p));
+    },
+
+    _behindBuilding(pos) {
+      const d = pos.x + pos.y;
+      return (global.HK_DATA.BUILDINGS || []).some(b => {
+        if (!this.state.buildings[b.id] && !b.fixed) return false;
+        return d < b.gx + b.gy + b.w + b.d;
+      });
     },
 
     rebuildStatic() {
