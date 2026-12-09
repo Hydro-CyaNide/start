@@ -226,6 +226,7 @@
     if (s.flags.antibiotic > 0) { dddDrift -= 0.4; s.flags.antibiotic--; }
     if (s.buildings.research) s.research.score = Math.min(100, (s.research.score || 0) + 0.8);
     if (leaderResearchBonus(s)) s.research.score = Math.min(120, (s.research.score || 0) + leaderResearchBonus(s) * 0.015);
+    if (s.industryFusion) s.research.score = Math.min(120, (s.research.score || 0) + 0.35);
     s.ddd = clamp(s.ddd + dddDrift, 24, 62);
     s.dddHist = s.dddHist || [];
     s.dddHist.push(s.ddd);
@@ -1090,7 +1091,7 @@
   }
   function cityRanking(s) {
     const weekF = s.week / 52;
-    const list = RIVALS.map(r => ({ name: r.name, power: Math.round(r.base + r.trend * weekF * 0.8 + (r.base > 80 ? weekF * 1.2 : 0)), me: false }));
+    const list = RIVALS.map((r, idx) => ({ name: r.name, power: Math.round(r.base + r.trend * weekF * 0.8 + (r.base > 80 ? weekF * 1.2 : 0)), rivalIdx: idx, me: false }));
     list.push({ name: '申州市第一人民医院（你）', power: myPower(s), me: true });
     list.sort((a, b) => b.power - a.power);
     return list;
@@ -1098,6 +1099,47 @@
   function myRank(s) {
     const list = cityRanking(s);
     return list.findIndex(x => x.me) + 1;
+  }
+
+  /* ---------- 兼并 / 企业合作 / 医产融合（V2） ---------- */
+  function acquireHospital(s, idx) {
+    const r = RIVALS[idx];
+    if (!r) return { ok: false, msg: '无效目标' };
+    const cost = Math.round(r.base * 100);
+    if (s.money < cost) return { ok: false, msg: '资金不足，收购 ' + r.name + ' 需要 ' + cost + ' 万' };
+    if (s.rep < 70) return { ok: false, msg: '声誉不足：兼并需要声誉 70 以上' };
+    if ((s.acquired || []).includes(r.name)) return { ok: false, msg: '已经兼并过' };
+    s.money -= cost;
+    s.beds += 200;
+    s.rep += 3;
+    s.acquired = s.acquired || [];
+    s.acquired.push(r.name);
+    return { ok: true, msg: '兼并 ' + r.name + '：床位 +200，声誉 +3' };
+  }
+  function corporateDeal(s) {
+    if (s._corpWeek && s.week - s._corpWeek < 8) return { ok: false, msg: '距离上次企业谈判不足 8 周' };
+    s._corpWeek = s.week;
+    const roll = rnd(s);
+    if (roll < 0.5) {
+      const gain = 300 + Math.round(rnd(s) * 400);
+      s.money += gain;
+      return { ok: true, msg: '药企赞助谈成：+ ' + gain + ' 万（合规 +1）', comp: 1 };
+    } else if (roll < 0.8) {
+      s.research.score = Math.min(120, (s.research.score || 0) + 8);
+      return { ok: true, msg: '器械商合作研究：科研分 +8' };
+    }
+    s.comp -= 2;
+    return { ok: false, msg: '企业附加条件被认定为不当，合规 -2' };
+  }
+  function industryFusion(s) {
+    if (s.industryFusion) return { ok: false, msg: '已经建成' };
+    if (s.money < 4000) return { ok: false, msg: '需要 4000 万' };
+    if (s.rep < 80) return { ok: false, msg: '声誉需达 80' };
+    if (((s.research && s.research.score) || 0) < 60) return { ok: false, msg: '科研分需达 60' };
+    s.money -= 4000;
+    s.industryFusion = true;
+    s.research.score = Math.min(120, (s.research.score || 0) + 20);
+    return { ok: true, msg: '医产融合中心建成：科研 +20，之后每周科研额外增长' };
   }
   /* ---------- 存档 ---------- */
   function serialize(s) {
@@ -1283,6 +1325,7 @@
     equipmentBonus, buyEquipment, equipmentUpkeep, buildingLevel, upgradeBuilding,
     campusCount, campusCost, newCampus, campusBonus, campusUpkeep, negotiateInsurance,
     sellEquipment, sellBuilding, sellCampus, cityRanking, myRank, myPower,
+    acquireHospital, corporateDeal, industryFusion,
     quarterCheck, autoPick, caseLoad,
     subjectScore, subjectParts, applySpecialty, startResearch, setGroupTier, groupTier, fire, lowerSalary,  expertTotal, expertUsed, expertFree, GROUP_EXPERTS,
     DEPT_UPGRADE, clamp, round

@@ -1,4 +1,4 @@
-﻿/* =========================================================
+/* =========================================================
    仁心与 KPI — UI 层
    ========================================================= */
 (function (global) {
@@ -881,6 +881,7 @@
         '<button class="menu-item" onclick="HK_UI.openCampus()"><span><i class="ic">🏥</i>院区扩张</span><span>多院区运营</span></button>' +
         '<button class="menu-item" onclick="HK_UI.openNego()"><span><i class="ic">💰</i>医保谈判</span><span>提高总额度</span></button>' +
         '<button class="menu-item" onclick="HK_UI.openRanking()"><span><i class="ic">🏆</i>医院排行</span><span>全市实力榜</span></button>' +
+        '<button class="menu-item" onclick="HK_UI.openCorp()"><span><i class="ic">🤝</i>企业合作</span><span>药企/器械商/医产融合</span></button>' +
         '</div>' +
         '<div class="section-title">进度</div>' +
         '<div class="card">' +
@@ -1129,10 +1130,43 @@
     openRanking() {
       const s = this.state;
       const list = E.cityRanking(s);
-      const rows = list.map((x, i) => '<div class="split mt8" style="' + (x.me ? 'font-weight:700;color:#E08A2E' : '') + '"><span>' + (i + 1) + '. ' + x.name + '</span><b>' + x.power + '</b></div>').join('');
+      const rows = list.map((x, i) => {
+        const canAcq = x.rivalIdx != null;
+        return '<div class="split mt8" style="' + (x.me ? 'font-weight:700;color:#E08A2E' : '') + '"><span>' + (i + 1) + '. ' + x.name + '</span><b>' + x.power +
+          (canAcq ? ' <button class="btn sm ghost" onclick="HK_UI.doAcquire(' + x.rivalIdx + ')">兼并</button>' : '') + '</b></div>';
+      }).join('');
       this.openSheet('<div class="sheet-title">全市医院实力榜</div>' +
-        '<div class="sheet-sub">综合分 = 国考 × 0.55 + 声誉 × 0.25 + 资金规模 + 楼宇/科室/院区。每季度更新。</div>' +
+        '<div class="sheet-sub">综合分 = 国考 × 0.55 + 声誉 × 0.25 + 资金规模 + 楼宇/科室/院区。先兼并才能吃掉对手。</div>' +
         '<div class="card mt12">' + rows + '</div>');
+    },
+
+    doAcquire(idx) {
+      const r = E.acquireHospital(this.state, idx);
+      this.toast(r.msg);
+      if (r.ok) { this.save(); this.openRanking(); }
+    },
+
+    openCorp() {
+      const s = this.state;
+      let html = '<div class="sheet-title">企业合作</div>' +
+        '<div class="sheet-sub">药企赞助、器械商合作研究、医产融合。企业有条件，踩线会有合规代价。</div>' +
+        '<div class="card mt12"><div class="split"><span class="small muted">上次谈判</span><b>' + (s._corpWeek ? (s.week - s._corpWeek) + ' 周前' : '从未') + '</b></div>' +
+        '<div class="split mt8"><span class="small muted">医产融合</span><b>' + (s.industryFusion ? '已建成' : '未建') + '</b></div></div>' +
+        '<button class="btn block mt12" onclick="HK_UI.doCorp()">谈一笔企业合作</button>' +
+        (s.industryFusion ? '' : '<button class="btn ghost block mt8" onclick="HK_UI.doFusion()">建医产融合中心（4000 万）</button>');
+      this.openSheet(html);
+    },
+
+    doCorp() {
+      const r = E.corporateDeal(this.state);
+      this.toast(r.msg);
+      if (r.ok) { this.save(); this.openCorp(); }
+    },
+
+    doFusion() {
+      const r = E.industryFusion(this.state);
+      this.toast(r.msg);
+      if (r.ok) { this.save(); this.openCorp(); }
     },
 
     openNego() {
