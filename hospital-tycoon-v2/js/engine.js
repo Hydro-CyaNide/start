@@ -96,7 +96,7 @@
     ['research','maternal','cancer','rehab','international','robot'].forEach(k => { const lv2 = buildingLevel(s, k); if (lv2 > 1) bMul *= 1 + (lv2 - 1) * 0.12; });
     const out = d.out * lv * dm * bm * repM * focusM * bMul;
     const op = d.op * lv * dm * repM * focusM * bMul;
-    const rev = d.rev * lv * dm * bm * repM * focusM * (1 + specRev) * bMul;
+    const rev = d.rev * lv * dm * bm * repM * focusM * (1 + specRev) * bMul * 1.12;
     const sr = d.cat === '外科' ? 0.62 : d.cat === '内科' ? 0.13 : 0;
     const surg = out * sr;
     const techMul = 1 + 0.18 * (st.tech || 0);
@@ -1307,7 +1307,7 @@
       return { ok: false, msg: '谈判失败：领导觉得你太急，声誉 -2' };
     }
     if (type === 'money') {
-      const amt = Math.round(500 + Math.max(0, s.gradeScore - 40) * 25);
+      const amt = Math.round(250 + Math.max(0, s.gradeScore - 50) * 12);
       s.money += amt;
       return { ok: true, msg: '财政专项补贴到账：+' + amt + ' 万' };
     }
